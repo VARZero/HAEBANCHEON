@@ -1,0 +1,41 @@
+{
+  "source": "https://github.com/google/fonts/tree/main/ofl/notosanskr",
+  "source_sha256": "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252",
+  "generated_sha256": "3c7b3f2235ed4b38c99143d245173c0b2e2ed25d8a009cabfe204aedf2049fd0",
+  "pillow": "12.0.0",
+  "pixel_size": 16,
+  "weight": 600,
+  "coverage_bits": 2,
+  "coverage_levels": 4,
+  "glyphs": 11361,
+  "large_pixel_size": 32,
+  "large_glyphs": 111,
+  "bitmap_bytes": 755520,
+  "baseline_bounds": {
+    "16": {
+      "latin": [
+        4,
+        23
+      ],
+      "hangul": [
+        4,
+        22
+      ]
+    },
+    "32": {
+      "latin": [
+        9,
+        47
+      ],
+      "hangul": [
+        11,
+        41
+      ],
+      "clock": [
+        13,
+        40
+      ]
+    }
+  },
+  "license": "SIL OFL 1.1"
+}

@@ -27,13 +27,16 @@ arm.onclick=()=>{if(enabled)cancel();enabled=!enabled;arm.textContent=enabled?'�
 screen.onpointermove=e=>{if(enabled)send('input_move',coords(e));};
 screen.onpointerdown=e=>{if(!enabled||e.button!==0)return;e.preventDefault();screen.focus({preventScroll:true});held=true;applyColors.disabled=true;screen.setPointerCapture(e.pointerId);send('input_button',{...coords(e),pressed:true});};
 screen.onpointerup=e=>{if(!held)return;held=false;applyColors.disabled=false;send('input_button',{...coords(e),pressed:false});if(screen.hasPointerCapture(e.pointerId))screen.releasePointerCapture(e.pointerId);};
+screen.ondblclick=e=>{if(enabled&&document.getElementById('send-keys').checked){e.preventDefault();send('input_key',{key:'SelectWord'});}};
 screen.onpointercancel=cancel;screen.onlostpointercapture=()=>{if(held)cancel();};window.onblur=cancel;window.onpagehide=()=>{if(enabled||held)navigator.sendBeacon('/input',new Blob([JSON.stringify({op:'input_cancel',args:{}})],{type:'application/json'}));};window.onkeydown=e=>{
  if(e.key==='Escape'){cancel();document.getElementById('send-keys').checked=false;return;}
  if(!enabled||held||!document.getElementById('send-keys').checked||e.isComposing||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();send('input_key',{key:'Save'});return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();send('input_key',{key:'SelectAll'});return;}
+ if((e.ctrlKey||e.metaKey)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();send('input_key',{key:e.key,ctrl:true,shift:e.shiftKey});return;}
  if(e.ctrlKey&&!e.metaKey&&!e.altKey&&['c','d','l'].includes(e.key.toLowerCase())){e.preventDefault();send('input_key',{key:{c:'Interrupt',d:'EOF',l:'ClearScreen'}[e.key.toLowerCase()]});return;}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
- if(['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter','Tab','PageUp','PageDown'].includes(e.key)){e.preventDefault();send('input_key',{key:e.key});}
+ if(['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter','Tab','PageUp','PageDown'].includes(e.key)){e.preventDefault();send('input_key',{key:e.key,shift:e.shiftKey});}
  else if(e.key.length===1&&e.key.charCodeAt(0)>=32&&e.key.charCodeAt(0)<=126){e.preventDefault();send('input_text',{text:e.key});}
 };document.getElementById('cancel').onclick=cancel;
 document.getElementById('stop').onclick=async()=>{cancel();enabled=false;screen.classList.remove('armed');queue=[];while(busy)await new Promise(r=>setTimeout(r,50));await fetch('/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});status.textContent='입력 연결 종료 · UART 콘솔 복원';arm.disabled=true;showPointer.disabled=true;};

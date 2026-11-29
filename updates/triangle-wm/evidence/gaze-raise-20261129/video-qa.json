@@ -1,0 +1,33 @@
+{
+  "result": "PASS_VIDEO_CODEC_AND_ACTUAL_FOREGROUND_CHANGE",
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 816,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "10/1"
+      }
+    ],
+    "format": {
+      "duration": "21.300000",
+      "size": "313093"
+    }
+  },
+  "samples": [
+    {
+      "window": "A",
+      "time_s": 9.71,
+      "background_median": 252.0
+    },
+    {
+      "window": "B",
+      "time_s": 18.419999999999998,
+      "background_median": 63.0
+    }
+  ],
+  "real_time": true
+}

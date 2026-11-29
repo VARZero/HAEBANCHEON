@@ -1,0 +1,86 @@
+{
+  "result": "PASS_REAL_BOARD_V17_SINGLETON_HOME_CURRENT_POSE",
+  "version": "fixed-wm-design-v17",
+  "home_process_count": 1,
+  "home_window_count": 1,
+  "home_pid": 96,
+  "home_window_id": 1,
+  "uart_home_repetitions": 6,
+  "duplicate_launcher_exited_and_reused_existing_home": true,
+  "home_size_degrees": [
+    26,
+    18
+  ],
+  "samples": [
+    {
+      "pose": [
+        12,
+        6
+      ],
+      "home_window_id": 1,
+      "home_pid": 96,
+      "window_geometry_matches_current_pose": true,
+      "output_pose_unchanged_by_home": true,
+      "pose_verification": "independent application-socket telemetry + centered HDMI capture",
+      "capture_match_ms": 1746.96,
+      "capture_best_blurred_gray_mae": 2.448
+    },
+    {
+      "pose": [
+        -14,
+        -6
+      ],
+      "home_window_id": 1,
+      "home_pid": 96,
+      "window_geometry_matches_current_pose": true,
+      "output_pose_unchanged_by_home": true,
+      "pose_verification": "world-space home coordinates + centered HDMI reference match",
+      "capture_match_ms": 1681.3,
+      "capture_best_blurred_gray_mae": 2.452
+    },
+    {
+      "pose": [
+        0,
+        0
+      ],
+      "home_window_id": 1,
+      "home_pid": 96,
+      "window_geometry_matches_current_pose": true,
+      "output_pose_unchanged_by_home": true,
+      "pose_verification": "world-space home coordinates + centered HDMI reference match",
+      "capture_match_ms": 1866.72,
+      "capture_best_blurred_gray_mae": 0.0
+    }
+  ],
+  "capture_roi": [
+    340,
+    270,
+    930,
+    540
+  ],
+  "capture_threshold": 12,
+  "required_fresh_matching_samples": 3,
+  "capture_measurement": "UART flush to 3 fresh captured HDMI samples matching the centered Home content ROI; includes capture buffering, polling and confirmation; not optical latency. One observation per pose.",
+  "diagnostic_note": "Full Python JSON imports on the physical board were too slow and interrupted. The lightweight raw-socket probe returned pose 12/6; remaining poses were verified with world coordinates and captured centering. Diagnostic startup time is excluded from input-response measurements.",
+  "final_output_pose": [
+    0,
+    0
+  ],
+  "input_left_running": true,
+  "board_contacted": true,
+  "hardware_tested": true,
+  "wm_paused": false,
+  "live_url": "http://127.0.0.1:8770",
+  "capture_latency_summary_ms": {
+    "samples": 3,
+    "min": 1681.3,
+    "median": 1746.96,
+    "max": 1866.72
+  },
+  "sd_image_sha256": "1ef1ead7fdb693ba1a945f768a74b3f28525f3ac6966b7b78f65e6cee2461eab",
+  "visual_observations_ko": [
+    "한글 홈과 큰 앱 아이콘이 실제 HDMI로 표시됨",
+    "실제 캡처 색은 PC RGB 미리보기와 차이가 있음; 이번 검사에서 색 보정은 하지 않음",
+    "캡처 날짜는 1월 1일로 표시됨; 보드 시간 자동 동기화는 검사하지 않음"
+  ]
+}

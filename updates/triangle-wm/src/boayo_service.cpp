@@ -26,6 +26,7 @@ struct Record {
   int owner; std::string title; unsigned width, height;
   std::unique_ptr<ApplicationBuffer> shared;
   PendingContent pending;
+  bool home=false;
 };
 struct Peer {
   int fd; bool control; std::string in, out;
@@ -54,6 +55,7 @@ struct Server {
   uint64_t shell_publications=0;J last_shell_render=J::object();
   double service_render_ms=0;RequestProfile request_profile,last_mutation;
   double yaw=0, pitch=0;
+  double home_yaw=0,home_pitch=0;bool home_requested=false;
 #include "move_commit.inc"
 #include "app_input.inc"
 #include "ui_input.inc"
@@ -120,7 +122,7 @@ struct Server {
     records.erase(id); engine->windows.erase(id);
     auto &order=engine->order; order.erase(std::remove(order.begin(),order.end(),id),order.end());
     engine->texture_cache.erase(id);
-    if(focused==id) focused=order.empty()?0:order.back();
+    if(focused==id){focused=0;for(auto i=order.rbegin();i!=order.rend();++i)if(engine->windows.at(*i).visible){focused=*i;break;}}
     changed();complete_app_waits();
   }
   void disconnect(int fd) {
@@ -146,21 +148,26 @@ struct Server {
     if(op=="navigation_status"){require(p.control,"control connection required");return navigation_status();}
     if(op=="create_window") {
       require(!p.control,"create windows using an application connection");
+      std::string title=a.value("title",std::string("Application"));require(title.size()<=256,"title too long");
+      bool is_home=title=="BoAYO launcher";
+      if(is_home)for(auto&entry:records)require(!entry.second.home,"home window already exists");
       require(records.size()<64,"window limit");
       unsigned sw=integer(a,"surface_width",320,1,1024), sh=integer(a,"surface_height",200,1,1024);
       size_t bytes=size_t(sw)*sh*13;
       require(reserved_bytes+bytes<=64*1024*1024,"surface memory budget");
-      Window w{}; w.id=next_id; w.yaw=a.value("azimuth",0.); w.pitch=a.value("elevation",0.);
+      Window w{}; w.id=next_id; w.yaw=a.value("azimuth",yaw); w.pitch=a.value("elevation",pitch);
+      if(a.value("at_view_center",false)){w.yaw=yaw;w.pitch=pitch;}
+      if(is_home){w.yaw=home_requested?home_yaw:yaw;w.pitch=home_requested?home_pitch:pitch;}
       w.width=a.value("width_deg",34.); w.height=a.value("height_deg",24.);
       w.padding=a.value("padding_deg",2.); w.visible=a.value("mapped",true);
       w.color=integer(a,"background_index",84,0,255);
       w.splash_color=integer(a,"splash_index",228,0,255);w.shell_pending=true;w.splash_pending=true;
       require(a.value("roll",0.)==0.,"window roll is not supported");
       Engine::validate(w);auto phase=microseconds_now();w.footprint=engine->footprint(w);request_profile.footprint_us=microseconds_now()-phase;
-      std::string title=a.value("title",std::string("Application")); require(title.size()<=256,"title too long");
       w.controls_enabled=title!="BoAYO launcher";
       if(engine->move_marker.active)cancel_input();
       records.emplace(next_id,Record{p.fd,title,sw,sh,{},{}});
+      records.at(next_id).home=is_home;if(is_home)home_requested=false;
       engine->windows.emplace(next_id,std::move(w)); engine->order.push_back(next_id);
       reserved_bytes+=bytes; focused=next_id; changed(); return description(next_id++);
     }
@@ -185,14 +192,14 @@ struct Server {
       apply_pending_content();
       if(engine->active<0)present();
       auto result=engine->operate({{"op","pose"},{"yaw",y},{"pitch",pi}});
-      yaw=y; pitch=pi; result["yaw"]=yaw; result["pitch"]=pitch; result["roll"]=0; return result;
+      yaw=y; pitch=pi;focus_at_view_center(); result["yaw"]=yaw; result["pitch"]=pitch; result["roll"]=0;result["focused_window"]=focused; return result;
     }
     if(op=="pose_sweep") {
       require(p.control && engine->active>=0,"pose_sweep requires internal control and a scene");
       unsigned count=a.value("samples",61u);double amplitude=a.value("amplitude",8.);
       require(count>=3&&count<=361&&std::isfinite(amplitude)&&amplitude>=0&&amplitude<=30,"pose sweep bounds");
       if(capture.owner>=0){cancel_input();changed(false,false);}
-      apply_pending_content();auto q=a; q["op"]="pose_sweep"; auto result=engine->operate(q); yaw=pitch=0; return result;
+      apply_pending_content();auto q=a; q["op"]="pose_sweep"; auto result=engine->operate(q); yaw=pitch=0;focus_at_view_center(); return result;
     }
     if(op=="snapshot") { require(p.control,"internal operation"); return engine->snapshot(); }
     if(op=="shutdown") { require(p.control,"internal operation"); stopping=1; return {{"stopping",true}}; }
@@ -244,6 +251,9 @@ struct Server {
         w.has_content=true; s.pending=unite(s.pending,total);
         r.pending.merge(areas);
         ++r.pending.commits;
+        // Dismiss Home only for the first ready foreground app, never for a
+        // background update or a window that failed before its first commit.
+        if(first_content&&!r.home&&w.visible&&focused==id)for(auto &[home_id,home]:records)if(home.home)engine->windows.at(home_id).visible=false;
         changed(first_content||style_changed);
       }
       request_profile.damage_us=microseconds_now()-phase;
@@ -260,6 +270,7 @@ struct Server {
       bounds.padding=a.value("padding_deg",w.padding); Engine::validate(bounds);
       bool visible=a.value("mapped",w.visible);
       std::string title=a.value("title",r.title); require(title.size()<=256,"title too long");
+      require((title=="BoAYO launcher")==r.home,"home identity cannot be changed");
       unsigned background=integer(a,"background_index",w.color,0,255),splash=integer(a,"splash_index",w.splash_color,0,255);
       bool color_changed=background!=w.color||splash!=w.splash_color;
       bool geometry=bounds.yaw!=w.yaw || bounds.pitch!=w.pitch || bounds.width!=w.width || bounds.height!=w.height || bounds.padding!=w.padding;
@@ -422,6 +433,7 @@ struct Server {
         }
         if(!shells)apply_pending_content();
         prepare_transform();
+        bool focus_scene=scene_dirty;
         try{
           if(transform_rollback&&engine->mock&&getenv("TRIANGLE_MOCK_FAIL_TRANSFORM"))throw std::runtime_error("injected transform preparation failure");
           engine->render(false,!scene_dirty);finish_transform();
@@ -430,6 +442,7 @@ struct Server {
         input_priority_used=false;complete_input();
         if(shells){if(engine->stats.published)++shell_publications;last_shell_render=engine->render_report();}
         feedback=generation;dirty=false;
+        if(focus_scene)focus_at_view_center();
         for(auto &[id,w]:engine->windows)if(w.visible&&w.shell_pending){
           w.shell_pending=false;
           if(w.has_content){w.splash_pending=false;dirty=true;scene_dirty=true;engine->ui_dirty=true;engine->ui_layout_dirty=true;engine->ui_mask_dirty=true;}
@@ -450,6 +463,7 @@ struct Server {
       unsigned budget=32;
       for(unsigned pass=0;pass<4&&budget&&!stopping;pass++)if(!pump(dirty||pending_input.owner>=0||pass!=0,budget))break;
       apply_pending_input();
+      if(gaze_retry&&!dirty)focus_at_view_center();
       // No debounce sleep: drain a bounded ready backlog, then publish its latest state.
       if(dirty&&!stopping) {
         present();

@@ -29,6 +29,7 @@
  }
  J app_keyboard(const std::string&op,const J&a){
   require(!engine->pointer.down&&!engine->move_marker.active,"finish the pointer gesture before typing");
+  if(gaze_retry){focus_at_view_center();require(!gaze_retry,"gaze focus waiting for application events");}
   require(focused&&records.count(focused),"no focused application");auto&w=engine->windows.at(focused);
   require(w.visible&&w.has_content&&!w.shell_pending,"focused application is not ready");
   J e=J::object();
@@ -38,8 +39,9 @@
    e=json_object("type","text","text",text);
   }else{
    auto key=a.at("key").get<std::string>();
-   require(key=="Backspace"||key=="Delete"||key=="ArrowLeft"||key=="ArrowRight"||key=="ArrowUp"||key=="ArrowDown"||key=="Home"||key=="End"||key=="Enter"||key=="Tab"||key=="Save"||key=="Interrupt"||key=="EOF"||key=="ClearScreen"||key=="PageUp"||key=="PageDown","unsupported application key");
+   require(key=="Backspace"||key=="Delete"||key=="ArrowLeft"||key=="ArrowRight"||key=="ArrowUp"||key=="ArrowDown"||key=="Home"||key=="End"||key=="Enter"||key=="Tab"||key=="Save"||key=="Interrupt"||key=="EOF"||key=="ClearScreen"||key=="PageUp"||key=="PageDown"||key=="SelectWord"||key=="SelectAll","unsupported application key");
    e=json_object("type","key","key",key);
+   for(const char*flag:{"shift","ctrl"})if(a.contains(flag)){require(a.at(flag).is_boolean(),"key modifier must be boolean");if(a.at(flag).get<bool>())e[flag]=true;}
   }
   app_event(focused,std::move(e));return json_object("accepted",true,"window_id",focused);
  }

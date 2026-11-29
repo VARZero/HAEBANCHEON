@@ -80,7 +80,7 @@ struct Engine {
   if(const char *v=getenv("TRIANGLE_SPARSE_UPLOAD"))sparse_upload=std::string(v)!="0";
   if(mock)if(const char *v=getenv("TRIANGLE_TEXTURE_WORDS")){unsigned n=std::stoul(v);require(n>=1024&&n<=1048576,"mock texture capacity");texture_cache.capacity=n;}
   slots.fill(-1);if(mock){mock_memory[BO_TEXTURE].resize(1048576);mock_memory[BO_SCRATCH].resize(BO_SCRATCH_BYTES/4);mock_memory[BO_DESC0].resize(1152);mock_memory[BO_DESC1].resize(1152);mock_memory[BO_SCENE0].resize(BO_MAX_WORDS);mock_memory[BO_SCENE1].resize(BO_MAX_WORDS);}
-  for(unsigned i=0;i<256;i++)metadata[i]=palette(i);
+  for(unsigned i=0;i<256;i++)metadata[i]=output_palette(i);
   if(!mock){fd=open("/dev/bosio0",O_RDWR|O_CLOEXEC);require(fd>=0,"open /dev/bosio0");bo_info i{};call(BO_GET_INFO,&i);require(i.abi==3&&i.signature==0x42533235u&&!i.poisoned,"healthy BS25 ABI3 required");call(BO_STOP,nullptr);}
  }
  ~Engine(){if(fd>=0){ioctl(fd,BO_STOP);close(fd);}}

@@ -1,0 +1,72 @@
+{
+  "result": "PASS_REAL_BOARD_WEB_VIEW",
+  "hardware_tested": true,
+  "initial_image_difference": 93.88252495659722,
+  "burst_requests": 20,
+  "burst_transmitted": 2,
+  "final_burst": {
+    "yaw": 12.75,
+    "pitch": 0.75
+  },
+  "console_restored": true,
+  "warm_view_rpc": [
+    {
+      "yaw": -5,
+      "pitch": 2,
+      "host_rpc_ms": 3076.71
+    },
+    {
+      "yaw": 5,
+      "pitch": -2,
+      "host_rpc_ms": 641.3
+    },
+    {
+      "yaw": 0,
+      "pitch": 0,
+      "host_rpc_ms": 727.88
+    }
+  ],
+  "final": {
+    "target": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "applied": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "sequence": 30,
+    "applied_sequence": 30,
+    "busy": false,
+    "pending": false,
+    "error": null,
+    "last_ms": 981.71
+  },
+  "scope": "Actual board view_set over persistent BWM1 relay; HDMI image changed; burst keeps newest target; Home forwarded and Ctrl+C restored console. RPC timings include host/serial/WM response, not optical or capture latency.",
+  "browser_verified": {
+    "direction_button": true,
+    "screen_drag": true,
+    "direct_quarter_degree_input": true,
+    "front_reset": true,
+    "home_at_current_gaze": true,
+    "console_to_native_tty_to_view": true,
+    "physical_arrow_after_home_button": true
+  },
+  "relay_sha256": "b221208d01718cc1168e1def3af96d76ccd315077d739851d1b2556cd7f9edab",
+  "final_mode": "view",
+  "native_bridge_test": "PASS_MONITOR_BRIDGE",
+  "observed_view_ack_ms": [
+    30501.1,
+    482.13,
+    656.03,
+    3076.71,
+    641.3,
+    727.88,
+    978.89,
+    908.11,
+    774.02,
+    1172.02,
+    3346.98,
+    981.71
+  ]
+}

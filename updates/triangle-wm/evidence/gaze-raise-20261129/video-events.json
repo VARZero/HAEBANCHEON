@@ -1,0 +1,65 @@
+{
+  "result": "RECORDED_REAL_BOARD_GAZE_RAISE",
+  "path": "D:\\temp\\boayo-gaze-raise-v24\\boayo-focus-raise-real-board.mp4",
+  "frames": 213,
+  "fps": 10,
+  "duration_s": 21.3,
+  "size": [
+    1280,
+    816
+  ],
+  "unmodified_hdmi_region": [
+    0,
+    0,
+    1280,
+    720
+  ],
+  "footer_only": true,
+  "real_time": true,
+  "events": [
+    {
+      "action": "1 / 4 · 왼쪽 창의 노출된 부분 바라보기",
+      "target": {
+        "yaw": 17.75,
+        "pitch": 2.75
+      },
+      "request_start_s": 2.01,
+      "view_response_s": 3.521,
+      "view_ack_ms": 1481.23,
+      "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+    },
+    {
+      "action": "2 / 4 · 가운데로 돌아오기",
+      "target": {
+        "yaw": 37.75,
+        "pitch": 2.75
+      },
+      "request_start_s": 5.722,
+      "view_response_s": 8.31,
+      "view_ack_ms": 2512.37,
+      "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+    },
+    {
+      "action": "3 / 4 · 오른쪽 창의 노출된 부분 바라보기",
+      "target": {
+        "yaw": 57.75,
+        "pitch": 2.75
+      },
+      "request_start_s": 10.51,
+      "view_response_s": 12.564,
+      "view_ack_ms": 2036.28,
+      "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+    },
+    {
+      "action": "4 / 4 · 같은 가운데로 돌아오기",
+      "target": {
+        "yaw": 37.75,
+        "pitch": 2.75
+      },
+      "request_start_s": 14.764,
+      "view_response_s": 17.02,
+      "view_ack_ms": 2186.41,
+      "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+    }
+  ]
+}

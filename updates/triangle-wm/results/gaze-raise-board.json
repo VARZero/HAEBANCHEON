@@ -1,0 +1,389 @@
+{
+  "result": "PASS_REAL_BOARD_GAZE_RAISE_V24",
+  "created_kst": "2026-11-29T10:51:06.758537+09:00",
+  "hardware_tested": true,
+  "user_authorized": true,
+  "wm_sha256": "3e6c2f6f33bb339edbc712a11f2379eb07746240d39e92c07a7da9e98381bff7",
+  "settings_windows": {
+    "A": 2,
+    "B": 3
+  },
+  "center": {
+    "yaw": 37.75,
+    "pitch": 2.75
+  },
+  "left_exposed": {
+    "yaw": 17.75,
+    "pitch": 2.75
+  },
+  "right_exposed": {
+    "yaw": 57.75,
+    "pitch": 2.75
+  },
+  "geometry_preserved": true,
+  "focused_window_raised": true,
+  "stable_overlap": true,
+  "empty_background_keeps_order": true,
+  "pointer_display": false,
+  "final_focus": 3,
+  "samples": [
+    {
+      "case": "exposed-A-raised",
+      "view": {
+        "yaw": 17.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 856,
+        "gaze_raises": true,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 2
+      },
+      "order": null
+    },
+    {
+      "case": "shared-center-A-stays-front",
+      "view": {
+        "yaw": 37.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 1755,
+        "gaze_raises": true,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 2
+      },
+      "order": [
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "case": "A-arrow-selection",
+      "view": {
+        "yaw": 37.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 1782,
+        "gaze_raises": true,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "splash1",
+        "window_id": 2
+      },
+      "order": null
+    },
+    {
+      "case": "A-enter-and-front",
+      "view": {
+        "yaw": 37.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 1792,
+        "gaze_raises": true,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "apply",
+        "window_id": 2
+      },
+      "order": null
+    },
+    {
+      "case": "stable-A-0.25",
+      "view": {
+        "yaw": 38.0,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 5168,
+        "gaze_raises": true,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "apply",
+        "window_id": 2
+      },
+      "order": null
+    },
+    {
+      "case": "stable-A-0",
+      "view": {
+        "yaw": 37.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 1794,
+        "gaze_raises": true,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "apply",
+        "window_id": 2
+      },
+      "order": null
+    },
+    {
+      "case": "exposed-B-raised",
+      "view": {
+        "yaw": 57.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 2536,
+        "gaze_raises": true,
+        "gaze_switches": 2,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 3
+      },
+      "order": null
+    },
+    {
+      "case": "shared-center-B-stays-front",
+      "view": {
+        "yaw": 37.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 1757,
+        "gaze_raises": true,
+        "gaze_switches": 2,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 3
+      },
+      "order": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "empty-keeps-B-and-order",
+      "view": {
+        "yaw": 137.75,
+        "pitch": 2.75
+      },
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 7948,
+        "gaze_raises": true,
+        "gaze_switches": 2,
+        "gaze_window": 0,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 3
+      },
+      "order": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "web_key_acceptance": [
+    {
+      "key": "ArrowDown",
+      "accept_ms": 270.47
+    },
+    {
+      "key": "ArrowRight",
+      "accept_ms": 258.36
+    },
+    {
+      "key": "ArrowRight",
+      "accept_ms": 295.65
+    },
+    {
+      "key": "Enter",
+      "accept_ms": 289.02
+    },
+    {
+      "key": "ArrowDown",
+      "accept_ms": 293.34
+    },
+    {
+      "key": "Enter",
+      "accept_ms": 295.67
+    },
+    {
+      "key": "ArrowRight",
+      "accept_ms": 291.14
+    },
+    {
+      "key": "Enter",
+      "accept_ms": 261.79
+    },
+    {
+      "key": "ArrowDown",
+      "accept_ms": 254.58
+    },
+    {
+      "key": "ArrowDown",
+      "accept_ms": 252.0
+    },
+    {
+      "key": "ArrowDown",
+      "accept_ms": 289.94
+    },
+    {
+      "key": "Enter",
+      "accept_ms": 285.22
+    }
+  ],
+  "input_path": "real localhost web API -> COM4 BWM1 bridge -> physical WM and native apps -> USB HDMI",
+  "latency_scope": "key times end at WM acceptance; they do not measure app repaint or optical completion",
+  "evidence_images": [
+    "front-A-actual-hdmi.jpg",
+    "front-B-actual-hdmi.jpg"
+  ],
+  "old_wm_pid": 192,
+  "new_wm_pid": 365,
+  "home_pid": 370,
+  "old_apps_confirmed_exited": true,
+  "installed_sd_and_ram_bytes_verified": true,
+  "sd_image_hardware_boot_tested": false,
+  "web_key_acceptance_summary_ms": {
+    "n": 12,
+    "median": 287.12,
+    "min": 252.0,
+    "max": 295.67
+  },
+  "video": {
+    "result": "RECORDED_REAL_BOARD_GAZE_RAISE",
+    "path": "D:\\temp\\boayo-gaze-raise-v24\\boayo-focus-raise-real-board.mp4",
+    "frames": 213,
+    "fps": 10,
+    "duration_s": 21.3,
+    "size": [
+      1280,
+      816
+    ],
+    "unmodified_hdmi_region": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "footer_only": true,
+    "real_time": true,
+    "events": [
+      {
+        "action": "1 / 4 · 왼쪽 창의 노출된 부분 바라보기",
+        "target": {
+          "yaw": 17.75,
+          "pitch": 2.75
+        },
+        "request_start_s": 2.01,
+        "view_response_s": 3.521,
+        "view_ack_ms": 1481.23,
+        "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+      },
+      {
+        "action": "2 / 4 · 가운데로 돌아오기",
+        "target": {
+          "yaw": 37.75,
+          "pitch": 2.75
+        },
+        "request_start_s": 5.722,
+        "view_response_s": 8.31,
+        "view_ack_ms": 2512.37,
+        "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+      },
+      {
+        "action": "3 / 4 · 오른쪽 창의 노출된 부분 바라보기",
+        "target": {
+          "yaw": 57.75,
+          "pitch": 2.75
+        },
+        "request_start_s": 10.51,
+        "view_response_s": 12.564,
+        "view_ack_ms": 2036.28,
+        "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+      },
+      {
+        "action": "4 / 4 · 같은 가운데로 돌아오기",
+        "target": {
+          "yaw": 37.75,
+          "pitch": 2.75
+        },
+        "request_start_s": 14.764,
+        "view_response_s": 17.02,
+        "view_ack_ms": 2186.41,
+        "scope": "Pose response only; the video contains the actual subsequent HDMI composition."
+      }
+    ]
+  },
+  "video_validation": {
+    "result": "PASS_VIDEO_CODEC_AND_ACTUAL_FOREGROUND_CHANGE",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 816,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "10/1"
+        }
+      ],
+      "format": {
+        "duration": "21.300000",
+        "size": "313093"
+      }
+    },
+    "samples": [
+      {
+        "window": "A",
+        "time_s": 9.71,
+        "background_median": 252.0
+      },
+      {
+        "window": "B",
+        "time_s": 18.419999999999998,
+        "background_median": 63.0
+      }
+    ],
+    "real_time": true
+  }
+}

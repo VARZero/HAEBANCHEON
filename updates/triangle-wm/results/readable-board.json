@@ -1,0 +1,166 @@
+{
+  "result": "REAL_BOARD_V20_VERIFIED_WITH_OPEN_ISSUES",
+  "created_kst": "2026-11-28T23:46:15.275661+09:00",
+  "version": "fixed-wm-readable-v20",
+  "revision": "v20",
+  "board_contacted": true,
+  "hardware_tested": true,
+  "build_metadata_matches_delivered_image": true,
+  "running_binary_full_sha256_recomputed": false,
+  "home": {
+    "result": "PASS_REAL_BOARD_V20_HOME",
+    "home_pid": 96,
+    "home_window_id": 1,
+    "uart_home_repetitions": 6,
+    "duplicate_home_reused": true,
+    "samples": [
+      {
+        "pose": [
+          12,
+          6
+        ],
+        "window_id": 1,
+        "pid": 96,
+        "capture_match_ms": 1808.32,
+        "before_mae": 88.808,
+        "best_mae": 1.837,
+        "service_render_ms": 730.6509613990784,
+        "publish_ms": 62.49403953552246
+      },
+      {
+        "pose": [
+          -14,
+          -6
+        ],
+        "window_id": 1,
+        "pid": 96,
+        "capture_match_ms": 1641.46,
+        "before_mae": 222.679,
+        "best_mae": 1.881,
+        "service_render_ms": 858.2860231399536,
+        "publish_ms": 68.8750147819519
+      },
+      {
+        "pose": [
+          0,
+          0
+        ],
+        "window_id": 1,
+        "pid": 96,
+        "capture_match_ms": 1982.22,
+        "before_mae": 100.426,
+        "best_mae": 0.0,
+        "service_render_ms": 1071.882963180542,
+        "publish_ms": 76.26301050186157
+      }
+    ],
+    "median_capture_match_ms": 1808.32,
+    "capture_measurement": "UART flush to three fresh matching captured samples; USB capture, polling and confirmation included; one observation per pose; not optical or isolated WM latency.",
+    "roi": [
+      340,
+      270,
+      930,
+      545
+    ],
+    "threshold": 12,
+    "board_contacted": true,
+    "hardware_tested": true,
+    "input_left_running": true
+  },
+  "editor": {
+    "result": "PASS_REAL_BOARD_V20_EDITOR",
+    "test_file": "/tmp/boayo-v20-check-ee2b10cc.txt",
+    "default_user_note_untouched": true,
+    "window_id": 2,
+    "measurements": [
+      {
+        "action": "SelectAll via console CLI",
+        "capture_change_ms": 6494.91,
+        "changed_pixels": 35434,
+        "command_ms": 3613.49
+      },
+      {
+        "action": "replace selected document via console CLI",
+        "capture_change_ms": 7513.71,
+        "changed_pixels": 35458,
+        "command_ms": 3945.62
+      },
+      {
+        "action": "Save through physical UART Enter on focused Save button",
+        "capture_change_ms": 5287.3,
+        "changed_pixels": 17865
+      }
+    ],
+    "selection_scope": "document only",
+    "partial_background_preserved": true,
+    "white_pixels_before": 578898,
+    "white_pixels_after_update": 579047,
+    "final_home_visible": false,
+    "input_left_running": false,
+    "latency_scope": "Three fresh captured changed samples. Includes USB capture/polling. Console CLI cases also include native diagnostic process launch and UART command transmission; Save uses actual UART Enter. Not optical latency.",
+    "board_contacted": true,
+    "hardware_tested": true
+  },
+  "open_issues": [
+    {
+      "id": "slow-editor-feedback",
+      "observed": true,
+      "uart_enter_save_to_capture_ms": 5287.3,
+      "samples": 1,
+      "scope": "Three fresh captured changed samples. Includes USB capture/polling. Console CLI cases also include native diagnostic process launch and UART command transmission; Save uses actual UART Enter. Not optical latency."
+    },
+    {
+      "id": "small-label-projection-quality",
+      "observed": true,
+      "description_ko": "큰 제목과 본문은 표시되지만 작은 앱 이름 가장자리가 실제 투영에서 거칠게 보임. PC 미리보기만으로 해결 여부를 판단하지 않음."
+    }
+  ],
+  "diagnostics": {
+    "full_redraw_recovered_background": false,
+    "readback_after_recovery": {
+      "both_banks_visible_tiles": 112,
+      "all_zero_tiles": 0,
+      "solid_white_tiles": 79,
+      "other_tiles": 33,
+      "bank_hash_equal": true
+    },
+    "readback_buffer": "official BOSIO scene-to-scratch copy and scratch download; WM briefly SIGSTOPed and always SIGCONTed; active scene not modified",
+    "background_recovery_claim_withdrawn": true
+  },
+  "final": {
+    "wm_pid": 93,
+    "home_pid": 96,
+    "home_window_id": 1,
+    "home_process_count": 1,
+    "test_editor_closed": true,
+    "default_note_untouched": true,
+    "test_note": "/tmp/boayo-v20-check-ee2b10cc.txt",
+    "pointer_display_restored": true,
+    "wm_paused": false,
+    "tty_input_running": true,
+    "live_url": "http://127.0.0.1:8770/"
+  },
+  "discarded_measurement": {
+    "action": "first UART Save timing",
+    "reason_ko": "최초 저장 색 변화를 회색 밝기 차이로 판정해 종료 시각을 얻지 못했다. RGB 채널 차이로 재측정한 5.2873초만 채택했다."
+  },
+  "scope_ko": "v20 실제 보드의 UART·HDMI 확인. 기능 검사 통과와 미해결 배경 누락·입력 지연을 구분한 기록이며 전체 통과 판정은 아니다.",
+  "corrections": [
+    {
+      "id": "partial-background-loss",
+      "observed": false,
+      "evidence": "background-loss-update.jpg",
+      "warm_repeat_reproduced": false,
+      "root_cause_confirmed": false,
+      "fixed": false,
+      "status": "CORRECTED_FALSE_POSITIVE",
+      "code_fix_required": false,
+      "correction_date_kst": "2026-11-29",
+      "evidence_white_pixels": {
+        "background-loss-update.jpg": 578920,
+        "background-loss-saved.jpg": 579036
+      },
+      "correction_ko": "누락 증거로 분류한 두 캡처는 정상 흰 배경이다. 누락 및 전체 갱신으로 복구했다는 판정을 철회한다. 사용자도 정정을 확인했으며 재검사에서 누락이 재현되지 않았다."
+    }
+  ]
+}

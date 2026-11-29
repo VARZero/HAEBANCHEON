@@ -31,6 +31,10 @@ with tempfile.TemporaryDirectory() as folder:
   status=ctl.call('input_status');assert all(c['hit_size']==48 and c['icon_size']==28 for c in status['controls'])
   a.call('input_text',dict(text='wrong owner'),False);ctl.call('input_text',dict(text='한글'),False)
   ctl.call('poll_events',ok=False)
+  # Window activation now emits focus events. Drain those before checking an
+  # empty wait; changing only a splash color must not emit another focus event.
+  assert all(e['type']=='focus' for e in a.call('poll_events')['events'])
+  assert all(e['type']=='focus' for e in b.call('poll_events')['events'])
   b.send('wait_events',dict(timeout_ms=1000));ctl.do('configure_window',dict(window_id=ids[1],splash_index=38))
   assert not select.select([b.s],[],[],.03)[0],'scene publication incorrectly completed an event wait'
   ctl.call('input_text',dict(text='typed'));events=b.read()['events'];assert events==[dict(type='text',text='typed',window_id=ids[1])];assert not a.call('poll_events')['events']
@@ -41,9 +45,13 @@ with tempfile.TemporaryDirectory() as folder:
   # Newer key presses are ordered, never merged like pointer motion.
   for key in ['ArrowRight','Backspace','Save']:ctl.call('input_key',dict(key=key))
   assert [e['key'] for e in b.call('poll_events')['events']]==['ArrowRight','Backspace','Save']
+  ctl.call('input_key',dict(key='ArrowLeft',shift=True,ctrl=True));ctl.call('input_key',dict(key='SelectWord'))
+  events=b.call('poll_events')['events'];assert events[0]['shift'] and events[0]['ctrl'] and events[1]['key']=='SelectWord'
+  ctl.call('input_key',dict(key='ArrowLeft',shift='true'),False);assert not b.call('poll_events')['events']
   h=next(c for c in ctl.call('input_status')['controls'] if c['action']=='move');ctl.do('input_button',dict(x=h['x'],y=h['y'],pressed=True));ctl.call('input_text',dict(text='during drag'),False);ctl.do('input_cancel')
   assert not b.call('poll_events')['events'],'WM drag leaked into application input'
   b.send('wait_events',dict(timeout_ms=1000));ctl.do('destroy_window',dict(window_id=ids[1]));assert b.read()['events']==[dict(type='closed',window_id=ids[1])]
+  assert all(e['type']=='focus' for e in a.call('poll_events')['events'])
   start=time.monotonic();assert not a.call('wait_events',dict(timeout_ms=40))['events'];assert time.monotonic()-start<2
   print('PASS_APP_EVENTS: owner-only queues, empty long wait, FIFO capacity/error, source click mapping, WM priority, close and timeout')
  finally:

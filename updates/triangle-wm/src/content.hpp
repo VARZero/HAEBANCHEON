@@ -5,6 +5,8 @@ struct DamageRect {int x=0,y=0,w=0,h=0;};
 static DamageRect intersect(DamageRect a,DamageRect b){int x=std::max(a.x,b.x),y=std::max(a.y,b.y);return {x,y,std::max(0,std::min(a.x+a.w,b.x+b.w)-x),std::max(0,std::min(a.y+a.h,b.y+b.h)-y)};}
 static DamageRect unite(DamageRect a,DamageRect b){if(!a.w||!a.h)return b;if(!b.w||!b.h)return a;int x=std::min(a.x,b.x),y=std::min(a.y,b.y);return {x,y,std::max(a.x+a.w,b.x+b.w)-x,std::max(a.y+a.h,b.y+b.h)-y};}
 static uint32_t source_color(unsigned k){return ((k>>5)*255/7<<16)|(((k>>2)&7)*255/7<<8)|((k&3)*255/3);}
+// Legacy SDK words are RBG; scene palette words are RGB. Keep its neutral ramp.
+static uint32_t output_palette(unsigned k){auto c=boayo::palette(k);return (c&0xff0000)|((c&255)<<8)|((c>>8)&255);}
 // A small built-in font makes the board demo independent of a filesystem font service.
 static const char* glyph(char c){
  static const char* chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ- :./";

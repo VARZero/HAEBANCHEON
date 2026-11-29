@@ -1,0 +1,36 @@
+{
+  "result": "PENDING_WM_RESTART_APPROVAL",
+  "created_kst": "2026-11-29T09:59:05.479520+09:00",
+  "hardware_feature_tested": false,
+  "wm_restarted": false,
+  "installed": false,
+  "existing_apps_preserved": true,
+  "windows": [
+    {
+      "window_id": 2,
+      "title": "BoAYO editor"
+    },
+    {
+      "window_id": 3,
+      "title": "BoAYO terminal"
+    },
+    {
+      "window_id": 1,
+      "title": "BoAYO launcher"
+    }
+  ],
+  "view": {
+    "yaw": 11.5,
+    "pitch": 2.75
+  },
+  "pointer_display": false,
+  "latest_binary": "D:/temp/boayo-gaze-focus-v23/bin/triangle-boayo-fixed",
+  "latest_binary_sha256": "6bcd1bbad770335e8ac1f23f303c3454dbad010f1e78449ce0f57244264f6384",
+  "preliminary_stage": {
+    "path": "/tmp/v23-wm",
+    "sha256": "a1d98d597a643ac15eb42b1425409c8516273c1ea7e0bc0ed73e6d49e9beddd8",
+    "superseded": true,
+    "install": false
+  },
+  "reason_ko": "보드에 열린 메모와 터미널이 있어 저장 후 WM 재시작 여부를 확인 중. 최종 코드·RV32 검사와 보드 실기능 검증을 구분함."
+}

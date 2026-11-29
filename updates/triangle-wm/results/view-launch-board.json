@@ -1,0 +1,182 @@
+{
+  "result": "PASS_REAL_BOARD_VIEW_LAUNCH_V22",
+  "created_kst": "2026-11-29T01:36:49.129821+09:00",
+  "hardware_tested": true,
+  "latency_measured": false,
+  "live_wm_unchanged": true,
+  "wm_pid": 93,
+  "home_window_id": 14,
+  "home_process_reused": true,
+  "home_hidden_after_ready": true,
+  "old_user_apps_preserved": [
+    11,
+    12,
+    13
+  ],
+  "pointer_display": false,
+  "scope": "Running old WM with v22 launcher/apps; app_events coordinates provide legacy fallback. New full SD image has native/QEMU validation only.",
+  "samples": [
+    {
+      "view": {
+        "yaw": 30.5,
+        "pitch": 2.5
+      },
+      "window": {
+        "azimuth": 30.5,
+        "background_index": 255,
+        "controls_enabled": true,
+        "decorated": false,
+        "elevation": 2.5,
+        "generation": 255,
+        "height_deg": 20,
+        "mapped": true,
+        "padding_deg": 3,
+        "phase": "content",
+        "roll": 0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO settings",
+        "width_deg": 28,
+        "window_id": 15
+      },
+      "home": {
+        "azimuth": 30.5,
+        "background_index": 255,
+        "controls_enabled": false,
+        "decorated": false,
+        "elevation": 2.5,
+        "generation": 255,
+        "height_deg": 18,
+        "mapped": false,
+        "padding_deg": 2,
+        "phase": "content",
+        "roll": 0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO launcher",
+        "width_deg": 26,
+        "window_id": 14
+      },
+      "existing_app_ids": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "view": {
+        "yaw": -18.25,
+        "pitch": 7.5
+      },
+      "window": {
+        "azimuth": -18.25,
+        "background_index": 255,
+        "controls_enabled": true,
+        "decorated": false,
+        "elevation": 7.5,
+        "generation": 263,
+        "height_deg": 20,
+        "mapped": true,
+        "padding_deg": 3,
+        "phase": "content",
+        "roll": 0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO settings",
+        "width_deg": 28,
+        "window_id": 16
+      },
+      "home": {
+        "azimuth": -18.25,
+        "background_index": 255,
+        "controls_enabled": false,
+        "decorated": false,
+        "elevation": 7.5,
+        "generation": 263,
+        "height_deg": 18,
+        "mapped": false,
+        "padding_deg": 2,
+        "phase": "content",
+        "roll": 0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO launcher",
+        "width_deg": 26,
+        "window_id": 14
+      },
+      "existing_app_ids": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "view": {
+        "yaw": 30.5,
+        "pitch": 2.5
+      },
+      "window": {
+        "azimuth": 30.5,
+        "background_index": 255,
+        "controls_enabled": true,
+        "decorated": false,
+        "elevation": 2.5,
+        "generation": 271,
+        "height_deg": 20,
+        "mapped": true,
+        "padding_deg": 3,
+        "phase": "content",
+        "roll": 0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO settings",
+        "width_deg": 28,
+        "window_id": 17
+      },
+      "home": {
+        "azimuth": 30.5,
+        "background_index": 255,
+        "controls_enabled": false,
+        "decorated": false,
+        "elevation": 2.5,
+        "generation": 271,
+        "height_deg": 18,
+        "mapped": false,
+        "padding_deg": 2,
+        "phase": "content",
+        "roll": 0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO launcher",
+        "width_deg": 26,
+        "window_id": 14
+      },
+      "existing_app_ids": [
+        11,
+        12,
+        13
+      ]
+    }
+  ],
+  "final_app_window_id": 17,
+  "final_view": {
+    "yaw": 30.5,
+    "pitch": 2.5
+  },
+  "app_sha256": "cd5364862af96ab77f0efa69414994c9932daa3927ed2886be48299e008b425a",
+  "checks": [
+    "three current-view Settings launches",
+    "one reused Home window/process",
+    "Home unmapped after ready in all samples",
+    "existing user app windows 11/12/13 preserved",
+    "installed SD and RAM app bytes verified",
+    "pointer remains hidden"
+  ],
+  "harness_note": "Final process query resumed in shell mode after pointer query switched to relay; recorded successful launch cases reused without relaunching apps."
+}

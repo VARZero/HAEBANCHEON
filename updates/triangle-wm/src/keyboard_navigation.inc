@@ -1,6 +1,8 @@
  struct FocusTarget {std::string id;int x,y,w,h;};
  std::map<int,std::vector<FocusTarget>> focus_targets;
  int nav_window=0;std::string nav_target;pid_t home_pid=-1;
+ int gaze_window=0;unsigned gaze_tile=~0u;bool gaze_retry=false;
+ uint64_t gaze_switches=0,gaze_pick_us=0;
  std::map<std::string,std::pair<uint32_t,J>> last_navigation;
  J navigation_request(const J&a){
   std::string source=a.value("source",std::string());uint32_t sequence=0;
@@ -14,13 +16,35 @@
   return result;
  }
  void reap_home(){if(home_pid>0&&waitpid(home_pid,nullptr,WNOHANG)==home_pid)home_pid=-1;}
- J navigation_status(){return json_object("window_id",nav_window,"target",nav_target,"home_pending",home_pid>0);}
+ J navigation_status(){return json_object("window_id",nav_window,"target",nav_target,"home_pending",home_pid>0,"focused_window",focused,"focus_policy","view-center","gaze_raises",true,"gaze_window",gaze_window,"gaze_pending",gaze_retry,"gaze_switches",gaze_switches,"gaze_pick_us",gaze_pick_us);}
  void select_target(int id,const std::string&target){
   if(nav_window==id&&nav_target==target)return;
   if(nav_window&&records.count(nav_window)&&nav_window!=id)app_event(nav_window,json_object("type","focus","target",""));
   app_event(id,json_object("type","focus","target",target));nav_window=id;nav_target=target;
   int close_window=target=="$close"?id:0;
   if(engine->keyboard_close_window!=close_window){engine->keyboard_close_window=close_window;engine->ui_mask_dirty=true;changed(false,false);}
+ }
+ void raise_gaze_window(int id){
+  auto&order=engine->order;if(order.empty()||order.back()==id)return;
+  order.erase(std::find(order.begin(),order.end(),id));order.push_back(id);changed();
+ }
+ void focus_at_view_center(){
+  // A pointer gesture owns its target until release. Use the actual composed
+  // tile owner, including the padded background and foreground occlusion.
+  if(capture.owner>=0||engine->pointer.down||engine->move_marker.active){gaze_retry=true;return;}
+  auto started=microseconds_now();gaze_tile=engine->ui_pick_ray(engine->view_axes[0]);
+  gaze_window=gaze_tile<tiles?engine->planned_owner[gaze_tile]:0;gaze_pick_us=microseconds_now()-started;
+  gaze_retry=false;
+  if(!gaze_window||!records.count(gaze_window)||!engine->windows.at(gaze_window).visible)return;
+  int id=gaze_window;
+  if(focused==id&&nav_window==id){raise_gaze_window(id);return;} // Keep the selected component.
+  auto &targets=focus_targets[id];std::string target=targets.empty()?std::string():targets.front().id;
+  // Keep discrete input FIFO and bounded. If a client is busy, retry using the
+  // latest gaze after it drains events; never deliver Enter to the old window.
+  std::map<int,size_t> required;required[records.at(id).owner]++;
+  if(nav_window&&records.count(nav_window)&&nav_window!=id)required[records.at(nav_window).owner]++;
+  for(auto [owner,count]:required)if(app_input[owner].size()+count>app_event_limit){gaze_retry=true;return;}
+  bool switched=focused!=id;focused=id;select_target(id,target);raise_gaze_window(id);if(switched)++gaze_switches;
  }
  J register_focusables(Peer&p,const J&a){
   auto&r=owned(p,a);int id=a.at("window_id");auto&values=a.at("targets");require(values.is_array()&&values.size()<=128,"focus target limit");
@@ -35,9 +59,11 @@
  J navigation_key(const J&a){
   auto key=a.at("key").get<std::string>();require(key=="Home"||key=="ArrowLeft"||key=="ArrowRight"||key=="ArrowUp"||key=="ArrowDown"||key=="Enter","unsupported navigation key");
   if(key=="Home"){
-   if(capture.owner>=0){cancel_input();changed(false,false);}reap_home();
-   for(auto it=engine->order.rbegin();it!=engine->order.rend();++it)if(records.at(*it).title=="BoAYO launcher"){
-    int id=*it;auto&w=engine->windows.at(id);w.visible=true;focused=id;auto&order=engine->order;order.erase(std::find(order.begin(),order.end(),id));order.push_back(id);changed();
+   if(capture.owner>=0){cancel_input();changed(false,false);}reap_home();home_yaw=yaw;home_pitch=pitch;home_requested=true;
+   for(auto it=engine->order.rbegin();it!=engine->order.rend();++it)if(records.at(*it).home){
+    int id=*it;auto&w=engine->windows.at(id);bool reposition=w.yaw!=home_yaw||w.pitch!=home_pitch,refresh=reposition||!w.visible||engine->order.back()!=id;
+    if(reposition){Window bounds{};bounds.yaw=home_yaw;bounds.pitch=home_pitch;bounds.width=w.width;bounds.height=w.height;bounds.padding=w.padding;Engine::validate(bounds);auto footprint=engine->footprint(bounds);w.yaw=bounds.yaw;w.pitch=bounds.pitch;w.footprint=std::move(footprint);w.plan_ready=false;}
+    w.visible=true;focused=id;home_requested=false;auto&order=engine->order;order.erase(std::find(order.begin(),order.end(),id));order.push_back(id);if(refresh)changed();
     if(!focus_targets[id].empty())select_target(id,focus_targets[id].front().id);return json_object("accepted",true,"window_id",id,"opened",false);}
    if(home_pid<=0){
     const char*binary=getenv("TRIANGLE_EXAMPLES_BIN");if(!binary)binary="/usr/bin/triangle-examples";
@@ -50,7 +76,9 @@
     require(rc==0,std::string("home launch: ")+strerror(rc));
    }return json_object("accepted",true,"home_pending",true);
   }
-  require(capture.owner<0&&!engine->move_marker.active,"finish the pointer gesture before navigation");require(focused&&records.count(focused),"no focused window");
+  require(capture.owner<0&&!engine->move_marker.active,"finish the pointer gesture before navigation");
+  if(gaze_retry){focus_at_view_center();require(!gaze_retry,"gaze focus waiting for application events");}
+  require(focused&&records.count(focused),"no focused window");
   auto&w=engine->windows.at(focused);require(w.visible&&w.has_content&&!w.shell_pending,"focused window is loading");
   auto&targets=focus_targets[focused];require(!targets.empty(),"application has no focus targets");
   auto current=std::find_if(targets.begin(),targets.end(),[&](const auto&t){return nav_window==focused&&t.id==nav_target;});

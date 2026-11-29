@@ -36,24 +36,41 @@ with tempfile.TemporaryDirectory() as folder:
   until(lambda:termios.tcgetattr(slave)!=original);os.write(master,b'\x03');assert foreground.wait(timeout=5)==0
   assert termios.tcgetattr(slave)==original,'foreground stdin/Ctrl+C did not restore TTY'
   # Home opens the launcher. Dashboard remains an app launched from its icon.
+  ctl.call('view_set',dict(yaw=18.25,pitch=-7.5))
   assert ctl.call('input_nav',dict(key='Home'))['accepted']
   def home():return [w for w in ctl.call('get_state')['windows'] if w['title']=='BoAYO launcher']
   def dashboard():return [w for w in ctl.call('get_state')['windows'] if w['title']=='BoAYO dashboard']
   opened=until(home)[0]['window_id'];until(lambda:ctl.call('navigation_status')['window_id']==opened)
   until(lambda:home()[0]['phase']=='content');assert not dashboard()
-  assert ctl.call('navigation_status')['target']=='reload'
-  ctl.call('input_nav',dict(key='ArrowDown'));assert ctl.call('navigation_status')['target']=='app:dashboard'
+  assert home()[0]['azimuth']==18.25 and home()[0]['elevation']==-7.5
+  assert home()[0]['width_deg']==26 and home()[0]['height_deg']==18
+  assert ctl.call('navigation_status')['target']=='app:editor'
+  ctl.call('input_nav',dict(key='ArrowRight'));ctl.call('input_nav',dict(key='ArrowRight'));assert ctl.call('navigation_status')['target']=='app:dashboard'
   ctl.call('input_nav',dict(key='Enter'));dash=until(dashboard)[0]['window_id']
   until(lambda:ctl.call('get_state')['focused_window']==dash)
+  until(lambda:dashboard()[0]['phase']=='content' and not home()[0]['mapped'])
+  assert dashboard()[0]['azimuth']==18.25 and dashboard()[0]['elevation']==-7.5
+  ctl.call('view_set',dict(yaw=-22.5,pitch=11.25))
   assert ctl.call('input_nav',dict(key='Home'))['window_id']==opened
+  assert home()[0]['azimuth']==-22.5 and home()[0]['elevation']==11.25
+  assert home()[0]['mapped']
+  assert app.call('app_events')['view'][:2]==[-22.5,11.25],'Home changed the output pose'
+  duplicate=subprocess.run([apps,'launcher'],env=env,capture_output=True,text=True,timeout=15)
+  assert duplicate.returncode==0 and 'EXAMPLE_REUSED' in duplicate.stdout,duplicate.stderr
+  try:app.call('create_window',dict(title='BoAYO launcher'))
+  except AssertionError as ex:assert 'home window already exists' in str(ex)
+  else:raise AssertionError('WM allowed a second Home window')
+  before=ctl.call('get_state')['generation']
   for _ in range(3):ctl.call('input_nav',dict(key='Home'))
+  assert ctl.call('get_state')['generation']==before,'Home republished an unchanged foreground window'
   assert len(home())==1 and len(dashboard())==1 and ctl.call('get_state')['focused_window']==opened
-  assert ctl.call('navigation_status')['target']=='reload'
+  assert ctl.call('navigation_status')['target']=='app:editor'
   assert home()[0]['controls_enabled']==False
   assert not [c for c in ctl.call('input_status')['controls'] if c['window_id']==opened]
-  ctl.call('input_nav',dict(key='ArrowUp'));assert ctl.call('navigation_status')['target']=='reload'
-  ctl.call('input_nav',dict(key='Enter'));assert len(home())==1
+  ctl.call('input_nav',dict(key='ArrowUp'));assert ctl.call('navigation_status')['target']=='app:editor'
+  assert len(home())==1
   # Ordinary app windows still expose all three controls and keyboard close.
+  ctl.call('view_set',dict(yaw=18.25,pitch=-7.5))
   ctl.do('raise_window',dict(window_id=dash));until(lambda:dashboard()[0]['phase']=='content')
   assert dashboard()[0]['controls_enabled']==True
   assert len([c for c in ctl.call('input_status')['controls'] if c['window_id']==dash])==3

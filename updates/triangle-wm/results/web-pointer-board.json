@@ -1,0 +1,311 @@
+{
+  "result": "PASS_REAL_BOARD_POINTER_TOGGLE",
+  "hardware_tested": true,
+  "before": {
+    "captured_window": 0,
+    "commit_on_release": true,
+    "controls": [
+      {
+        "action": "resize",
+        "hit_size": 48,
+        "icon_size": 28,
+        "tile": 169,
+        "window_id": 13,
+        "x": 187,
+        "y": 688
+      }
+    ],
+    "display_enabled": true,
+    "fast_motion": true,
+    "generation": 222,
+    "layout": "split",
+    "pointer_drawn": true,
+    "pressed": false,
+    "preview": {
+      "active": false,
+      "changed_entries": 0,
+      "colored_cells_per_tile": 1024,
+      "committing": false,
+      "drawn": false,
+      "frames": 0,
+      "freeze_copy_ops": 0,
+      "frozen": false,
+      "kind": 0,
+      "mode": "single-tile",
+      "outline_tiles": 0,
+      "payload_builds": 0,
+      "payload_ops": 0,
+      "payload_reuses": 0,
+      "splash_index": 228,
+      "tile": null,
+      "window_id": 0
+    },
+    "transform": {
+      "error": "",
+      "state": "idle",
+      "ticket": 0
+    },
+    "visible": true,
+    "window_colors": [
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 11
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 12
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 13
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 9
+      }
+    ],
+    "x": 640,
+    "y": 360
+  },
+  "hidden": {
+    "captured_window": 0,
+    "commit_on_release": true,
+    "controls": [
+      {
+        "action": "resize",
+        "hit_size": 48,
+        "icon_size": 28,
+        "tile": 169,
+        "window_id": 13,
+        "x": 187,
+        "y": 688
+      }
+    ],
+    "display_enabled": false,
+    "fast_motion": true,
+    "generation": 223,
+    "layout": "split",
+    "pointer_drawn": false,
+    "pressed": false,
+    "preview": {
+      "active": false,
+      "changed_entries": 0,
+      "colored_cells_per_tile": 1024,
+      "committing": false,
+      "drawn": false,
+      "frames": 0,
+      "freeze_copy_ops": 0,
+      "frozen": false,
+      "kind": 0,
+      "mode": "single-tile",
+      "outline_tiles": 0,
+      "payload_builds": 0,
+      "payload_ops": 0,
+      "payload_reuses": 0,
+      "splash_index": 228,
+      "tile": null,
+      "window_id": 0
+    },
+    "transform": {
+      "error": "",
+      "state": "idle",
+      "ticket": 0
+    },
+    "visible": false,
+    "window_colors": [
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 11
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 12
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 13
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 9
+      }
+    ],
+    "x": 640,
+    "y": 360
+  },
+  "shown": {
+    "captured_window": 0,
+    "commit_on_release": true,
+    "controls": [
+      {
+        "action": "resize",
+        "hit_size": 48,
+        "icon_size": 28,
+        "tile": 169,
+        "window_id": 13,
+        "x": 187,
+        "y": 688
+      }
+    ],
+    "display_enabled": true,
+    "fast_motion": true,
+    "generation": 224,
+    "layout": "split",
+    "pointer_drawn": true,
+    "pressed": false,
+    "preview": {
+      "active": false,
+      "changed_entries": 0,
+      "colored_cells_per_tile": 1024,
+      "committing": false,
+      "drawn": false,
+      "frames": 0,
+      "freeze_copy_ops": 0,
+      "frozen": false,
+      "kind": 0,
+      "mode": "single-tile",
+      "outline_tiles": 0,
+      "payload_builds": 0,
+      "payload_ops": 0,
+      "payload_reuses": 0,
+      "splash_index": 228,
+      "tile": null,
+      "window_id": 0
+    },
+    "transform": {
+      "error": "",
+      "state": "idle",
+      "ticket": 0
+    },
+    "visible": true,
+    "window_colors": [
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 11
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 12
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 13
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 9
+      }
+    ],
+    "x": 640,
+    "y": 360
+  },
+  "final": {
+    "captured_window": 0,
+    "commit_on_release": true,
+    "controls": [
+      {
+        "action": "resize",
+        "hit_size": 48,
+        "icon_size": 28,
+        "tile": 169,
+        "window_id": 13,
+        "x": 187,
+        "y": 688
+      }
+    ],
+    "display_enabled": false,
+    "fast_motion": true,
+    "generation": 225,
+    "layout": "split",
+    "pointer_drawn": false,
+    "pressed": false,
+    "preview": {
+      "active": false,
+      "changed_entries": 0,
+      "colored_cells_per_tile": 1024,
+      "committing": false,
+      "drawn": false,
+      "frames": 0,
+      "freeze_copy_ops": 0,
+      "frozen": false,
+      "kind": 0,
+      "mode": "single-tile",
+      "outline_tiles": 0,
+      "payload_builds": 0,
+      "payload_ops": 0,
+      "payload_reuses": 0,
+      "splash_index": 228,
+      "tile": null,
+      "window_id": 0
+    },
+    "transform": {
+      "error": "",
+      "state": "idle",
+      "ticket": 0
+    },
+    "visible": false,
+    "window_colors": [
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 11
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 12
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 13
+      },
+      {
+        "background_index": 255,
+        "splash_index": 41,
+        "window_id": 9
+      }
+    ],
+    "x": 640,
+    "y": 360
+  },
+  "view": {
+    "yaw": 30.5,
+    "pitch": 2.5
+  },
+  "keyboard_while_hidden": true,
+  "coordinates_unchanged": true,
+  "browser_toggle_verified": true,
+  "final_web_state": {
+    "pointer_display": false,
+    "view": {
+      "target": {
+        "yaw": 30.5,
+        "pitch": 2.5
+      },
+      "applied": {
+        "yaw": 30.5,
+        "pitch": 2.5
+      },
+      "sequence": 1,
+      "applied_sequence": 1,
+      "busy": false,
+      "pending": false,
+      "error": null,
+      "last_ms": 4168.41
+    },
+    "mode": "view"
+  }
+}

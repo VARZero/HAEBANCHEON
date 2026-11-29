@@ -14,15 +14,16 @@ with tempfile.TemporaryDirectory() as folder:
    def click(x,y,yaw=0,pitch=0):
     xy=screen(x,y,yaw,pitch);ctl.do('input_button',dict(**xy,pressed=True));ctl.do('input_button',dict(**xy,pressed=False))
    if kind=='launcher':
-    click(60,90);until(lambda:len(ctl.call('get_state')['windows'])==2)
+    # Home has a smaller angular extent than ordinary apps.
+    ctl.call('input_nav',dict(key='Enter'));until(lambda:len(ctl.call('get_state')['windows'])==2)
     child=next(w['window_id'] for w in ctl.call('get_state')['windows'] if w['window_id']!=wid)
     until(lambda:all(w['phase']=='content' for w in ctl.call('get_state')['windows']))
     ctl.do('destroy_window',dict(window_id=child));until(lambda:len(ctl.call('get_state')['windows'])==1)
    elif kind=='control':
     ctl.call('view_set',dict(yaw=8,pitch=4));assert observer.call('app_events')['view'][:2]==[8,4]
-    click(140,90,8,4)
+    click(100,110,8,4)
     until(lambda:observer.call('app_events')['view'][:2]==[0,0])
-    click(150,170);click(150,170);time.sleep(.1);assert app.poll() is None and ctl.call('get_state')['service']['mock']
+    click(260,110);click(260,110);time.sleep(.1);assert app.poll() is None and ctl.call('get_state')['service']['mock']
    else:
     marker=folder+'/shell-result';ctl.call('input_text',dict(text="printf 'real-%s' terminal > "+marker));ctl.call('input_key',dict(key='Enter'))
     until(lambda:os.path.exists(marker) and open(marker).read()=='real-terminal')

@@ -36,7 +36,7 @@ install(native/'vendor/json.hpp','/usr/share/triangle-wm/sdk/vendor/json.hpp','0
 if features.get('desktop_apps'):install(repo/'updates/triangle-wm/config/apps.json','/etc/boayo/apps.json','0100644')
 if features.get('keyboard_navigation'):
  run('debugfs','-w','-R','mkdir /usr/share/triangle-wm/tests',rootfs)
- for name in ['test_keyboard_navigation.py','example_test_support.py','binary_test_wire.py']:
+ for name in ['test_keyboard_navigation.py','example_test_support.py','binary_test_wire.py']+(['test_gaze_focus.py'] if features.get('gaze_focus') else []):
   install(repo/'updates/triangle-wm/tests'/name,'/usr/share/triangle-wm/tests/'+name,'0100644')
 identity=dict(version='fixed-wm-single-tile-v3',geometry='integer Q24',angles='signed quarter degrees in 16-bit range; normalized yaw [-180,180)',wire='BWM1 little-endian length + CBOR integer payload; angle Q2, other fractions Q24',publication='BO_PUBLISH_COPY default; TRIANGLE_PUBLISH_COPY=0 selects checked baseline',preview='Frozen window, one central S-colored triangle patch during move; corner marker during resize. One final transform publication. TRIANGLE_PREVIEW=outline selects reference path.',execution='Startup stages executables in /run/triangle-wm-runtime before launch',feedback_target_ms=300,feedback_target_hardware_verified=False,hardware_tested=False,binaries=files)
 if features['preview']=='central-move-tile-rim-resize':identity.update(version='fixed-wm-tile-rim-v4',preview='Move: 64 central cells of one tile. Resize: whole boundary triangles share immutable S-color payload; bank-local metadata differences only. Real scene and content remain frozen until one final transform publication.')
@@ -55,6 +55,20 @@ if features.get('keyboard_navigation'):identity.update(version='fixed-wm-keyboar
 if features.get('keyboard_close_focus'):identity.update(version='fixed-wm-keyboard-v16a',keyboard_close_focus=features['keyboard_close_focus'])
 if features.get('keyboard_navigation')=='Home-launcher-spatial-focus-Enter-click':identity.update(version='fixed-wm-keyboard-v16b')
 if features.get('home_controls'):identity.update(version='fixed-wm-keyboard-v16c',home_controls=features['home_controls'])
+if features.get('ui_design'):
+ identity.update(version='fixed-wm-design-v17',ui_design=features['ui_design'],example_font=features['ui_font'],home_policy=features['home_policy'],home_refresh_seconds=10)
+ install(repo/'updates/triangle-wm/assets/NotoSansKR-OFL.txt','/usr/share/triangle-wm/NotoSansKR-OFL.txt','0100644')
+ install(repo/'updates/triangle-wm/src/ui_font_generated.json','/usr/share/triangle-wm/ui-font.json','0100644')
+if features.get('editor_usability'):identity.update(version='fixed-wm-usability-v18',editor_usability=features['editor_usability'],output_palette=features['output_palette'])
+if features.get('editor_empty_selection_fix'):identity.update(revision=features['revision'],editor_empty_selection_fix=True)
+if features.get('library_design'):
+ identity.update(version='fixed-wm-library-v19',library_design=features['library_design'],document_font=features['document_font'])
+ install(repo/'updates/triangle-wm/src/document_font_generated.json','/usr/share/triangle-wm/document-font.json','0100644')
+if features.get('font_readability'):identity.update(version='fixed-wm-readable-v20',font_readability=features['font_readability'])
+if features.get('editor_publication'):identity.update(version='fixed-wm-responsive-v21',editor_publication=features['editor_publication'])
+if features.get('window_activation'):identity.update(version='fixed-wm-view-launch-v22',window_activation=features['window_activation'])
+if features.get('gaze_focus'):identity.update(version='fixed-wm-gaze-focus-v23',gaze_focus=features['gaze_focus'])
+if features.get('gaze_raise'):identity.update(version='fixed-wm-gaze-raise-v24',gaze_raise=features['gaze_raise'])
 (out/'wm-build.json').write_text(json.dumps(identity,indent=2)+'\n');install(out/'wm-build.json','/etc/triangle-wm-build.json','0100644')
 run('e2fsck','-fn',rootfs)
 target=out/args.name

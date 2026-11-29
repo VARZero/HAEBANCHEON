@@ -1,0 +1,2 @@
+# Windows에서 생성한 보고서의 줄바꿈을 유지하면서 기존 공백 검사를 적용한다.
+* whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

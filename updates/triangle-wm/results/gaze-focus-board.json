@@ -1,0 +1,412 @@
+{
+  "result": "PASS_REAL_BOARD_GAZE_FOCUS_V23",
+  "created_kst": "2026-11-29T10:28:26.748755+09:00",
+  "hardware_tested": true,
+  "wm_restarted": true,
+  "user_authorized": true,
+  "wm_sha256": "6bcd1bbad770335e8ac1f23f303c3454dbad010f1e78449ce0f57244264f6384",
+  "input_path": "localhost web API -> shared COM4 UART -> native BWM1 bridge -> real WM and native settings apps -> actual USB HDMI capture",
+  "settings_windows": {
+    "A": 2,
+    "B": 3
+  },
+  "gaze_poses": [
+    -25,
+    25,
+    24.75,
+    110
+  ],
+  "keyboard_actual_colors": {
+    "A": {
+      "splash": 3,
+      "background": 255
+    },
+    "B": {
+      "splash": 164,
+      "background": 73
+    }
+  },
+  "order_and_geometry_preserved": true,
+  "overlap_and_hidden_verified": true,
+  "empty_background_keeps_last_focus": true,
+  "home_singleton_hidden_after_ready": true,
+  "pointer_display": false,
+  "samples": [
+    {
+      "case": "A-center",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 5700,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 2
+      },
+      "view": {
+        "yaw": -25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "A-right",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 7741,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "splash1",
+        "window_id": 2
+      },
+      "view": {
+        "yaw": -25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "A-apply-focus",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 2460,
+        "gaze_switches": 1,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "apply",
+        "window_id": 2
+      },
+      "view": {
+        "yaw": -25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "B-center",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 876,
+        "gaze_switches": 2,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 3
+      },
+      "view": {
+        "yaw": 25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "B-right-twice",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 852,
+        "gaze_switches": 2,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "splash2",
+        "window_id": 3
+      },
+      "view": {
+        "yaw": 25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "B-apply-focus",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 859,
+        "gaze_switches": 2,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "apply",
+        "window_id": 3
+      },
+      "view": {
+        "yaw": 25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "B-small-view-retains-component",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 867,
+        "gaze_switches": 2,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "apply",
+        "window_id": 3
+      },
+      "view": {
+        "yaw": 24.75,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "empty-background-retains-B",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 1876,
+        "gaze_switches": 2,
+        "gaze_window": 0,
+        "home_pending": false,
+        "target": "apply",
+        "window_id": 3
+      },
+      "view": {
+        "yaw": 110.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "overlap-focuses-B",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 5390,
+        "gaze_switches": 4,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 3
+      },
+      "view": {
+        "yaw": -25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "hide-exposes-A",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 2,
+        "gaze_pending": false,
+        "gaze_pick_us": 2487,
+        "gaze_switches": 5,
+        "gaze_window": 2,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 2
+      },
+      "view": {
+        "yaw": -25.0,
+        "pitch": 0.0
+      }
+    },
+    {
+      "case": "restored-user-view",
+      "nav": {
+        "focus_policy": "view-center",
+        "focused_window": 3,
+        "gaze_pending": false,
+        "gaze_pick_us": 891,
+        "gaze_switches": 6,
+        "gaze_window": 3,
+        "home_pending": false,
+        "target": "splash0",
+        "window_id": 3
+      },
+      "view": {
+        "yaw": 11.5,
+        "pitch": 2.75
+      }
+    }
+  ],
+  "web_key_ack_samples": [
+    {
+      "key": "ArrowRight",
+      "accepted_ms": 282.37
+    },
+    {
+      "key": "Enter",
+      "accepted_ms": 280.49
+    },
+    {
+      "key": "ArrowDown",
+      "accepted_ms": 235.45
+    },
+    {
+      "key": "ArrowDown",
+      "accepted_ms": 254.02
+    },
+    {
+      "key": "ArrowDown",
+      "accepted_ms": 325.41
+    },
+    {
+      "key": "Enter",
+      "accepted_ms": 271.22
+    },
+    {
+      "key": "ArrowRight",
+      "accepted_ms": 316.8
+    },
+    {
+      "key": "ArrowRight",
+      "accepted_ms": 346.23
+    },
+    {
+      "key": "Enter",
+      "accepted_ms": 295.64
+    },
+    {
+      "key": "ArrowDown",
+      "accepted_ms": 293.35
+    },
+    {
+      "key": "Enter",
+      "accepted_ms": 323.09
+    },
+    {
+      "key": "ArrowDown",
+      "accepted_ms": 266.46
+    },
+    {
+      "key": "Enter",
+      "accepted_ms": 247.67
+    }
+  ],
+  "view_ack_samples": [
+    {
+      "yaw": -25,
+      "pitch": 0,
+      "connected_before": true,
+      "host_ms": 647.02,
+      "bridge_view_ms": 546.9
+    },
+    {
+      "yaw": -25,
+      "pitch": 0,
+      "connected_before": false,
+      "host_ms": 3585.62,
+      "bridge_view_ms": 3514.71
+    },
+    {
+      "yaw": 25,
+      "pitch": 0,
+      "connected_before": true,
+      "host_ms": 633.81,
+      "bridge_view_ms": 589.14
+    },
+    {
+      "yaw": 25,
+      "pitch": 0,
+      "connected_before": false,
+      "host_ms": 4069.92,
+      "bridge_view_ms": 4051.6
+    },
+    {
+      "yaw": -25,
+      "pitch": 0,
+      "connected_before": false,
+      "host_ms": 4446.68,
+      "bridge_view_ms": 4412.38
+    },
+    {
+      "yaw": -25,
+      "pitch": 0,
+      "connected_before": false,
+      "host_ms": 3731.56,
+      "bridge_view_ms": 3711.07
+    },
+    {
+      "yaw": 25,
+      "pitch": 0,
+      "connected_before": true,
+      "host_ms": 1558.71,
+      "bridge_view_ms": 1538.54
+    },
+    {
+      "yaw": 25,
+      "pitch": 0,
+      "connected_before": false,
+      "host_ms": 3539.39,
+      "bridge_view_ms": 3522.84
+    },
+    {
+      "yaw": 24.75,
+      "pitch": 0,
+      "connected_before": true,
+      "host_ms": 1998.43,
+      "bridge_view_ms": 1896.79
+    },
+    {
+      "yaw": 110,
+      "pitch": 0,
+      "connected_before": true,
+      "host_ms": 829.3,
+      "bridge_view_ms": 779.78
+    },
+    {
+      "yaw": -25,
+      "pitch": 0,
+      "connected_before": true,
+      "host_ms": 1815.58,
+      "bridge_view_ms": 1770.25
+    },
+    {
+      "yaw": 25,
+      "pitch": 0,
+      "connected_before": false,
+      "host_ms": 5613.6,
+      "bridge_view_ms": 5541.95
+    },
+    {
+      "yaw": 11.5,
+      "pitch": 2.75,
+      "connected_before": true,
+      "host_ms": 1499.23,
+      "bridge_view_ms": 1408.27
+    }
+  ],
+  "latency_scope": "Key samples stop at WM acceptance; view samples stop at output pose response and may include relay reconnection. Neither measures component painting or optical latency. gaze_pick_us is only central tile/owner lookup.",
+  "final_view": {
+    "yaw": 11.5,
+    "pitch": 2.75
+  },
+  "final_focus": 3,
+  "evidence_images": [
+    "A-actual-hdmi.jpg",
+    "B-actual-hdmi.jpg",
+    "overlap-actual-hdmi.jpg",
+    "final-actual-hdmi.jpg"
+  ],
+  "old_wm_pid": 93,
+  "new_wm_pid": 192,
+  "home_pid": 228,
+  "installed_sd_and_ram_bytes_verified": true,
+  "sd_image_hardware_boot_tested": false,
+  "measured": {
+    "gaze_owner_lookup_us": {
+      "n": 11,
+      "median": 1876,
+      "min": 852,
+      "max": 7741
+    },
+    "web_key_acceptance_ms": {
+      "n": 13,
+      "median": 282.37,
+      "min": 235.45,
+      "max": 346.23
+    }
+  }
+}

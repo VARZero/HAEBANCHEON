@@ -7,6 +7,7 @@
 #include <iostream>
 int main(){
  Engine e(true);e.reserve_window_colors();e.ui_enabled=true;e.pointer.visible=false;
+ assert(e.metadata[224]==0xff0000&&e.metadata[28]==0x00ff00&&e.metadata[3]==0x0000ff);
  e.operate({{"op","create"},{"id",1},{"width",28},{"height",20},{"padding",3},{"color",36}});
  e.ui_layout_dirty=true;e.ui_dirty=true;e.render(false,true);auto controls=e.ui_controls;assert(controls.size()==3);
  for(const auto&c:controls){

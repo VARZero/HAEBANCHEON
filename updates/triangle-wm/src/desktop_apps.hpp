@@ -8,10 +8,14 @@
 #include <sys/wait.h>
 #include <termios.h>
 #include <iostream>
+#include <ctime>
+#include <sys/file.h>
 
 namespace desktop_apps {
 using app_ui::Canvas;
-struct Entry {std::string id,title;std::vector<std::string> command;std::array<uint16_t,16> icon{};unsigned color=255;};
+struct Entry {std::string id,title;std::vector<std::string> command;std::array<uint16_t,16> icon{};unsigned color=255;
+ bool operator==(const Entry&o)const{return id==o.id&&title==o.title&&command==o.command&&icon==o.icon&&color==o.color;}
+};
 struct Catalog {
  std::vector<Entry> entries;
  static Catalog load(const std::string&path){
@@ -20,7 +24,7 @@ struct Catalog {
   for(auto&v:root.at("apps")){
    Entry e;e.id=v.at("id").get<std::string>();e.title=v.at("title").get<std::string>();
    require(!e.id.empty()&&e.id.size()<=32&&ids.insert(e.id).second,"invalid or duplicate app id");
-   require(!e.title.empty()&&e.title.size()<=14&&app_ui::ascii(e.title)&&e.title.find_first_of("\n\t")==std::string::npos,"app title must be 1..14 ASCII characters");
+   require(!e.title.empty()&&e.title.size()<=56&&ui_text::valid(e.title)&&ui_text::width(e.title)<=96&&e.title.find_first_of("\n\t")==std::string::npos,"app title must be valid UTF-8 fitting 96 pixels");
    auto&cmd=v.at("command");require(cmd.is_array()&&!cmd.empty()&&cmd.size()<=32,"command must be an argument array");size_t total=0;
    for(auto&a:cmd){auto s=a.get<std::string>();total+=s.size();require(s.size()<=1024&&s.find('\0')==std::string::npos&&total<=8192,"command argument limit");e.command.push_back(std::move(s));}
    require(e.command[0]=="@examples"||(!e.command[0].empty()&&e.command[0][0]=='/'),"use @examples or an absolute executable path");
@@ -31,9 +35,9 @@ struct Catalog {
   }return result;
  }
 };
-inline void icon(Canvas&c,const Entry&e,int x,int y){for(unsigned row=0;row<16;row++)for(unsigned col=0;col<16;col++)if(e.icon[row]&(1u<<(15-col)))c.rect(x+int(col)*3,y+int(row)*3,3,3,e.color);}
+inline void icon(Canvas&c,const Entry&e,int x,int y){c.facet(x,y,56,e.color);for(unsigned row=0;row<16;row++)for(unsigned col=0;col<16;col++)if(e.icon[row]&(1u<<(15-col)))c.rect(x+12+int(col)*2,y+12+int(row)*2,2,2,app_ui::library_style::ink);}
 struct Children {
- std::vector<pid_t> pids;
+ std::vector<pid_t> pids;int home_window=0;
  void reap(){for(auto i=pids.begin();i!=pids.end();)if(waitpid(*i,nullptr,WNOHANG)!=0)i=pids.erase(i);else ++i;}
  pid_t start(std::vector<std::string> args,const std::string&self,bool detached=true){
   require(!args.empty(),"empty command");if(args[0]=="@examples")args[0]=self;
@@ -42,6 +46,7 @@ struct Children {
   if(pid<0){close(error_pipe[0]);close(error_pipe[1]);throw std::runtime_error("cannot fork application");}
   if(pid==0){
    close(error_pipe[0]);if(detached)setsid();
+   if(home_window>0)setenv("BOAYO_LAUNCH_HOME",std::to_string(home_window).c_str(),1);else unsetenv("BOAYO_LAUNCH_HOME");
    int input=open("/dev/null",O_RDONLY),log=open("/tmp/triangle-launcher-apps.log",O_WRONLY|O_CREAT|O_APPEND|O_NOFOLLOW,0600);
    if(input>=0)dup2(input,0);if(log>=0){dup2(log,1);dup2(log,2);}if(input>2)close(input);if(log>2)close(log);
    execv(av[0],av.data());int error=errno;ssize_t written;do{written=write(error_pipe[1],&error,sizeof(error));}while(written<0&&errno==EINTR);_exit(127);
@@ -134,24 +139,30 @@ inline std::string terminal_key(const std::string&key){
 }
 struct Desktop {
  std::string kind,catalog_path,self,status="Ready";Catalog catalog;size_t page=0;bool confirm_power=false;std::chrono::steady_clock::time_point confirm_deadline;
+ unsigned background=app_ui::library_style::paper,splash=app_ui::library_style::splash;
  TerminalScreen screen;std::unique_ptr<PtySession> pty;Children children;
- Desktop(std::string k,std::string path,std::string executable):kind(std::move(k)),catalog_path(std::move(path)),self(std::move(executable)){if(kind=="launcher")reload();}
- void reload(){try{auto next=Catalog::load(catalog_path);catalog=std::move(next);page=0;status=std::to_string(catalog.entries.size())+" apps";}catch(const std::exception&e){status=e.what();}}
+ std::string date,clock;std::chrono::steady_clock::time_point next_refresh=std::chrono::steady_clock::now()+std::chrono::seconds(10);
+ Desktop(std::string k,std::string path,std::string executable):kind(std::move(k)),catalog_path(std::move(path)),self(std::move(executable)){if(kind=="terminal")background=36;if(kind=="launcher"){reload();refresh_clock();}}
+ bool reload(){try{auto next=Catalog::load(catalog_path);bool changed=next.entries!=catalog.entries;catalog=std::move(next);page=std::min(page,catalog.entries.empty()?size_t(0):(catalog.entries.size()-1)/6);return changed;}catch(const std::exception&e){status=e.what();std::cerr<<"Home catalog: "<<status<<std::endl;return false;}}
+ bool refresh_clock(){time_t korea=time(nullptr)+9*60*60;tm t{};gmtime_r(&korea,&t);char time_text[8];snprintf(time_text,sizeof(time_text),"%02d:%02d",t.tm_hour,t.tm_min);std::string next_date=std::to_string(t.tm_mon+1)+"월 "+std::to_string(t.tm_mday)+"일";bool changed=date!=next_date||clock!=time_text;date=next_date;clock=time_text;return changed;}
  void start_terminal(){pty=std::make_unique<PtySession>();try{pty->start();status="54x18 / ASCII / Ctrl+C Ctrl+D Ctrl+L";}catch(const std::exception&e){pty.reset();status=e.what();}}
  Canvas render(){
   if(kind=="terminal")return screen.render(status);
-  Canvas c;c.clear(36);c.rect(0,0,360,47,0);c.text(16,17,kind=="launcher"?"Home":"Control Center",255,2);
+  Canvas c;c.clear(background);
   if(kind=="launcher"){
-   c.target("reload",270,12,74,25);c.target("previous",16,211,44,25,page>0);c.target("next",300,211,44,25,(page+1)*6<catalog.entries.size());
-   for(size_t i=page*6;i<catalog.entries.size()&&i<page*6+6;i++)c.target("app:"+catalog.entries[i].id,16+int((i%6)%3)*110,55+int((i%6)/3)*77,104,72);
-   c.button(270,12,74,"Reload");size_t start=page*6;
-   for(size_t i=start;i<catalog.entries.size()&&i<start+6;i++){int x=16+int((i-start)%3)*110,y=55+int((i-start)/3)*77;c.rect(x,y,104,72,0);icon(c,catalog.entries[i],x+28,y+3);c.text(x+6,y+57,catalog.entries[i].title);}
-   c.button(16,211,44,"<");c.button(300,211,44,">");c.text(72,220,status.substr(0,36),255);
+   c.label(16,14,"보아요",app_ui::library_style::accent,2);c.label(344-ui_text::width(clock,2),8,clock,37,2);c.label(344-ui_text::width(date),41,date,app_ui::library_style::muted);
+   size_t start=page*6;
+   for(size_t i=start;i<catalog.entries.size()&&i<start+6;i++){int x=16+int((i-start)%3)*110,y=66+int((i-start)/3)*85;c.target("app:"+catalog.entries[i].id,x,y,104,82);icon(c,catalog.entries[i],x+24,y);c.centered(x,y+60,104,catalog.entries[i].title);}
+   if(catalog.entries.size()>6){c.target("previous",0,105,16,40,page>0);c.target("next",344,105,16,40,(page+1)*6<catalog.entries.size());c.label(1,116,"<");c.label(345,116,">");}
   }else{
-   c.target("front",16,60,328,66);c.target("power",16,138,328,66);
-   c.rect(16,60,328,66,0);c.text(30,73,"Front center",255,2);c.text(30,102,"Reset output view to 0 / 0",146);
-   c.rect(16,138,328,66,confirm_power?228:0);c.text(30,151,confirm_power?"Power off?":"Power off",255,2);c.text(30,180,confirm_power?"Press again / outside to cancel":"Shut down board Linux",255);
-   c.text(16,220,status.substr(0,54),255);
+   c.label(16,14,"제어센터",37,2);
+   c.target("front",20,66,144,144);c.target("power",196,66,144,144);
+   c.facet(56,74,72,app_ui::library_style::soft);c.facet(232,74,72,confirm_power?app_ui::library_style::dirty:app_ui::library_style::soft);
+   // The two pictograms are painted once in the app surface, with integer geometry.
+   for(int dx:{-1,1})for(int dy:{-1,1}){int x=dx<0?76:102,y=dy<0?94:120;c.rect(x,y,7,3,37);c.rect(dx<0?x:x+4,dy<0?y:y-4,3,7,37);}
+   unsigned power_ink=confirm_power?255:37;c.rect(266,91,4,20,power_ink);for(int yy=-18;yy<=18;yy++)for(int xx=-18;xx<=18;xx++){int d=xx*xx+yy*yy;if(d>=14*14&&d<=18*18&&!(yy<-6&&std::abs(xx)<8))c.rect(268+xx,115+yy,1,1,power_ink);}
+   c.centered(20,165,144,"정면으로");c.centered(196,165,144,confirm_power?"종료할까요?":"전원 끄기");
+   if(confirm_power)c.centered(196,190,144,"다시 눌러 확인",app_ui::library_style::muted);
   }return c;
  }
  void event(const J&e,Client*control){
@@ -163,22 +174,24 @@ struct Desktop {
   }
   if(type!="click")return;int x=e.at("x"),y=e.at("y");
   if(kind=="launcher"){
-   if(app_ui::inside(x,y,270,12,74,25)){reload();return;}
-   if(app_ui::inside(x,y,16,211,44,25)){if(page)page--;return;}if(app_ui::inside(x,y,300,211,44,25)){if((page+1)*6<catalog.entries.size())page++;return;}
-   for(size_t i=page*6;i<catalog.entries.size()&&i<page*6+6;i++){int rx=16+int((i%6)%3)*110,ry=55+int((i%6)/3)*77;if(app_ui::inside(x,y,rx,ry,104,72)){try{auto pid=children.start(catalog.entries[i].command,self);status="Started PID "+std::to_string(pid);}catch(const std::exception&ex){status=ex.what();}break;}}
+   if(app_ui::inside(x,y,0,105,16,40)){if(page)page--;return;}if(app_ui::inside(x,y,344,105,16,40)){if((page+1)*6<catalog.entries.size())page++;return;}
+   for(size_t i=page*6;i<catalog.entries.size()&&i<page*6+6;i++){int rx=16+int((i%6)%3)*110,ry=66+int((i%6)/3)*85;if(app_ui::inside(x,y,rx,ry,104,82)){try{auto pid=children.start(catalog.entries[i].command,self);status="Started PID "+std::to_string(pid);}catch(const std::exception&ex){status=ex.what();std::cerr<<status<<std::endl;}break;}}
   }else{
-   bool power=app_ui::inside(x,y,16,138,328,66);auto now=std::chrono::steady_clock::now();
-   if(!power){confirm_power=false;if(app_ui::inside(x,y,16,60,328,66)&&control){try{control->call("view_set",{{"yaw",0},{"pitch",0}});status="Front view restored";}catch(const std::exception&ex){status=ex.what();}}return;}
+   bool power=app_ui::inside(x,y,196,66,144,144);auto now=std::chrono::steady_clock::now();
+   if(!power){confirm_power=false;if(app_ui::inside(x,y,20,66,144,144)&&control){try{control->call("view_set",{{"yaw",0},{"pitch",0}});status="Front view restored";}catch(const std::exception&ex){status=ex.what();}}return;}
    if(!confirm_power||now>=confirm_deadline){confirm_power=true;confirm_deadline=now+std::chrono::seconds(5);status="Press Power off again within 5 s";return;}
    confirm_power=false;if(control){try{require(!control->call("get_state").at("service").at("mock").get<bool>(),"Power off disabled in mock mode");children.start({"/sbin/poweroff"},self);status="Shutdown requested";}catch(const std::exception&ex){status=ex.what();}}
   }
  }
- bool tick(){children.reap();bool changed=false;if(confirm_power&&std::chrono::steady_clock::now()>=confirm_deadline){confirm_power=false;status="Power off cancelled";changed=true;}if(pty&&pty->drain(screen)){changed=true;if(pty->ended)status="Shell exited: "+std::to_string(pty->exit_status);}return changed;}
+ bool tick(std::chrono::steady_clock::time_point now=std::chrono::steady_clock::now()){children.reap();bool changed=false;if(kind=="launcher"&&now>=next_refresh){next_refresh=now+std::chrono::seconds(10);changed|=reload();changed|=refresh_clock();}if(confirm_power&&now>=confirm_deadline){confirm_power=false;status="Power off cancelled";changed=true;}if(pty&&pty->drain(screen)){changed=true;if(pty->ended)status="Shell exited: "+std::to_string(pty->exit_status);}return changed;}
 };
 inline int run(const std::string&kind,const std::string&catalog,const std::string&self,const std::string&output,bool once,volatile sig_atomic_t&finished){
  if(!output.empty()){Desktop app(kind,catalog,self);if(kind=="terminal"){app.screen.feed("haebancheon$ echo Hello\r\nHello\r\nhaebancheon$ ");app.status="Preview only / no shell started";}app.render().ppm(output);return 0;}
- app_ui::Window window("BoAYO "+kind,360,240);Desktop app(kind,catalog,self);std::unique_ptr<Client> control;if(kind=="control")control=std::make_unique<Client>("control-center",socket_path()+".control");
- if(kind=="terminal")app.start_terminal();window.present(app.render());std::cout<<"EXAMPLE_READY "<<J{{"app",kind},{"window_id",window.id},{"first_frame","B+content"},{"font","ASCII"}}.dump()<<std::endl;if(once)return 0;
+ FD home_lock;
+ if(kind=="launcher"){home_lock.fd=open((socket_path()+".home.lock").c_str(),O_RDWR|O_CREAT|O_CLOEXEC|O_NOFOLLOW,0600);require(home_lock.fd>=0,"home lock unavailable");if(flock(home_lock.fd,LOCK_EX|LOCK_NB)){require(errno==EWOULDBLOCK,"home lock failed");Client control("home-reuse",socket_path()+".control");control.call("input_nav",{{"key","Home"}});std::cout<<"EXAMPLE_REUSED launcher"<<std::endl;return 0;}}
+ Desktop app(kind,catalog,self);app_ui::Window window("BoAYO "+kind,360,240,app.background,app.splash);std::unique_ptr<Client> control;if(kind=="control")control=std::make_unique<Client>("control-center",socket_path()+".control");
+ if(kind=="launcher")app.children.home_window=window.id;
+ if(kind=="terminal")app.start_terminal();window.present(app.render());std::cout<<"EXAMPLE_READY "<<J{{"app",kind},{"window_id",window.id},{"first_frame","B+content"},{"font","resident-ko16"}}.dump()<<std::endl;if(once)return 0;
  while(!finished){auto events=window.events(kind=="terminal"&&app.pty&&!app.pty->ended?50:250);bool changed=!events.empty();for(auto&e:events){if(e.at("window_id")!=window.id)continue;if(e.value("type",std::string())=="closed"){finished=1;break;}app.event(e,control.get());}if(finished)break;changed|=app.tick();if(changed)window.present(app.render());}return 0;
 }
 }

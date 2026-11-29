@@ -46,7 +46,11 @@ struct Client {
     setsockopt(sock.fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
   }
   J call(const std::string &op, J args = J::object()) {
-    J r = {{"id", ++sequence}, {"app", app}, {"op", op}, {"args", args}};
+    J r = J::object();
+    r.emplace("id", ++sequence);
+    r.emplace("app", app);
+    r.emplace("op", op);
+    r.emplace("args", std::move(args));
     std::string s = wire::encode(std::move(r));
     size_t off = 0;
     while (off < s.size()) {
@@ -68,7 +72,7 @@ struct Client {
     auto response = wire::decode(wire::take(buffer));
     require(response.at("id") == sequence, "IPC sequence mismatch");
     require(response.at("ok").get<bool>(), response.value("error", std::string("WM error")));
-    return response.at("result");
+    return std::move(response.at("result"));
   }
 };
 }

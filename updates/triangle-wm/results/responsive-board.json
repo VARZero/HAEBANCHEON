@@ -1,0 +1,269 @@
+{
+  "result": "PASS_REAL_BOARD_V21_EDITOR_LATENCY",
+  "date_kst": "2026-11-29",
+  "hardware_tested": true,
+  "board_contacted": true,
+  "source_image_version": "fixed-wm-responsive-v21",
+  "installed_board_version": "fixed-wm-readable-v20+editor-v21",
+  "comparison": {
+    "before": {
+      "samples": [
+        {
+          "first_ms": 4668.32,
+          "confirmed_ms": 4819.69,
+          "white_pixels": 578842,
+          "lost_background_pixels": 0,
+          "trial": 1
+        },
+        {
+          "first_ms": 5225.86,
+          "confirmed_ms": 5343.49,
+          "white_pixels": 578710,
+          "lost_background_pixels": 0,
+          "trial": 2
+        },
+        {
+          "first_ms": 7046.04,
+          "confirmed_ms": 7154.63,
+          "white_pixels": 578463,
+          "lost_background_pixels": 0,
+          "trial": 3
+        }
+      ],
+      "n": 3,
+      "median_ms": 5343.49,
+      "min_ms": 4819.69,
+      "max_ms": 7154.63,
+      "first_frame_median_ms": 5225.86,
+      "background_mask_pixels": 303232
+    },
+    "after": {
+      "samples": [
+        {
+          "first_ms": 1730.75,
+          "confirmed_ms": 1849.58,
+          "white_pixels": 578842,
+          "lost_background_pixels": 0,
+          "trial": 1
+        },
+        {
+          "first_ms": 1849.88,
+          "confirmed_ms": 1965.21,
+          "white_pixels": 578710,
+          "lost_background_pixels": 0,
+          "trial": 2
+        },
+        {
+          "first_ms": 2033.57,
+          "confirmed_ms": 2155.27,
+          "white_pixels": 578463,
+          "lost_background_pixels": 0,
+          "trial": 3
+        },
+        {
+          "first_ms": 1742.35,
+          "confirmed_ms": 1859.35,
+          "white_pixels": 578260,
+          "lost_background_pixels": 0,
+          "trial": 4
+        },
+        {
+          "first_ms": 1769.62,
+          "confirmed_ms": 1871.99,
+          "white_pixels": 578022,
+          "lost_background_pixels": 0,
+          "trial": 5
+        }
+      ],
+      "n": 5,
+      "median_ms": 1871.99,
+      "min_ms": 1849.58,
+      "max_ms": 2155.27,
+      "first_frame_median_ms": 1769.62,
+      "background_mask_pixels": 303232
+    },
+    "median_reduction_percent": 64.97,
+    "profiling_enabled": false,
+    "wm_pid": 93,
+    "home_pid": 96,
+    "home_refresh_seconds": 10,
+    "initial_document": "Readable text\nSecond board update.",
+    "initial_document_bytes": 34,
+    "test_file": "/tmp/v21-profile-note.txt",
+    "each_trial": "append one ASCII digit, wait until red, actual UART Enter on focused Save, confirm three fresh green HDMI frames, read file back"
+  },
+  "profile": {
+    "before": {
+      "samples": [
+        {
+          "sequence": 3,
+          "decorate_us": 354190,
+          "damage_us": 1309661,
+          "copy_request_us": 49058,
+          "commit_us": 2139269,
+          "wait_us": 1981683,
+          "regions": 9,
+          "bytes": 1860,
+          "events": 1,
+          "handle_us": 92537,
+          "render_us": 808203,
+          "total_us": 8264751
+        },
+        {
+          "sequence": 5,
+          "decorate_us": 417444,
+          "damage_us": 2288830,
+          "copy_request_us": 182917,
+          "commit_us": 1154184,
+          "wait_us": 633285,
+          "regions": 9,
+          "bytes": 1860,
+          "events": 1,
+          "handle_us": 112038,
+          "render_us": 791564,
+          "total_us": 6922899
+        },
+        {
+          "sequence": 7,
+          "decorate_us": 267916,
+          "damage_us": 1902000,
+          "copy_request_us": 77577,
+          "commit_us": 1953246,
+          "wait_us": 2200670,
+          "regions": 9,
+          "bytes": 1860,
+          "events": 1,
+          "handle_us": 44660,
+          "render_us": 899572,
+          "total_us": 8685331
+        }
+      ],
+      "medians": {
+        "handle_us": 92537,
+        "render_us": 808203,
+        "decorate_us": 354190,
+        "damage_us": 1902000,
+        "copy_request_us": 77577,
+        "commit_us": 1953246,
+        "wait_us": 1981683,
+        "regions": 9,
+        "bytes": 1860
+      }
+    },
+    "after": {
+      "samples": [
+        {
+          "sequence": 3,
+          "decorate_us": 3008,
+          "damage_us": 12826,
+          "copy_request_us": 19259,
+          "commit_us": 848708,
+          "wait_us": 178514,
+          "regions": 1,
+          "bytes": 1900,
+          "events": 1,
+          "handle_us": 64385,
+          "render_us": 34598,
+          "total_us": 1553049
+        },
+        {
+          "sequence": 5,
+          "decorate_us": 30350,
+          "damage_us": 6290,
+          "copy_request_us": 70877,
+          "commit_us": 718384,
+          "wait_us": 585801,
+          "regions": 1,
+          "bytes": 1900,
+          "events": 1,
+          "handle_us": 137470,
+          "render_us": 62704,
+          "total_us": 1669753
+        },
+        {
+          "sequence": 7,
+          "decorate_us": 2808,
+          "damage_us": 3390,
+          "copy_request_us": 24617,
+          "commit_us": 780953,
+          "wait_us": 641884,
+          "regions": 1,
+          "bytes": 1900,
+          "events": 1,
+          "handle_us": 43352,
+          "render_us": 52743,
+          "total_us": 1591013
+        }
+      ],
+      "medians": {
+        "handle_us": 64385,
+        "render_us": 52743,
+        "decorate_us": 3008,
+        "damage_us": 6290,
+        "copy_request_us": 24617,
+        "commit_us": 780953,
+        "wait_us": 585801,
+        "regions": 1,
+        "bytes": 1900
+      }
+    },
+    "scope_ko": "계측을 켠 별도 저장 3회. 앱의 벽시계 구간이며 스케줄링·WM 작업·응답 지연을 포함한다. 표시 상태 복사와 wait_present도 마지막 구간에 포함되므로 순수 출력 대기가 아니다. 구간별 중앙값 합계를 사용자 반응 시간으로 사용하지 않는다."
+  },
+  "latency_scope_ko": "PC의 Enter UART 전송 직후부터 저장 버튼이 녹색인 새 HDMI 캡처 세 개까지. USB 캡처·폴링·확인 포함, 광학 지연 아님. 매 시험에서 TTY 입력 앱을 새로 열었다. 일반 타이핑이나 타일 크기별 갱신 지연이 아니다.",
+  "file_write_policy": "unchanged: exclusive temporary file, write, fsync, close, rename; file contents verified after all 8 unprofiled saves",
+  "background": {
+    "status": "PREVIOUS_FALSE_POSITIVE_CORRECTED",
+    "user_confirmed": true,
+    "normal_white_pixels_in_previous_evidence": {
+      "background-loss-update.jpg": 578920,
+      "background-loss-saved.jpg": 579036
+    },
+    "tracked_padding_pixels": 303232,
+    "unprofiled_checks": 8,
+    "lost_pixels_each": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "code_bug_fix_claimed": false
+  },
+  "deployment": {
+    "persistent_app_install": true,
+    "runtime_app_install": true,
+    "sdk_client_install": true,
+    "wm_kernel_driver_fpga_unchanged": true,
+    "host_app_sha256": "4bc5298e6acf15f72f97a65b9317f57df1d956df27f287320ceea225b1693467",
+    "host_sdk_sha256": "3f9221ec69dfd1233908230e27a23e3b458c9a8d4f5c8f539c4068a187d93c68",
+    "proof": "UART delta SHA-256; native FNV reconstruction; full block/word comparison of staged binary with SD and RAM files; SDK and identity also compared byte for byte",
+    "proof_command_host_ms": 20904.18,
+    "verification_tool_note": "BusyBox cmp and wc on large executables were interrupted after timeout; no new performance sample used these tools. Native block comparison completed and matched all four files."
+  },
+  "final": {
+    "wm_pid": 93,
+    "home_pid": 392,
+    "home_window_id": 9,
+    "home_process_count": 1,
+    "test_editor_closed": true,
+    "default_note_untouched": true,
+    "wm_paused": false,
+    "tty_input_running": true,
+    "live_url": "http://127.0.0.1:8770/"
+  },
+  "image": {
+    "path": "D:/temp/boayo-refresh-v21/HAEBANCHEON-responsive-v21.img",
+    "sha256": "f182ba9103d6964111e7e0537da4873f2b111a6cc07284604a14b8f9a453def6",
+    "bytes": 1081081856,
+    "qemu_boot_tested": true,
+    "full_image_booted_on_hardware": false
+  },
+  "limitations_ko": [
+    "저장 반응 1초 이하는 아직 달성하지 못함",
+    "3회와 5회 표본은 장시간 최악 지연을 보장하지 않음",
+    "전체 새 이미지의 실보드 재부팅이 아니라 기존 v20 보드에 앱과 SDK를 교체해 비교함"
+  ]
+}
