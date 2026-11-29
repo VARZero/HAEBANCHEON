@@ -46,3 +46,4 @@ data.update(revision='v24',gaze_focus='view-center composed tile owner; raise se
 (p/'features.json').write_text(json.dumps(data,indent=2)+'\n')
 PY
 echo FIXED_BUILD_AND_INTEGER_CORE_AUDIT_PASS
+CXX="${cross}g++" bash updates/triangle-wm/sdk/build.sh "$out/sdk"

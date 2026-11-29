@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""보아요 앱 프로젝트 생성 및 홈 등록. 실행 명령은 셸 없이 argv로 저장한다."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+
+DEFAULT_ICON = ["0000", "7FFE", "4002", "4002", "4002", "43C2", "4242", "4242", "43C2", "4002", "4002", "4002", "4002", "7FFE", "0000", "0000"]
+
+def title_width(text):
+    from boayo import text_width
+    return text_width(text)
+
+def validate(data):
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("apps"), list) or len(data["apps"]) > 24:
+        raise ValueError("앱 목록 형식 또는 최대 24개 제한을 확인하세요")
+    ids = set()
+    for app in data["apps"]:
+        if not isinstance(app, dict) or not all(k in app for k in ("id", "title", "command", "icon16")):
+            raise ValueError("앱 항목의 id·title·command·icon16을 확인하세요")
+        name, title, command, icon = (app[k] for k in ("id", "title", "command", "icon16"))
+        if not isinstance(name, str) or not 1 <= len(name.encode()) <= 32 or name in ids or "\0" in name:
+            raise ValueError("앱 ID가 비었거나 중복되었습니다")
+        ids.add(name)
+        if (not isinstance(title, str) or not title or len(title.encode()) > 56 or title_width(title) > 96
+                or any(ord(c) < 32 for c in title)):
+            raise ValueError("홈 이름은 96픽셀 이내로 지정하세요 (한글 6자 이내)")
+        if (not isinstance(command, list) or not 1 <= len(command) <= 32
+                or any(not isinstance(c, str) or "\0" in c or len(c.encode()) > 1024 for c in command)
+                or sum(len(c.encode()) for c in command) > 8192
+                or not (command[0] == "@examples" or command[0].startswith("/"))):
+            raise ValueError("실행 명령은 절대 경로로 시작하는 인자 목록이어야 합니다")
+        if not isinstance(icon, list) or len(icon) != 16 or any(not isinstance(r, str) or not re.fullmatch(r"[0-9a-fA-F]{4}", r) for r in icon):
+            raise ValueError("아이콘은 4자리 16진수 16행이 필요합니다")
+        if type(app.get("color", 255)) is not int or not 0 <= app.get("color", 255) <= 255:
+            raise ValueError("아이콘 배경색은 0..255입니다")
+    if len(json.dumps(data, ensure_ascii=False).encode()) > 65536:
+        raise ValueError("앱 목록은 64 KiB 이하여야 합니다")
+
+def catalog_update(path, edit):
+    path = Path(path)
+    with open(str(path) + ".lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"version": 1, "apps": []}
+        validate(data)
+        edit(data)
+        validate(data)
+        content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        temp = None
+        try:
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as f:
+                temp = Path(f.name)
+                f.write(content)
+                f.flush()
+                os.fsync(f.fileno())
+                os.fchmod(f.fileno(), path.stat().st_mode & 0o777 if path.exists() else 0o644)
+            os.replace(temp, path)
+            fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        finally:
+            if temp is not None and temp.exists():
+                temp.unlink()
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="보아요 SDK: 앱 만들기와 홈 등록")
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("info", help="설치 정보")
+    new = sub.add_parser("new", help="카운터 예제로 프로젝트 생성")
+    new.add_argument("name"); new.add_argument("--language", choices=["c", "cpp", "python"], default="python")
+    new.add_argument("--directory", default=".")
+    for action in ("register", "unregister", "list"):
+        cmd = sub.add_parser(action)
+        cmd.add_argument("--catalog", default=os.environ.get("BOAYO_APPS", "/etc/boayo/apps.json"))
+        if action != "list": cmd.add_argument("--id", required=True)
+        if action == "register":
+            cmd.add_argument("--name", required=True);cmd.add_argument("--icon", type=Path)
+            cmd.add_argument("--color", type=int, default=219)
+            cmd.add_argument("--command", nargs=argparse.REMAINDER, required=True)
+    args = parser.parse_args(argv)
+    share = Path(os.environ.get("BOAYO_SDK_SHARE", "/usr/share/boayo-sdk"))
+    try:
+        if args.action == "info":
+            import boayo
+            print("Boayo SDK", boayo.__version__, "ABI", boayo._api().boayo_abi_version())
+            print("매뉴얼:", share / "README.md")
+            print("예제:", share / "examples")
+        elif args.action == "new":
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31}", args.name):
+                raise ValueError("프로젝트 이름은 영문·숫자·밑줄·하이픈으로 지정하세요")
+            dest = Path(args.directory) / args.name
+            dest.mkdir()  # Never overwrite an existing project.
+            ext = {"c": "c", "cpp": "cpp", "python": "py"}[args.language]
+            shutil.copyfile(share / "examples" / ("counter." + ext), dest / ("main." + ext))
+            if ext != "py":
+                compiler = "gcc" if ext == "c" else "g++"
+                (dest / "Makefile").write_text("all: app\napp: main." + ext + "\n\t" + compiler + " -O2 -Wall -Wextra " + ("-std=c++17 " if ext == "cpp" else "") + "main." + ext + " -lboayo -o app\n", encoding="utf-8")
+            print(dest.resolve())
+        elif args.action == "list":
+            data = json.loads(Path(args.catalog).read_text(encoding="utf-8"));validate(data)
+            for app in data["apps"]: print(app["id"] + "\t" + app["title"] + "\t" + json.dumps(app["command"], ensure_ascii=False))
+        elif args.action == "register":
+            icon = json.loads(args.icon.read_text(encoding="utf-8")) if args.icon else DEFAULT_ICON
+            entry = dict(id=args.id, title=args.name, color=args.color, command=args.command, icon16=icon)
+            def edit(data):
+                data["apps"] = [a for a in data["apps"] if a["id"] != args.id] + [entry]
+            catalog_update(args.catalog, edit)
+            print("홈에 등록했습니다. 최대 10초 후 반영됩니다.")
+        else:
+            def edit(data): data["apps"] = [a for a in data["apps"] if a["id"] != args.id]
+            catalog_update(args.catalog, edit)
+            print("홈 등록을 해제했습니다.")
+    except (OSError, ValueError, KeyError, RuntimeError) as exc:
+        parser.exit(1, str(exc) + "\n")
+
+if __name__ == "__main__":
+    main()

@@ -2,7 +2,7 @@
 import argparse,hashlib,importlib.util,json,subprocess,tempfile
 from pathlib import Path
 repo=Path(__file__).resolve().parents[3]
-ap=argparse.ArgumentParser();ap.add_argument('--build',type=Path,required=True);ap.add_argument('--output',type=Path,default=Path('/var/tmp/triangle-rim-image'));ap.add_argument('--name',default='HAEBANCHEON-tile-rim-preview.img');args=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument('--build',type=Path,required=True);ap.add_argument('--output',type=Path,default=Path('/var/tmp/triangle-rim-image'));ap.add_argument('--name',default='HAEBANCHEON-tile-rim-preview.img');ap.add_argument('--sdk',type=Path,help='SDK package directory; defaults to BUILD/sdk when present');args=ap.parse_args()
 base=Path(__import__('os').environ.get('TRIANGLE_IMAGE_PLATFORM','/var/tmp/triangle-publish-copy'));build=args.build;out=args.output;out.mkdir(parents=True,exist_ok=True)
 features=json.loads((build/'features.json').read_text());assert features['preview'] in ['single-tile','central-move-tile-rim-resize','full-move-tile-rim-resize','full-move-solid-resize']
 if features.get('keyboard_navigation'):assert (base/'kernel/include/config/kernel.release').read_text().strip()=='6.12.0-haebancheon-keyboard','keyboard build requires the new keyboard kernel platform'
@@ -69,6 +69,32 @@ if features.get('editor_publication'):identity.update(version='fixed-wm-responsi
 if features.get('window_activation'):identity.update(version='fixed-wm-view-launch-v22',window_activation=features['window_activation'])
 if features.get('gaze_focus'):identity.update(version='fixed-wm-gaze-focus-v23',gaze_focus=features['gaze_focus'])
 if features.get('gaze_raise'):identity.update(version='fixed-wm-gaze-raise-v24',gaze_raise=features['gaze_raise'])
+sdk=args.sdk or (build/'sdk' if (build/'sdk/manifest.json').exists() else None)
+if sdk:
+ import re
+ listing=subprocess.run(['debugfs','-R','ls /usr/lib',str(rootfs)],capture_output=True,text=True,check=True).stdout
+ versions=set(re.findall(r'python(\d+\.\d+)',listing));assert len(versions)==1,versions
+ python_dir='/usr/lib/python'+versions.pop()+'/site-packages'
+ installer=importlib.util.spec_from_file_location('boayo_sdk_install',sdk/'install.py');sdk_install=importlib.util.module_from_spec(installer);installer.loader.exec_module(sdk_install)
+ with tempfile.TemporaryDirectory() as staged:
+  stage=Path(staged);sdk_install.install(sdk,stage,python_dir)
+  # The base image predates the native GCC relative-header correction.
+  probe=subprocess.run(['debugfs','-R','stat /usr/bin/riscv32-buildroot-linux-musl-g++',str(rootfs)],capture_output=True,text=True,check=True)
+  if 'Inode:' in probe.stdout:
+   header_listing=subprocess.run(['debugfs','-R','ls /usr/include/c++',str(rootfs)],capture_output=True,text=True,check=True).stdout
+   header_versions=set(re.findall(r'\b\d+\.\d+\.\d+\b',header_listing));assert len(header_versions)==1,header_versions
+   fixspec=importlib.util.spec_from_file_location('fix_native_cxx',sdk/'fix_native_cxx.py');fix=importlib.util.module_from_spec(fixspec);fixspec.loader.exec_module(fix)
+   fix.install_wrappers(stage,header_versions.pop())
+  for item in sorted(stage.rglob('*'),key=lambda p:(len(p.parts),str(p))):
+   target='/'+str(item.relative_to(stage))
+   if item.is_symlink():
+    run('debugfs','-w','-R',f'rm {target}',rootfs)
+    run('debugfs','-w','-R',f'symlink {target} {item.readlink()}',rootfs)
+   elif item.is_dir():
+    stat=subprocess.run(['debugfs','-R',f'stat {target}',str(rootfs)],capture_output=True,text=True,check=True)
+    if 'Inode:' not in stat.stdout:run('debugfs','-w','-R',f'mkdir {target}',rootfs)
+   else:install(item,target,'0100755' if item.stat().st_mode&0o111 else '0100644')
+ identity.update(application_sdk='1.0.0',sdk_abi=1,sdk_languages=['C','C++','Python3'],sdk_manual='/usr/share/boayo-sdk/README.md',sdk_python=python_dir,sdk_manifest_sha256=sha(sdk/'manifest.json'))
 (out/'wm-build.json').write_text(json.dumps(identity,indent=2)+'\n');install(out/'wm-build.json','/etc/triangle-wm-build.json','0100644')
 run('e2fsck','-fn',rootfs)
 target=out/args.name

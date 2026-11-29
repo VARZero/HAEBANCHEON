@@ -2,6 +2,8 @@
 
 [문서 목록](README.md) · [English](BOAYO_EN.md)
 
+새 앱을 만들 때는 [보아요 SDK 사용 설명서](sdk/README.md)를 먼저 참고한다. C·C++·Python에서 창, 한글, 버튼, 입력, 부분 갱신을 같은 라이브러리로 사용한다. 이 문서는 그 아래의 연결 규약을 설명한다.
+
 현재 버전의 `triangle-boayo-fixed`는 삼각 타일 렌더러를 직접 관리한다. 앱은 기존처럼 소켓에 연결하고, 공유 화면 버퍼에 픽셀을 쓴 뒤 변경 영역을 알린다. 이전 WM의 합성기·장식·앱 실행 관리자를 함께 띄우지는 않는다.
 
 기본 메시지 형식은 **BWM1 바이너리**다. 클라이언트의 호출 순서와 연산 이름은 유지하지만, 갱신된 `native/src/ipc.hpp`와 코덱을 함께 사용해야 한다. 진단·비교용 JSON 경로는 `TRIANGLE_WIRE=json`으로 선택하며, WM과 클라이언트의 설정을 맞춘다.
@@ -22,7 +24,7 @@
 | RAM에서 실행하는 복사본 | `/run/triangle-wm-runtime/` |
 | 실행 상태 | `/run/triangle-wm.pid`, `/run/triangle-app.pid` |
 
-부팅 시 `triangle-fixed-start`가 실행 파일을 RAM으로 옮긴 뒤 WM과 RGB332 데모를 시작한다. 수동으로 시작하거나 멈출 때도 같은 스크립트를 쓴다.
+부팅 시 `triangle-fixed-start`가 실행 파일을 RAM으로 옮긴 뒤 WM과 홈런처를 시작한다. 수동으로 시작하거나 멈출 때도 같은 스크립트를 쓴다.
 
 ```sh
 triangle-fixed-start start
@@ -88,9 +90,9 @@ triangle-boayo-fixed --ctl '{"op":"pose_sweep","args":{"samples":61,"amplitude":
 triangle-boayo-fixed --ctl '{"op":"shutdown"}'
 ```
 
-`get_state`, `sync_scene`, `app_events`, `poll_events`로 상태를 확인할 수 있다. 다만 앱 위젯에 포인터 이벤트를 전달하는 기능은 아직 구현하지 않았으므로 이벤트 배열은 비어 있다. WM의 포인터 조작은 제어 소켓에서 처리한다.
+`get_state`, `sync_scene`, `app_events`로 상태를 확인한다. `poll_events`는 즉시, `wait_events`는 최대 1초 기다려 앱의 `focus`, `click`, `text`, `key`, `closed` 이벤트를 받는다. `set_focusables`로 등록한 입력 영역 사이를 방향키로 이동하며 Enter는 선택 영역의 클릭으로 전달된다. 포인터 클릭 좌표는 앱 원본 화면 기준이다.
 
-과거의 둥근 `shape`·창 장식 힌트, 이미지 전체의 base64 전송, 앱 실행 관리, 작업 공간 관리, 앱 위젯 입력 전달, 창 회전 `roll`은 현재 호환 범위에 포함하지 않는다.
+홈런처는 목록 파일의 실행 인자로 별도 앱 프로세스를 시작한다. 과거의 둥근 `shape`·창 장식 힌트, 이미지 전체의 base64 전송, 이전 WM의 작업 공간 관리, 창 회전 `roll`은 현재 호환 범위에 포함하지 않는다.
 
 ## 자원과 동작 한계
 
@@ -113,4 +115,4 @@ triangle-boayo-fixed --ctl '{"op":"shutdown"}'
 
 `accept_ms`는 콘텐츠 제출이나 설정 요청의 응답까지, `present_ms`는 뒤이은 `wait_present` 왕복까지 포함한다. 앱의 원본 이미지 생성은 콘텐츠 제출 측정 밖에 있고, 원본에서 공유 슬롯으로 복사하는 시간은 안에 있다. 보드 내부 요청 시간에는 UART·USB 캡처·모니터 광학 지연이 들어가지 않는다.
 
-PC 입력부터 실제 화면까지의 결과와 미리보기·본창 확정의 구분은 [SOLID_RESIZE.md](SOLID_RESIZE.md)를 참고한다. 초기 기준본, 픽셀 형식, Q44 시절 CPU 최적화, 응답 경로와 외곽 다듬기의 과거 결과는 [영문 원문](BOAYO_EN.md#limits-and-timing)의 링크 목록에 남겨 두었다. 그 수치를 현재 v13의 측정값으로 사용하지 않는다.
+PC 입력부터 실제 화면까지의 결과와 미리보기·본창 확정의 구분은 [SOLID_RESIZE.md](SOLID_RESIZE.md)를 참고한다. 초기 기준본, 픽셀 형식, Q44 시절 CPU 최적화, 응답 경로와 외곽 다듬기의 과거 결과는 [영문 원문](BOAYO_EN.md#limits-and-timing)의 링크 목록에 남겨 두었다. 그 수치를 현재 SDK나 v24의 측정값으로 사용하지 않는다.

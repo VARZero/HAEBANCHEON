@@ -1,5 +1,7 @@
 # HAEBANCHEON Linux 개발 이미지
 
+현재 삼각 타일 WM용 앱은 [보아요 SDK 한국어 설명서](../../updates/triangle-wm/sdk/README.md)를 참고한다. 보드 내장 GCC·G++·Python에서 창·한글·버튼·입력·부분 갱신을 사용하며, SDK 패키지 설치와 SDK 포함 이미지 제작 절차도 함께 제공한다. 아래 기존 `boayo` 명령 설명은 이전 미들웨어 실행 경로다.
+
 현재 `variants/l1-16k-dma3-lru-ram` 하드웨어에 사용할 **별도 개발용 SD 이미지**를 만든다.
 BusyBox, Vim(런타임 포함), Python 3, 네이티브 GCC/G++와 binutils, make, C/C++ 헤더·라이브러리를 포함한다.
 Linux 소스와 툴체인을 처음부터 준비하며 과거 `/var/tmp/oryukdo-*` 작업 폴더가 필요하지 않다.

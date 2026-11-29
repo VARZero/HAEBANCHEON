@@ -14,6 +14,9 @@ cp -a "$STAGING_DIR/usr/include/." "$target/usr/include/"
 # GCC installs its target C++ headers beside the sysroot, not inside it.
 mkdir -p "$target/usr/include/c++"
 cp -a "$HOST_DIR/$triple/include/c++/." "$target/usr/include/c++/"
+# With --with-sysroot=/ GCC 13 records these as relative usr/include paths.
+# Keep the target-prefixed binary; standard g++/c++ add absolute header paths.
+python3 "$here/fix_native_cxx.py" "$target"
 for dir in lib usr/lib; do
     find "$STAGING_DIR/$dir" -maxdepth 1 \( -name '*.a' -o -name '*crt*.o' \) \
         -exec cp -a -t "$target/$dir" {} +

@@ -116,19 +116,21 @@ inline bool inside(int x,int y,int rx,int ry,int w,int h){return x>=rx&&y>=ry&&x
 inline bool ascii(const std::string&s){for(unsigned char c:s)if(!((c>=32&&c<=126)||c=='\n'||c=='\t'))return false;return true;}
 struct Window {
  J published_targets=J::array();std::string focused_target;DamageRect displayed_focus{};
- Client client;int id=0,fd=-1,launch_home=0;size_t slot_bytes=0;uint8_t*mapped=nullptr;uint64_t sequence=0;
+ std::string service_path;Client client;int id=0,fd=-1,launch_home=0;size_t slot_bytes=0;uint8_t*mapped=nullptr;uint64_t sequence=0;
  std::vector<uint8_t> displayed;unsigned width,height;uint64_t submitted_bytes=0;
  bool style_pending=false;unsigned pending_background=36,pending_splash=228;
- Window(const std::string&title,unsigned w,unsigned h,unsigned background,unsigned splash):client(title),width(w),height(h){
+ uint64_t last_generation=0,last_copied_bytes=0;
+ Window(const std::string&title,unsigned w,unsigned h,unsigned background,unsigned splash,const J&options=J::object(),const std::string&path=""):service_path(path.empty()?socket_path():path),client(title,service_path),width(w),height(h){
   bool home=title=="BoAYO launcher";
   if(const char*value=getenv("BOAYO_LAUNCH_HOME")){char*end=nullptr;errno=0;long n=strtol(value,&end,10);if(!home&&!errno&&end&&!*end&&n>0&&n<=INT_MAX)launch_home=int(n);unsetenv("BOAYO_LAUNCH_HOME");}
   J config={{"title",title},{"surface_width",w},{"surface_height",h},{"width_deg",home?26:28},{"height_deg",home?18:20},{"padding_deg",home?2:3},{"background_index",background},{"splash_index",splash}};
-  if(!home){
+  if(!home&&options.value("at_view_center",true)){
    // The explicit coordinates also support an already-running older WM.
    // New WMs honor at_view_center atomically at window creation instead.
    auto context=client.call("app_events");auto &view=context.at("view");
    config["azimuth"]=view.at(0);config["elevation"]=view.at(1);config["at_view_center"]=true;
   }
+  config.update(options);
   auto created=client.call("create_window",std::move(config));
   id=created.at("window_id");client.call("wait_feedback",{{"generation",created.at("generation")}});
   auto info=client.call("create_surface",{{"window_id",id},{"format","RGB332"}});slot_bytes=info.at("slot_bytes");
@@ -140,7 +142,7 @@ struct Window {
  void complete_launch(){
   if(!launch_home)return;int home=launch_home;launch_home=0;
   try{
-   Client control("launcher-handoff",socket_path()+".control");
+   Client control("launcher-handoff",service_path+".control");
    // A Home press during loading takes precedence over automatic dismissal.
    if(control.call("navigation_status").at("window_id")!=id)return;
    auto hidden=control.call("configure_window",{{"window_id",home},{"mapped",false}});
@@ -168,7 +170,9 @@ struct Window {
   }
   if(regions.size()>128)return {all};return regions;
  }
- bool present(Canvas&c,DamageRect scan={}){
+ void wait_visible(uint64_t generation){if(!generation)return;client.call("wait_present",{{"generation",generation}});if(sequence)complete_launch();}
+ bool present(Canvas&c,DamageRect scan={},bool wait=true){
+  last_copied_bytes=0;
   uint64_t started=profile_enabled()?profile_us():0;
   if(c.targets!=published_targets){auto state=client.call("set_focusables",{{"window_id",id},{"targets",c.targets}});published_targets=c.targets;if(state.at("window_id")==id)focused_target=state.at("target").get<std::string>();}
   // Apply the 66-byte focus mark temporarily. Retained app pixels stay clean,
@@ -190,15 +194,14 @@ struct Window {
   auto reply=client.call("commit_surface",request);uint64_t committed_at=started?profile_us():0;
   sequence++;displayed.resize(c.pixels.size());
   for(auto r:changes)for(int y=r.y;y<r.y+r.h;y++)std::memcpy(displayed.data()+size_t(y)*width+r.x,c.pixels.data()+size_t(y)*width+r.x,r.w);
-  displayed_focus=restore.r;style_pending=false;submitted_bytes+=reply.at("copied_bytes").get<uint64_t>();
-  client.call("wait_present",{{"generation",reply.at("generation")}});
-  complete_launch();
+  displayed_focus=restore.r;style_pending=false;last_copied_bytes=reply.at("copied_bytes").get<uint64_t>();submitted_bytes+=last_copied_bytes;last_generation=reply.at("generation").get<uint64_t>();
+  if(wait)wait_visible(last_generation);
   if(started)fprintf(stderr,"APP_PRESENT sequence=%llu decorate_us=%llu damage_us=%llu copy_request_us=%llu commit_us=%llu wait_us=%llu regions=%u bytes=%llu\n",(unsigned long long)sequence,(unsigned long long)(decorated_at-started),(unsigned long long)(damaged_at-decorated_at),(unsigned long long)(copied_at-damaged_at),(unsigned long long)(committed_at-copied_at),(unsigned long long)(profile_us()-committed_at),unsigned(changes.size()),(unsigned long long)reply.at("copied_bytes").get<uint64_t>());
   return true;
  }
  bool present(Canvas&&c,DamageRect scan={}){return present(c,scan);}
  bool present(const Canvas&source,DamageRect scan={}){Canvas copy=source;return present(copy,scan);}
- J events(unsigned timeout_ms=1000){auto events=client.call("wait_events",{{"timeout_ms",timeout_ms}}).at("events");for(auto&e:events)if(e.at("window_id")==id&&e.value("type",std::string())=="focus")focused_target=e.at("target").get<std::string>();return events;}
+ J events(unsigned timeout_ms=1000){auto events=client.call(timeout_ms?"wait_events":"poll_events",timeout_ms?J{{"timeout_ms",timeout_ms}}:J::object()).at("events");for(auto&e:events)if(e.at("window_id")==id&&e.value("type",std::string())=="focus")focused_target=e.at("target").get<std::string>();return events;}
  void colors(unsigned background,unsigned splash){require(background<256&&splash<256,"application color bounds");pending_background=background;pending_splash=splash;style_pending=true;}
 };
 }
