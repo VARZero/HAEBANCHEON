@@ -1,0 +1,204 @@
+{
+  "date": "2026-12-01",
+  "passed": true,
+  "scope": "UART boot, existing OpenSBI/Linux/rootfs, execute across page boundary, four same-VA physical-page replacements, integer and memory microbenchmarks. HDMI not connected.",
+  "baseline": {
+    "description": "Existing nonvolatile configuration identified as the old version by the user; flash contents/hash were not read or modified.",
+    "bitstream_sha256": null
+  },
+  "candidate": {
+    "bitstream_sha256": "c3e9598bd259c83d0dde78bf3db9e3f1dfc2c20d19917c62be41b0de047696ef",
+    "program": {
+      "done": 1,
+      "crc_error": 0,
+      "method": "volatile JTAG",
+      "nonvolatile_flash_modified": false,
+      "applied_at": "2026-12-01T01:00:27.002000+09:00"
+    }
+  },
+  "linux_image_modified": false,
+  "opensbi_modified": false,
+  "hdmi_tested": false,
+  "probe": {
+    "binary_sha256": "f50207abfcf0e06c8e8b7e4b18e9cd873065d60e615ceaece27f747d337baef4",
+    "source_sha256": "052f8398ea94a3282aaf53075d55128f38f5c8ca77f458c9e889d4cf427073fb",
+    "compiler": "riscv32-buildroot-linux-musl-gcc 13.4.0",
+    "flags": "-O2 -march=rv32ima_zicsr_zifencei -mabi=ilp32 -static",
+    "iterations": 20000,
+    "samples_per_workload": 3,
+    "wm_paused_for_both_measurements": true
+  },
+  "measurements": {
+    "baseline": [
+      {
+        "workload": "alu",
+        "sample": 0,
+        "iterations": 20000,
+        "nanoseconds": 193675600,
+        "checksum": "30b14ce3"
+      },
+      {
+        "workload": "alu",
+        "sample": 1,
+        "iterations": 20000,
+        "nanoseconds": 110559320,
+        "checksum": "1ebf3ff8"
+      },
+      {
+        "workload": "alu",
+        "sample": 2,
+        "iterations": 20000,
+        "nanoseconds": 106630820,
+        "checksum": "f3c4bab5"
+      },
+      {
+        "workload": "memory64k",
+        "sample": 0,
+        "iterations": 20000,
+        "nanoseconds": 154067180,
+        "checksum": "9c1d01cd"
+      },
+      {
+        "workload": "memory64k",
+        "sample": 1,
+        "iterations": 20000,
+        "nanoseconds": 154091980,
+        "checksum": "9c1d030c"
+      },
+      {
+        "workload": "memory64k",
+        "sample": 2,
+        "iterations": 20000,
+        "nanoseconds": 149926140,
+        "checksum": "9c1d08bb"
+      }
+    ],
+    "candidate": [
+      {
+        "workload": "alu",
+        "sample": 0,
+        "iterations": 20000,
+        "nanoseconds": 67915840,
+        "checksum": "30b14ce3"
+      },
+      {
+        "workload": "alu",
+        "sample": 1,
+        "iterations": 20000,
+        "nanoseconds": 66208960,
+        "checksum": "1ebf3ff8"
+      },
+      {
+        "workload": "alu",
+        "sample": 2,
+        "iterations": 20000,
+        "nanoseconds": 61183940,
+        "checksum": "f3c4bab5"
+      },
+      {
+        "workload": "memory64k",
+        "sample": 0,
+        "iterations": 20000,
+        "nanoseconds": 111129100,
+        "checksum": "9c1d01cd"
+      },
+      {
+        "workload": "memory64k",
+        "sample": 1,
+        "iterations": 20000,
+        "nanoseconds": 112266080,
+        "checksum": "9c1d030c"
+      },
+      {
+        "workload": "memory64k",
+        "sample": 2,
+        "iterations": 20000,
+        "nanoseconds": 112356540,
+        "checksum": "9c1d08bb"
+      }
+    ]
+  },
+  "summary": {
+    "alu": {
+      "baseline_median_ms": 110.55932,
+      "candidate_median_ms": 66.20896,
+      "elapsed_reduction_percent": 40.11453760750337,
+      "speedup": 1.6698543520393614
+    },
+    "memory64k": {
+      "baseline_median_ms": 154.06718,
+      "candidate_median_ms": 112.26608,
+      "elapsed_reduction_percent": 27.131735649344655,
+      "speedup": 1.3723395347909182
+    }
+  },
+  "evidence": {
+    "baseline-inventory.json": {
+      "file": "physical_baseline-inventory.json",
+      "sha256": "4af41e4a218a132dc6186584ce4f405524fe0436e0c8bef17498e6936316d82b"
+    },
+    "baseline-tools.json": {
+      "file": "physical_baseline-tools.json",
+      "sha256": "c302fb4c74cec9887fcd9691743e59decb1c1258dfeabb09e80c40975ca52fe0"
+    },
+    "baseline-probe.json": {
+      "file": "physical_baseline-probe.json",
+      "sha256": "a21ce3bc87307355741443f67d5a58209d4bd4d647f954c982d9cebcc208e964"
+    },
+    "baseline-shutdown.json": {
+      "file": "physical_baseline-shutdown.json",
+      "sha256": "adbb971e277a8e847e1835103933e285139f0cc885c75f1caab5f11a4ed471ae"
+    },
+    "candidate-inventory.json": {
+      "file": "physical_candidate-inventory.json",
+      "sha256": "1b4f45b0812beb86ad16345d26723b9fdf761663c450ca75cff5023d4e4e87d2"
+    },
+    "candidate-probe.json": {
+      "file": "physical_candidate-probe.json",
+      "sha256": "227123e9378972387b5beb6ea831d0f09dd68d3f55d52c4ce8f8bd401da7d967"
+    },
+    "program-2d5i.log": {
+      "file": "physical_program-2d5i.log",
+      "sha256": "8597420fe523702c32cc99dcf45156b5c7b5923385bdcfe8ab51d495b591ab42"
+    },
+    "uart": {
+      "file": "physical_uart.log",
+      "sha256": "f4cf494979e23b5863495f90037049cd1d5c2e8d632c4f126b0fcee64fa556c4"
+    },
+    "candidate-restore-home.json": {
+      "file": "physical_candidate-restore-home.json",
+      "sha256": "34b5892a391f608072a92856829c86cf83e22f593050dc515dc6376d1d589e01"
+    },
+    "candidate-wm-state.json": {
+      "file": "physical_candidate-wm-state.json",
+      "sha256": "9a85edd19df18496769bbd7a3079f6d5499e1aa6399202ea2a62a1825f04fed8"
+    },
+    "candidate-final-diagnostics.json": {
+      "file": "physical_candidate-final-diagnostics.json",
+      "sha256": "3feb3d9eae3e4eb85fc54589940bdcdde5b698b431ad052f12d3cda12e3d30e6"
+    }
+  },
+  "restored_state": {
+    "wm_ready": true,
+    "mock": false,
+    "home_windows": 1,
+    "home_content_ready": true,
+    "published": true,
+    "rendered_generation": 4,
+    "jobs_per_core": [
+      1,
+      1
+    ],
+    "native_gcc_target": "riscv32-buildroot-linux-musl",
+    "python_result": 323
+  },
+  "monitor": {
+    "url": "http://127.0.0.1:8770/",
+    "hdmi_capture_enabled": false
+  },
+  "subsequent_persistent_flash": {
+    "file": "flash_result.json",
+    "bytes": 4745,
+    "sha256": "8d81627eed3a258069ed7eb50de02a02e1379861e1a12e8d21c8d4f8ea4e810b"
+  }
+}

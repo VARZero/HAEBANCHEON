@@ -1,0 +1,73 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Mon Nov 30 23:10:27 2026
+# Process ID: 37120
+# Current directory: D:/temp/oryukdo-2d5i/project
+# Command line: vivado.exe -mode batch -nojournal -source D:\temp\oryukdo-2d5i\project\soc\board\prepare_output_fanout.tcl -log D:\temp\oryukdo-2d5i\board\implementation\fanout.log -tclargs D:\temp\oryukdo-2d5i\board\implementation\place\placed_optimized.dcp D:\temp\oryukdo-2d5i\board\implementation\fanout
+# Log file: D:/temp/oryukdo-2d5i/board/implementation/fanout.log
+# Journal file: 
+# Running On: VieupE-Desk, OS: Windows, CPU Frequency: 3793 MHz, CPU Physical cores: 16, Host memory: 33412 MB
+#-----------------------------------------------------------
+source {D:\temp\oryukdo-2d5i\project\soc\board\prepare_output_fanout.tcl}
+# set_param general.maxThreads 2
+# set input [file normalize [lindex $argv 0]]
+# set out [file normalize [lindex $argv 1]]
+# file mkdir $out
+# open_checkpoint $input
+Command: open_checkpoint D:/temp/oryukdo-2d5i/board/implementation/place/placed_optimized.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.027 . Memory (MB): peak = 445.434 ; gain = 0.000
+INFO: [Device 21-403] Loading part xc7a200tfbg484-2
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1368.547 ; gain = 7.566
+INFO: [Netlist 29-17] Analyzing 17851 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Constraints 18-5170] The checkpoint was created with non-default parameter values which do not match the current Vivado settings.  Mismatching parameters are:
+  general.maxThreads
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:10 ; elapsed = 00:00:10 . Memory (MB): peak = 2730.695 ; gain = 159.848
+Restored from archive | CPU: 10.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:10 ; elapsed = 00:00:10 . Memory (MB): peak = 2730.695 ; gain = 159.848
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.052 . Memory (MB): peak = 2730.695 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1353 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 9 instances
+  IOBUFDS_DIFF_OUT_INTERMDISABLE => IOBUFDS_DIFF_OUT_INTERMDISABLE (IBUFDS_INTERMDISABLE_INT(x2), INV, OBUFTDS(x2)): 4 instances
+  IOBUF_INTERMDISABLE => IOBUF_INTERMDISABLE (IBUF_INTERMDISABLE, OBUFT): 32 instances
+  OBUFDS => OBUFDS_DUAL_BUF (INV, OBUFDS(x2)): 1 instance 
+  RAM128X1D => RAM128X1D (MUXF7(x2), RAMD64E(x4)): 152 instances
+  RAM16X1S => RAM32X1S (RAMS32): 96 instances
+  RAM256X1S => RAM256X1S (MUXF7(x2), MUXF8, RAMS64E(x4)): 122 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 340 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 25 instances
+  RAM64M => RAM64M (RAMD64E(x4)): 544 instances
+  RAM64X1D => RAM64X1D (RAMD64E(x2)): 28 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2022.2 (64-bit) build 3671981
+OpenCheckpoint Checksum | Checksum: d5360fea
+----- Checksum: PlaceDB: 65910df1 ShapeSum: 6fa501f9 RouteDB: 00000000 
+open_checkpoint: Time (s): cpu = 00:00:48 ; elapsed = 00:00:54 . Memory (MB): peak = 2730.695 ; gain = 2285.262
+# set target_name {system/bosio/output0/u_projector/E[0]}
+# set nets [get_nets -hier -filter [format {NAME == "%s"} $target_name]]
+# if {[llength $nets]!=1} {error "Observed projector enable net not found: $target_name"}
+# set loads [get_pins -leaf -of_objects $nets -filter {DIRECTION == IN}]
+# set drivers [get_pins -leaf -of_objects $nets -filter {DIRECTION == OUT}]
+# if {[llength $loads]<512 || [llength $drivers]!=1} {error "Unexpected target connectivity"}
+Unexpected target connectivity
+    while executing
+"error "Unexpected target connectivity""
+    invoked from within
+"if {[llength $loads]<512 || [llength $drivers]!=1} {error "Unexpected target connectivity"}"
+    (file "D:\temp\oryukdo-2d5i\project\soc\board\prepare_output_fanout.tcl" line 14)
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 30 23:11:23 2026...

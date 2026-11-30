@@ -1,0 +1,1123 @@
+ip: RTNETLINK answers: Not supported
+ip: socket: Address family not supported by protocol
+FAIL
+Starting crond: OK
+echo BOARD_BASELINE_READY; uname -a; cat /etc/oryukdo-image; cat /proc/mounts; ps; printf '\nHB_2f9ab3e314:%s\n' $?
+haebancheon# 
+haebancheon# echo BOARD_BASELINE_READY; uname -a; cat /etc/oryukdo-image; cat /p
+roc/mounts; ps; printf '\nHB_2f9ab3e314:%s\n' $?
+BOARD_BASELINE_READY
+Linux haebancheon 6.12.0-haebancheon-keyboard #1 2026-11-27 00:00:00 UTC riscv32 GNU/Linux
+HAEBANCHEON RV32IMA development rootfs / Buildroot 2025.02.19
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=502188k,nr_inodes=125547,mode=755 0 0
+/dev/mmcblk0p2 / ext4 rw,noatime 0 0
+devpts /dev/pts devpts rw,relatime,mode=620,ptmxmode=666 0 0
+tmpfs /dev/shm tmpfs rw,relatime,size=32768k 0 0
+tmpfs /tmp tmpfs rw,relatime,size=65536k 0 0
+tmpfs /run tmpfs rw,relatime,size=16384k,mode=755 0 0
+PID   USER     COMMAND
+    1 root     init
+    2 root     [kthreadd]
+    3 root     [pool_workqueue_]
+    4 root     [kworker/R-slub_]
+    5 root     [kworker/0:0-eve]
+    6 root     [kworker/0:0H]
+    7 root     [kworker/u4:0-ev]
+    8 root     [kworker/R-mm_pe]
+    9 root     [ksoftirqd/0]
+   10 root     [kdevtmpfs]
+   11 root     [oom_reaper]
+   12 root     [kworker/R-write]
+   13 root     [kworker/R-kbloc]
+   14 root     [kswapd0]
+   15 root     [kworker/u4:1]
+   16 root     [kworker/0:1-eve]
+   17 root     [khvcd]
+   18 root     [spi0]
+   19 root     [kworker/0:2-eve]
+   20 root     [kworker/R-mmc_c]
+   22 root     [kworker/0:1H-mm]
+   27 root     [jbd2/mmcblk0p2-]
+   28 root     [kworker/R-ext4-]
+   36 root     [kworker/0:2H]
+   51 root     /sbin/syslogd -n
+   55 root     /sbin/klogd -n
+   74 root     /usr/sbin/crond -f
+   93 root     /run/triangle-wm-runtime/triangle-boayo-fixed
+   96 root     /run/triangle-wm-runtime/triangle-examples launcher --apps /etc/
+   97 root     -/bin/sh
+  102 root     ps
+
+HB_2f9ab3e314:0
+haebancheon# ^C
+
+haebancheon# 
+haebancheon# stty -echo; echo BASELINE_TOOLS; command -v gcc; command -v python3
+; command -v boayo; ls /etc/init.d; cat /proc/uptime; cat /proc/cpuinfo; printf 
+'\nHB_2f3c2ff83e:%s\n' $?
+BASELINE_TOOLS
+/usr/bin/gcc
+/usr/bin/python3
+/usr/bin/boayo
+[1;32mS01seedrng[m         [1;32mS02sysctl[m          [1;32mS99triangle-fixed[m
+[1;32mS01syslogd[m         [1;32mS40network[m         [1;32mrcK[m
+[1;32mS02klogd[m           [1;32mS50crond[m           [1;32mrcS[m
+375.62 129.42
+processor	: 0
+hart		: 0
+isa		: rv32ima_zicntr_zicsr_zifencei
+mmu		: sv32
+mvendorid	: 0x0
+marchid		: 0x0
+mimpid		: 0x0
+hart isa	: rv32ima_zicntr_zicsr_zifencei
+
+
+HB_2f3c2ff83e:0
+haebancheon# #!/bin/sh
+# New kernel with BO_PUBLISH_COPY required. BWM1 binary application socket.
+case "${1:-start}" in
+ start|mock)
+  if test -f /run/triangle-wm.pid && kill -0 "$(cat /run/triangle-wm.pid)" 2>/dev/null; then exit 0; fi
+  if test "${1:-start}" = mock; then set -- --mock; else test -c /dev/bosio0 || exit 0;set --;fi
+  runtime=/run/triangle-wm-runtime
+  mkdir -p "$runtime" && chmod 700 "$runtime" || exit 1
+  for binary in triangle-boayo-fixed triangle-app triangle-input triangle-examples boayo-input; do
+   if test "$binary" = boayo-input && ! test -x "/usr/bin/$binary";then continue;fi
+   cp "/usr/bin/$binary" "$runtime/$binary.next" && chmod 755 "$runtime/$binary.next" && mv "$runtime/$binary.next" "$runtime/$binary" || exit 1
+  done
+  TRIANGLE_PREVIEW=${TRIANGLE_PREVIEW:-tile};export TRIANGLE_PREVIEW
+  TRIANGLE_EXAMPLES_BIN="$runtime/triangle-examples";export TRIANGLE_EXAMPLES_BIN
+  nice -n -10 "$runtime/triangle-boayo-fixed" "$@" > /tmp/triangle-wm.log 2>&1 &
+  echo $! > /run/triangle-wm.pid
+  remaining=60
+  while ! test -S /tmp/bosio-wm.sock; do
+   kill -0 "$(cat /run/triangle-wm.pid)" 2>/dev/null || exit 1
+   test "$remaining" -gt 0 || exit 1
+   remaining=$((remaining-1));sleep 1
+  done
+  if test "${TRIANGLE_START_APP:-launcher}" = demo; then
+   nice -n 10 "$runtime/triangle-app" --rgb332 --demo > /tmp/triangle-app.log 2>&1 &
+  else
+   nice -n 10 "$runtime/triangle-examples" launcher --apps /etc/boayo/apps.json > /tmp/triangle-app.log 2>&1 &
+  fi
+  echo $! > /run/triangle-app.pid
+  ;;
+ stop)
+  # Stop every example launched from Home before stopping its owning WM.
+  # wm destroys remaining windows; clients exit after receiving closed/error.
+  for name in triangle-app triangle-wm; do
+   if test -f /run/$name.pid; then kill -TERM "$(cat /run/$name.pid)" 2>/dev/null || true; fi
+  done
+  ;;
+ restart) "$0" stop;sleep 2;"$0" start;;
+ *) echo 'usage: triangle-fixed-start [start|stop|restart|mock]';exit 2;;
+esac
+cat: can't open '/proc/sys/kernel/random/entropy_avail': No such file or directory
+BOOT_READY
+
+HB_8c2d86004a:0
+haebancheon# PID   USER     COMMAND
+    1 root     init
+    2 root     [kthreadd]
+    3 root     [pool_workqueue_]
+    4 root     [kworker/R-slub_]
+    7 root     [kworker/u4:0-ev]
+    8 root     [kworker/R-mm_pe]
+    9 root     [ksoftirqd/0]
+   10 root     [kdevtmpfs]
+   11 root     [oom_reaper]
+   12 root     [kworker/R-write]
+   13 root     [kworker/R-kbloc]
+   14 root     [kswapd0]
+   15 root     [kworker/u4:1]
+   16 root     [kworker/0:1-eve]
+   17 root     [khvcd]
+   18 root     [spi0]
+   19 root     [kworker/0:2-eve]
+   20 root     [kworker/R-mmc_c]
+   22 root     [kworker/0:1H-kb]
+   27 root     [jbd2/mmcblk0p2-]
+   28 root     [kworker/R-ext4-]
+   36 root     [kworker/0:2H]
+   51 root     /sbin/syslogd -n
+   55 root     /sbin/klogd -n
+   74 root     /usr/sbin/crond -f
+   97 root     -/bin/sh
+  113 root     ps
+
+HB_266c6b77a5:0
+haebancheon# 
+HB_13c5068f5e:0
+haebancheon# 
+HB_fb7951048a:0
+haebancheon# 
+HB_764ac0905a:0
+haebancheon# 
+HB_7b3e8d3702:0
+haebancheon# 
+HB_a1d37ba0ad:0
+haebancheon# 
+HB_f692c18314:0
+haebancheon# f6b67fc93102f02c941f83a60b5d529e0197c624b7fb82a4aba4ff37cd26f151  /tmp/hb-uart-rx
+
+HB_fb2155b74e:0
+haebancheon# RX_READY
+RX_ACK 00000100 1760855a
+RX_ACK 00000200 7f64c783
+RX_ACK 00000300 ffef34e3
+RX_ACK 00000400 9bec6c6c
+RX_ACK 00000500 845fc788
+RX_ACK 00000600 5e969218
+RX_ACK 00000700 93cc827e
+RX_ACK 00000800 159bacec
+RX_ACK 00000900 c7d8fc23
+RX_ACK 00000a00 cb85ede4
+RX_ACK 00000b00 b0ece721
+RX_ACK 00000c00 4cc4fc5b
+RX_ACK 00000d00 7436d269
+RX_ACK 00000e00 e16c19f5
+RX_ACK 00000f00 0a498034
+RX_ACK 00001000 de401aa7
+RX_ACK 00001100 3d25b13f
+RX_ACK 00001200 1136a735
+RX_ACK 00001300 f961841d
+RX_ACK 00001400 4d6acb6b
+RX_ACK 00001500 2313e4dd
+RX_ACK 00001600 78227aaf
+RX_ACK 00001700 e16a1a9e
+RX_ACK 00001800 7208439e
+RX_ACK 00001900 5d59cb3a
+RX_ACK 00001a00 ae85cc85
+RX_ACK 00001b00 f518ed9d
+RX_ACK 00001c00 2b31f21c
+RX_ACK 00001d00 b4893ec0
+RX_ACK 00001e00 ab97b591
+RX_ACK 00001f00 262299d6
+RX_ACK 00002000 5deb5db1
+RX_ACK 00002100 a44f2454
+RX_ACK 00002200 529d2e32
+RX_ACK 00002300 7a4622e2
+RX_ACK 00002400 6db8b5cb
+RX_ACK 00002500 01acbe2e
+RX_ACK 00002600 f0e8fe41
+RX_ACK 00002700 73bb0362
+RX_ACK 00002800 ab07c74d
+RX_ACK 00002900 e4a909c6
+RX_ACK 00002a00 55af19e8
+RX_ACK 00002b00 43d225c0
+RX_ACK 00002c00 a1bc9b0e
+RX_ACK 00002d00 61258e9c
+RX_ACK 00002e00 83b2781c
+RX_ACK 00002f00 7c417dab
+RX_ACK 00003000 4481e7da
+RX_ACK 00003100 51544685
+RX_ACK 00003200 72885a80
+RX_ACK 00003300 ec5ae155
+RX_ACK 00003400 306a3a97
+RX_ACK 00003500 a838be02
+RX_ACK 00003600 63af7800
+RX_ACK 00003700 77f2e9ee
+RX_ACK 00003800 1b650344
+RX_ACK 00003900 71a94622
+RX_ACK 00003a00 75befd3f
+RX_ACK 00003b00 f0551165
+RX_ACK 00003c00 ea9fc0bd
+RX_ACK 00003d00 59b88845
+RX_ACK 00003e00 1644e725
+RX_ACK 00003f00 c57790fd
+RX_ACK 00004000 d008545e
+RX_ACK 00004100 39a5b078
+RX_ACK 00004200 cfc63060
+RX_ACK 00004300 7b83a556
+RX_ACK 00004400 d752fd2f
+RX_ACK 00004500 585d09e8
+RX_ACK 00004600 df4f5677
+RX_ACK 00004700 2ebd89f3
+RX_ACK 00004800 7fc23e82
+RX_ACK 00004900 fcff3e7c
+RX_ACK 00004a00 94dc91e2
+RX_ACK 00004b00 31a4385a
+RX_ACK 00004c00 3f060707
+RX_ACK 00004d00 2bbbc429
+RX_ACK 00004e00 10b0c738
+RX_ACK 00004f00 63e86708
+RX_ACK 00005000 02566943
+RX_ACK 00005100 bdfc0f33
+RX_ACK 00005200 489af731
+RX_ACK 00005300 5d39562a
+RX_ACK 00005400 43988492
+RX_ACK 00005500 59911146
+RX_ACK 00005600 ec11abb0
+RX_ACK 00005700 f56b6b08
+RX_ACK 00005800 df0f35c4
+RX_ACK 00005900 5b526cc0
+RX_ACK 00005a00 ae68a636
+RX_ACK 00005b00 f8972651
+RX_ACK 00005c00 282ab7b7
+RX_ACK 00005d00 bca1a7a1
+RX_ACK 00005e00 27e141cb
+RX_ACK 00005f00 8c506f57
+RX_ACK 00006000 f8cadad6
+RX_ACK 00006100 924757a4
+RX_ACK 00006200 85cf1f67
+RX_ACK 00006300 3c64d550
+RX_ACK 00006400 06d395ba
+RX_ACK 00006500 0bdc9335
+RX_ACK 00006600 d0ce47bc
+RX_ACK 00006700 4d34e23a
+RX_ACK 00006800 0fec3df0
+RX_ACK 00006900 410e0982
+RX_ACK 00006a00 ae5cf7b0
+RX_ACK 00006b00 6aa17ecc
+RX_ACK 00006c00 f64b3e51
+RX_ACK 00006d00 d117f279
+RX_ACK 00006e00 c1c6cc49
+RX_ACK 00006f00 efc9d819
+RX_ACK 00007000 26c7b707
+RX_ACK 00007100 1a26cf62
+RX_ACK 00007200 55b11d5c
+RX_ACK 00007300 212f3ce6
+RX_ACK 00007400 b23ad586
+RX_ACK 00007500 334cf98f
+RX_ACK 00007600 55fdf081
+RX_ACK 00007700 2124b320
+RX_ACK 00007800 69bd1f83
+RX_ACK 00007900 e6e787b0
+RX_ACK 00007a00 954d34fe
+RX_ACK 00007b00 9fc410bf
+RX_ACK 00007c00 d27435e9
+RX_ACK 00007c9f 218be6f0
+RX_DONE
+haebancheon# f50207abfcf0e06c8e8b7e4b18e9cd873065d60e615ceaece27f747d337baef4  /tmp/2d5i-linux-board-probe
+
+HB_6f01af5e3d:0
+haebancheon# mkdir -p /data/tmp/2d5i-validation && cp /tmp/2d5i-linux-board-prob
+e /data/tmp/2d5i-validation/probe && chmod +x /data/tmp/2d5i-validation/probe &&
+ sha256sum /data/tmp/2d5i-validation/probe && /data/tmp/2d5i-validation/probe; p
+rintf '\nHB_c3dcac68c5:%s\n' $?
+f50207abfcf0e06c8e8b7e4b18e9cd873065d60e615ceaece27f747d337baef4  /data/tmp/2d5i-validation/probe
+PASS PAGE_BOUNDARY_EXECUTE_AND_FOUR_PHYSICAL_REMAPS
+BENCH alu sample=0 iterations=20000 ns=193675600 checksum=30b14ce3
+BENCH alu sample=1 iterations=20000 ns=110559320 checksum=1ebf3ff8
+BENCH alu sample=2 iterations=20000 ns=106630820 checksum=f3c4bab5
+BENCH memory64k sample=0 iterations=20000 ns=154067180 checksum=9c1d01cd
+BENCH memory64k sample=1 iterations=20000 ns=154091980 checksum=9c1d030c
+BENCH memory64k sample=2 iterations=20000 ns=149926140 checksum=9c1d08bb
+PASS LINUX_BOARD_PROBE
+
+HB_c3dcac68c5:0
+haebancheon# sync; (sleep 2; poweroff) >/tmp/pre-2d5i-shutdown.log 2>&1 & echo S
+HUTDOWN_QUEUED; printf '\nHB_f64b71bffd:%s\n' $?
+SHUTDOWN_QUEUED
+
+HB_f64b71bffd:0
+haebancheon# Stopping crond: stopped /usr/sbin/crond (pid 74)
+OK
+Stopping network: ifdown: interface lo not configured
+OK
+Stopping klogd: stopped /sbin/klogd (pid 55)
+OK
+Stopping syslogd: stopped /sbin/syslogd (pid 51)
+OK
+Seeding 256 bits and crediting
+seedrng: can't determine pool size, assuming 256 bits: No such file or directory
+Saving 256 bits of creditable seed for next boot
+[  612.134814] EXT4-fs (mmcblk0p2): re-mounted 862354ad-054d-4f09-94e8-232a78180931 ro. Quota mode: disabled.
+[  612.134814] EXT4-fs (mmcblk0p2): re-mounted 862354ad-054d-4f09-94e8-232a78180931 ro. Quota mode: disabled.
+umount: devtmpfs busy - remounted read-only
+The system is going down NOW!
+Sent SIGTERM to all processes
+Sent SIGKILL to all processes
+Requesting system poweroff
+[  615.012821] mmcblk mmc0:0001: shutdown
+[  615.012821] mmcblk mmc0:0001: shutdown
+[  615.053582] mmc_host mmc0: shutdown_pre
+[  615.053582] mmc_host mmc0: shutdown_pre
+[  615.075808] i2c i2c-0: shutdown
+[  615.075808] i2c i2c-0: shutdown
+[  615.095886] spidev spi0.0: shutdown
+[  615.095886] spidev spi0.0: shutdown
+[  615.117481] serial8250 serial8250: shutdown
+[  615.117481] serial8250 serial8250: shutdown
+[  615.144979] platform 200bff8.timer: shutdown
+[  615.144979] platform 200bff8.timer: shutdown
+[  615.169882] haebancheon-peripherals 10007000.i2c: shutdown
+[  615.169882] haebancheon-peripherals 10007000.i2c: shutdown
+[  615.196708] haebancheon-peripherals 10006000.spi: shutdown
+[  615.196708] haebancheon-peripherals 10006000.spi: shutdown
+[  615.225271] haebancheon-peripherals 10005000.serial: shutdown
+[  615.225271] haebancheon-peripherals 10005000.serial: shutdown
+[  615.254909] platform 10000000.serial: shutdown
+[  615.254909] platform 10000000.serial: shutdown
+[  615.281650] bosio-kfb 20000000.bosio: shutdown
+[  615.281650] bosio-kfb 20000000.bosio: shutdown
+[  615.305752] oryukdo-dma 1000b000.dma-controller: shutdown
+[  615.305752] oryukdo-dma 1000b000.dma-controller: shutdown
+[  615.334258] oryukdo-dma 1000a000.dma-controller: shutdown
+[  615.334258] oryukdo-dma 1000a000.dma-controller: shutdown
+[  615.363073] oryukdo-dma 10009000.dma-controller: shutdown
+[  615.363073] oryukdo-dma 10009000.dma-controller: shutdown
+[  615.391357] oryukdo-sd4 10008000.mmc: shutdown
+[  615.391357] oryukdo-sd4 10008000.mmc: shutdown
+[  615.415561] riscv-plic c000000.interrupt-controller: shutdown
+[  615.415561] riscv-plic c000000.interrupt-controller: shutdown
+[  615.445918] simple-pm-bus soc: shutdown
+[  615.445918] simple-pm-bus soc: shutdown
+[  615.469873] PM: Calling 0xc003006c
+[  615.469873] PM: Calling 0xc003006c
+[  615.487301] reboot: Power down
+[  615.487301] reboot: Power down
+G
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : HAEBANCHEON 3d5i L1-16K DMA3
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : ---
+Platform IPI Device         : ---
+Platform Timer Device       : aclint-mtimer @ 50000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : ---
+Platform Shutdown Device    : ---
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 309 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 53 KB
+Firmware Heap Offset        : 0x44000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 9 KB (used), 26 KB (free)
+Firmware Scratch Size       : 4096 B (total), 228 B (used), 3868 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,pmu,dbcn,fwft,legacy,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x80040000-0x8004ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x80000000-0x8003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x02004000-0x02004007 M: (I,R,W) S/U: ()
+Domain0 Region03            : 0x0200bff8-0x0200bfff M: (I,R,W) S/U: ()
+Domain0 Region04            : 0x10000000-0x10000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region05            : 0x00000000-0xffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x80400000
+Domain0 Next Arg1           : 0x87f00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.11
+Boot HART Base ISA          : rv32ima
+Boot HART ISA Extensions    : zicntr,svade
+Boot HART PMP Count         : 0
+Boot HART PMP Granularity   : 0 bits
+Boot HART PMP Address Bits  : 0
+Boot HART MHPM Info         : 0 (0x00000000)
+Boot HART Debug Triggers    : 0 triggers
+Boot HART MIDELEG           : 0x00000222
+Boot HART MEDELEG           : 0x0000b109
+Linux version 6.12.0-haebancheon-keyboard (haebancheon@build) (riscv32-buildroot-linux-musl-gcc.br_real (Buildroot 2025.02.19) 13.4.0, GNU ld (GNU Binutils) 2.43.1) #1 2026-11-27 00:00:00 UTC
+OF: fdt: Ignoring memory range 0x80000000 - 0x80400000
+Machine model: HAEBANCHEON 3d5i L1-16K DMA3
+SBI specification v3.0 detected
+SBI implementation ID=0x1 Version=0x10008
+SBI TIME extension detected
+SBI IPI extension detected
+SBI RFENCE extension detected
+SBI DBCN extension detected
+earlycon: sbi0 at I/O port 0x0 (options '')
+printk: legacy bootconsole [sbi0] enabled
+printk: debug: ignoring loglevel setting.
+printk: debug: skip boot console de-registration.
+OF: reserved mem: 0x80000000..0x8003ffff (256 KiB) nomap non-reusable mmode_resv1@80000000
+OF: reserved mem: 0x80040000..0x8004ffff (64 KiB) nomap non-reusable mmode_resv0@80040000
+OF: reserved mem: 0xbd000000..0xbdffffff (16384 KiB) nomap non-reusable dma-pool@bd000000
+OF: reserved mem: 0xbf800000..0xbfffffff (8192 KiB) nomap non-reusable framebuffer@bf800000
+Zone ranges:
+  Normal   [mem 0x0000000080400000-0x00000000bfffffff]
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000080400000-0x00000000bcffffff]
+  node   0: [mem 0x00000000bd000000-0x00000000bdffffff]
+  node   0: [mem 0x00000000be000000-0x00000000bf7fffff]
+  node   0: [mem 0x00000000bf800000-0x00000000bfffffff]
+Initmem setup node 0 [mem 0x0000000080400000-0x00000000bfffffff]
+riscv: base ISA extensions aim
+riscv: ELF capabilities aim
+pcpu-alloc: s0 r0 d32768 u32768 alloc=1*32768
+pcpu-alloc: [0] 0 
+Kernel command line: earlycon=sbi console=hvc0 loglevel=7 nokaslr lpj=1000000 rdinit=/init initcall_debug ignore_loglevel keep_bootcon printk.time=1
+[    0.000000] Dentry cache hash table entries: 131072 (order: 7, 524288 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 261120
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0xb8812736b, max_idle_ns: 440795202655 ns
+[    0.000230] sched_clock: 64 bits at 50MHz, resolution 20ns, wraps every 4398046511100ns
+[    0.022215] Calibrating delay loop (skipped) preset value.. 200.00 BogoMIPS (lpj=1000000)
+[    0.039919] pid_max: default: 32768 minimum: 301
+[    0.078629] Mount-cache hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.094619] Mountpoint-cache hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.343749] calling  0xc02ce87c @ 1
+[    0.353217] ASID allocator disabled (0 bits)
+[    0.361126] initcall 0xc02ce87c returned 0 after 0 usecs
+[    0.372979] calling  0xc02cf024 @ 1
+[    0.402928] initcall 0xc02cf024 returned 0 after 20000 usecs
+[    0.415357] calling  0xc02d163c @ 1
+[    0.423063] initcall 0xc02d163c returned 0 after 0 usecs
+[    0.434929] calling  0xc02d27cc @ 1
+[    0.444603] initcall 0xc02d27cc returned 0 after 0 usecs
+[    0.456421] calling  0xc02d56a4 @ 1
+[    0.464044] initcall 0xc02d56a4 returned 0 after 0 usecs
+[    0.480976] Memory: 1002828K/1044480K available (2850K kernel code, 495K rwdata, 353K rodata, 1653K init, 187K bss, 40104K reserved, 0K cma-reserved)
+[    0.555246] devtmpfs: initialized
+[    0.891190] calling  0xc02db8d0 @ 1
+[    0.900958] initcall 0xc02db8d0 returned 0 after 0 usecs
+[    0.928797] calling  0xc02cf718 @ 1
+[    0.952361] initcall 0xc02cf718 returned 0 after 10000 usecs
+[    0.965021] calling  0xc02d061c @ 1
+[    0.978748] initcall 0xc02d061c returned 0 after 10000 usecs
+[    0.991137] calling  0xc02d2194 @ 1
+[    0.999062] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    1.019067] initcall 0xc02d2194 returned 0 after 20000 usecs
+[    1.031375] calling  0xc02d26c4 @ 1
+[    1.039237] futex hash table entries: 256 (order: -1, 3072 bytes, linear)
+[    1.055987] initcall 0xc02d26c4 returned 0 after 20000 usecs
+[    1.068346] calling  0xc02da31c @ 1
+[    1.081735] initcall 0xc02da31c returned 0 after 10000 usecs
+[    1.094151] calling  0xc02da404 @ 1
+[    1.101800] initcall 0xc02da404 returned 0 after 0 usecs
+[    1.113672] calling  0xc02da430 @ 1
+[    1.123095] initcall 0xc02da430 returned 0 after 0 usecs
+[    1.135167] calling  0xc01b1030 @ 1
+[    1.151885] initcall 0xc01b1030 returned 0 after 10000 usecs
+[    1.164265] calling  0xc01e0568 @ 1
+[    1.171931] initcall 0xc01e0568 returned 0 after 0 usecs
+[    1.183778] calling  0xc02e394c @ 1
+[    1.206014] initcall 0xc02e394c returned 0 after 10000 usecs
+[    1.218441] calling  0xc02e3a10 @ 1
+[    1.227853] initcall 0xc02e3a10 returned 0 after 0 usecs
+[    1.239930] calling  0xc02e3a24 @ 1
+[    1.248352] initcall 0xc02e3a24 returned 0 after 0 usecs
+[    1.260248] calling  0xc02e3eb4 @ 1
+[    1.270095] initcall 0xc02e3eb4 returned 0 after 0 usecs
+[    1.281924] calling  0xc02e498c @ 1
+[    1.432145] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    1.449332] initcall 0xc02e498c returned 0 after 120000 usecs
+[    1.462753] calling  0xc02e4b94 @ 1
+[    1.474232] initcall 0xc02e4b94 returned 0 after 10000 usecs
+[    1.502609] calling  0xc02d1818 @ 1
+[    1.525571] initcall 0xc02d1818 returned 0 after 10000 usecs
+[    1.537943] calling  0xc02d2c30 @ 1
+[    1.550266] initcall 0xc02d2c30 returned 0 after 10000 usecs
+[    1.562852] calling  0xc02d2c80 @ 1
+[    1.571489] initcall 0xc02d2c80 returned 0 after 0 usecs
+[    1.583416] calling  0xc02d5f40 @ 1
+[    1.593277] initcall 0xc02d5f40 returned 0 after 0 usecs
+[    1.605133] calling  0xc02ddd40 @ 1
+[    1.617764] initcall 0xc02ddd40 returned 0 after 10000 usecs
+[    1.630096] calling  0xc02df180 @ 1
+[    1.642713] initcall 0xc02df180 returned 0 after 10000 usecs
+[    1.655088] calling  0xc02dfa60 @ 1
+[    1.663806] initcall 0xc02dfa60 returned 0 after 0 usecs
+[    1.676000] calling  0xc02e042c @ 1
+[    1.698056] initcall 0xc02e042c returned 0 after 10000 usecs
+[    1.710473] calling  0xc02e09e4 @ 1
+[    1.734881] initcall 0xc02e09e4 returned 0 after 10000 usecs
+[    1.747305] calling  0xc02e5250 @ 1
+[    1.757727] initcall 0xc02e5250 returned 0 after 0 usecs
+[    1.787457] calling  0xc02cc820 @ 1
+[    1.797387] initcall 0xc02cc820 returned 0 after 10000 usecs
+[    1.809739] calling  0xc02cdc30 @ 1
+[    1.817495] initcall 0xc02cdc30 returned 0 after 0 usecs
+[    1.829370] calling  0xc0004ba8 @ 1
+[    3.502201] cpu0: Ratio of byte access time to unaligned word access is 0.00, unaligned accesses are slow
+[    3.519966] initcall 0xc0004ba8 returned 0 after 1450000 usecs
+[    3.532611] calling  0xc02ddc34 @ 1
+[    3.547557] initcall 0xc02ddc34 returned 0 after 10000 usecs
+[    3.559928] calling  0xc02dda5c @ 1
+[    3.577630] initcall 0xc02dda5c returned 0 after 10000 usecs
+[    3.590575] calling  0xc01c7ac0 @ 1
+[    3.619463] initcall 0xc01c7ac0 returned 0 after 20000 usecs
+[    3.632058] calling  0xc02cda98 @ 1
+[    3.640490] initcall 0xc02cda98 returned 0 after 0 usecs
+[    3.652366] calling  0xc0004b28 @ 1
+[    3.661872] initcall 0xc0004b28 returned 0 after 0 usecs
+[    3.673697] calling  0xc02e15a4 @ 1
+[    4.274652] initcall 0xc02e15a4 returned 0 after 500000 usecs
+[    4.305192] calling  0xc02cf584 @ 1
+[    4.315779] initcall 0xc02cf584 returned 0 after 0 usecs
+[    4.327690] calling  0xc02d011c @ 1
+[    4.336354] initcall 0xc02d011c returned 0 after 0 usecs
+[    4.348534] calling  0xc02d0954 @ 1
+[    4.357965] initcall 0xc02d0954 returned 0 after 0 usecs
+[    4.369770] calling  0xc02d0d58 @ 1
+[    4.377434] initcall 0xc02d0d58 returned 0 after 0 usecs
+[    4.389290] calling  0xc02d2840 @ 1
+[    4.413010] initcall 0xc02d2840 returned 0 after 10000 usecs
+[    4.425477] calling  0xc02d2b24 @ 1
+[    4.434889] initcall 0xc02d2b24 returned 0 after 0 usecs
+[    4.446960] calling  0xc02d2c3c @ 1
+[    4.487130] initcall 0xc02d2c3c returned 0 after 30000 usecs
+[    4.499791] calling  0xc02d4710 @ 1
+[    4.507429] initcall 0xc02d4710 returned 0 after 0 usecs
+[    4.519297] calling  0xc02d56e0 @ 1
+[    4.528696] initcall 0xc02d56e0 returned 0 after 0 usecs
+[    4.540497] calling  0xc0081e34 @ 1
+[    4.548123] initcall 0xc0081e34 returned 0 after 0 usecs
+[    4.560818] calling  0xc0081e0c @ 1
+[    4.570264] initcall 0xc0081e0c returned 0 after 0 usecs
+[    4.582071] calling  0xc02d8950 @ 1
+[    4.593161] initcall 0xc02d8950 returned 0 after 10000 usecs
+[    4.605771] calling  0xc02d8a14 @ 1
+[    4.613488] initcall 0xc02d8a14 returned 0 after 0 usecs
+[    4.625351] calling  0xc02db928 @ 1
+[    4.634940] initcall 0xc02db928 returned 0 after 0 usecs
+[    4.646801] calling  0xc02dba58 @ 1
+[    4.664897] initcall 0xc02dba58 returned 0 after 10000 usecs
+[    4.677318] calling  0xc02dbbe0 @ 1
+[    4.687940] initcall 0xc02dbbe0 returned 0 after 0 usecs
+[    4.699848] calling  0xc02dbc48 @ 1
+[    4.709407] initcall 0xc02dbc48 returned 0 after 0 usecs
+[    4.721501] calling  0xc02dbcf8 @ 1
+[    4.756175] initcall 0xc02dbcf8 returned 0 after 30000 usecs
+[    4.768590] calling  0xc02dc5ec @ 1
+[    4.786229] initcall 0xc02dc5ec returned 0 after 10000 usecs
+[    4.798647] calling  0xc02df0a4 @ 1
+[    4.811981] initcall 0xc02df0a4 returned 0 after 0 usecs
+[    4.823933] calling  0xc01e059c @ 1
+[    4.834238] initcall 0xc01e059c returned 0 after 0 usecs
+[    4.846437] calling  0xc02e06a4 @ 1
+[    4.864914] initcall 0xc02e06a4 returned 0 after 10000 usecs
+[    4.877295] calling  0xc02e0730 @ 1
+[    4.891246] initcall 0xc02e0730 returned 0 after 10000 usecs
+[    4.903895] calling  0xc02e0b80 @ 1
+[    4.932485] initcall 0xc02e0b80 returned 0 after 20000 usecs
+[    4.944905] calling  0xc02e3a18 @ 1
+[    4.953157] initcall 0xc02e3a18 returned 0 after 0 usecs
+[    4.965912] calling  0xc02e3f1c @ 1
+[    5.062574] initcall 0xc02e3f1c returned 0 after 80000 usecs
+[    5.075236] calling  0xc02e4234 @ 1
+[    5.083667] initcall 0xc02e4234 returned 0 after 0 usecs
+[    5.095559] calling  0xc02e4688 @ 1
+[    5.105325] initcall 0xc02e4688 returned 0 after 0 usecs
+[    5.117191] calling  0xc02e46c8 @ 1
+[    5.135277] initcall 0xc02e46c8 returned 0 after 10000 usecs
+[    5.147703] calling  0xc02e4be0 @ 1
+[    5.313063] initcall 0xc02e4be0 returned 0 after 140000 usecs
+[    5.325620] calling  0xc02e5448 @ 1
+[    5.333284] initcall 0xc02e5448 returned 0 after 0 usecs
+[    5.362992] calling  0xc02cf144 @ 1
+[    5.376921] initcall 0xc02cf144 returned 0 after 0 usecs
+[    5.388884] calling  0xc02d20e0 @ 1
+[C0]
+[C1[T0]
+[T1]
+]
+[C2]
+[N0]
+[X0]
+[X1]
+[X2]
+[X3]
+[X4]
+[X5]
+[T0]
+[T1]
+[N1]
+[    5.416231] clocksource: Switched to clocksource riscv_clocksource
+[C3]
+[C[T0]
+[T1]
+4]
+[    5.432558] initcall 0xc02d20e0 returned 0 after 34702 usecs
+[    5.444923] calling  0xc02d903c @ 1
+[    5.460788] initcall 0xc02d903c returned 0 after 6498 usecs
+[    5.473415] calling  0xc02da148 @ 1
+[    5.485751] initcall 0xc02da148 returned 0 after 2947 usecs
+[    5.499879] calling  0xc02da25c @ 1
+[    5.514020] initcall 0xc02da25c returned 0 after 6544 usecs
+[    5.526670] calling  0xc02da2dc @ 1
+[    5.536583] initcall 0xc02da2dc returned 0 after 528 usecs
+[    5.550527] calling  0xc02da4c0 @ 1
+[    5.567255] initcall 0xc02da4c0 returned 0 after 7340 usecs
+[    5.582295] calling  0xc02da4dc @ 1
+[    5.602867] initcall 0xc02da4dc returned 0 after 11146 usecs
+[    5.615237] calling  0xc02da82c @ 1
+[    5.625676] initcall 0xc02da82c returned 0 after 1065 usecs
+[    5.640013] calling  0xc02da888 @ 1
+[    5.649956] initcall 0xc02da888 returned 0 after 2314 usecs
+[    5.662316] calling  0xc02da8c8 @ 1
+[    5.672231] initcall 0xc02da8c8 returned 0 after 533 usecs
+[    5.684458] calling  0xc02da900 @ 1
+[    5.694622] initcall 0xc02da900 returned 0 after 530 usecs
+[    5.706876] calling  0xc02da94c @ 1
+[    5.716814] initcall 0xc02da94c returned 0 after 546 usecs
+[    5.730796] calling  0xc02da98c @ 1
+[    5.740707] initcall 0xc02da98c returned 0 after 537 usecs
+[    5.753190] calling  0xc02da9d4 @ 1
+[    5.763112] initcall 0xc02da9d4 returned 0 after 545 usecs
+[    5.775343] calling  0xc02daa1c @ 1
+[    5.785260] initcall 0xc02daa1c returned 0 after 520 usecs
+[    5.797466] calling  0xc02daa54 @ 1
+[    5.807375] initcall 0xc02daa54 returned 0 after 512 usecs
+[    5.821615] calling  0xc02daa9c @ 1
+[    5.831528] initcall 0xc02daa9c returned 0 after 543 usecs
+[    5.843776] calling  0xc02daae4 @ 1
+[    5.853665] initcall 0xc02daae4 returned 0 after 512 usecs
+[    5.866155] calling  0xc02dac6c @ 1
+[    5.876063] initcall 0xc02dac6c returned 0 after 503 usecs
+[    5.890027] calling  0xc02daca4 @ 1
+[    5.900438] initcall 0xc02daca4 returned 0 after 2803 usecs
+[    5.912785] calling  0xc02db8c0 @ 1
+[    5.922629] initcall 0xc02db8c0 returned 0 after 198 usecs
+[    5.934841] calling  0xc02ded60 @ 1
+[    6.134302] initcall 0xc02ded60 returned 0 after 190072 usecs
+[    6.147872] calling  0xc02e48c8 @ 1
+[    6.157295] initcall 0xc02e48c8 returned 0 after 71 usecs
+[    6.171111] calling  0xc02e4c58 @ 1
+[    6.183324] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    6.197663] initcall 0xc02e4c58 returned 0 after 17178 usecs
+[    6.211807] calling  0xc02cc358 @ 1
+[    6.222290] initcall 0xc02cc358 returned 0 after 1124 usecs
+[    6.252658] calling  0xc02cd558 @ 1
+[    6.262153] initcall 0xc02cd558 returned 0 after 54 usecs
+[    6.274242] calling  0xc02ced54 @ 1
+[    6.284120] initcall 0xc02ced54 returned 0 after 517 usecs
+[    6.296333] calling  0xc02ced90 @ 1
+[    6.306039] initcall 0xc02ced90 returned 0 after 52 usecs
+[    6.319875] calling  0xc02cf0c8 @ 1
+[    6.330226] initcall 0xc02cf0c8 returned 0 after 2718 usecs
+[    6.342564] calling  0xc02d1cbc @ 1
+[    6.352279] initcall 0xc02d1cbc returned 0 after 79 usecs
+[    6.364338] calling  0xc02d1ff8 @ 1
+[    6.396371] initcall 0xc02d1ff8 returned 0 after 22653 usecs
+[    6.410858] calling  0xc02d21b8 @ 1
+[    6.420831] initcall 0xc02d21b8 returned 0 after 584 usecs
+[    6.433037] calling  0xc02d2204 @ 1
+[    6.450833] initcall 0xc02d2204 returned 0 after 8437 usecs
+[    6.463412] calling  0xc02d2268 @ 1
+[    6.474054] initcall 0xc02d2268 returned 0 after 1288 usecs
+[    6.486397] calling  0xc02d22c8 @ 1
+[    6.520545] initcall 0xc02d22c8 returned 0 after 24773 usecs
+[    6.532955] calling  0xc02d2360 @ 1
+[    6.542374] initcall 0xc02d2360 returned 0 after 77 usecs
+[    6.554464] calling  0xc02d2764 @ 1
+[    6.564355] initcall 0xc02d2764 returned 0 after 541 usecs
+[    6.576525] calling  0xc02d29e4 @ 1
+[    6.657564] initcall 0xc02d29e4 returned 0 after 71378 usecs
+[    6.672386] calling  0xc02d5568 @ 1
+[    6.681821] workingset: timestamp_bits=30 max_order=18 bucket_order=0
+[    6.695464] initcall 0xc02d5568 returned 0 after 13646 usecs
+[    6.709577] calling  0xc02d57d4 @ 1
+[    6.717749] initcall 0xc02d57d4 returned 0 after 567 usecs
+[    6.731707] calling  0xc02d89dc @ 1
+[    6.741600] initcall 0xc02d89dc returned 0 after 539 usecs
+[    6.754064] calling  0xc02d90a8 @ 1
+[    6.764733] initcall 0xc02d90a8 returned 0 after 1285 usecs
+[    6.777077] calling  0xc02d935c @ 1
+[    6.787037] initcall 0xc02d935c returned 0 after 567 usecs
+[    6.800991] calling  0xc02d9748 @ 1
+[    6.810798] initcall 0xc02d9748 returned 0 after 201 usecs
+[    6.822995] calling  0xc02da45c @ 1
+[    6.833633] initcall 0xc02da45c returned 0 after 1273 usecs
+[    6.845976] calling  0xc02dae84 @ 1
+[    6.855582] initcall 0xc02dae84 returned 0 after 236 usecs
+[    6.869789] calling  0xc02db24c @ 1
+[    6.910505] initcall 0xc02db24c returned 0 after 33103 usecs
+[    6.923185] calling  0xc02db738 @ 1
+[    6.940763] initcall 0xc02db738 returned 0 after 8209 usecs
+[    6.953123] calling  0xc02dba3c @ 1
+[    6.966120] initcall 0xc02dba3c returned 0 after 3642 usecs
+[    6.980508] calling  0xc02dbd64 @ 1
+[    6.990941] initcall 0xc02dbd64 returned 0 after 987 usecs
+[    7.003142] calling  0xc02dc518 @ 1
+[    7.012533] io scheduler mq-deadline registered
+[    7.022522] initcall 0xc02dc518 returned 0 after 10015 usecs
+[    7.035129] calling  0xc02dc528 @ 1
+[    7.044560] io scheduler kyber registered
+[    7.053863] initcall 0xc02dc528 returned 0 after 9363 usecs
+[    7.066154] calling  0xc02dc538 @ 1
+[    7.080078] io scheduler bfq registered
+[    7.087468] initcall 0xc02dc538 returned 0 after 11940 usecs
+[    7.101855] calling  0xc02dc5e4 @ 1
+[    7.111247] initcall 0xc02dc5e4 returned 0 after 51 usecs
+[    7.123897] calling  0xc02dc904 @ 1
+[    7.143445] initcall 0xc02dc904 returned 0 after 10135 usecs
+[    7.156085] calling  0xc02dd428 @ 1
+[    7.175593] initcall 0xc02dd428 returned 0 after 10115 usecs
+[    7.189749] calling  0xc02dd43c @ 1
+[    7.253358] riscv-plic: interrupt-controller@c000000: mapped 6 interrupts with 1 handlers for 2 contexts.
+[    7.282571] probe of c000000.interrupt-controller returned 0 after 80786 usecs
+[    7.306591] initcall 0xc02dd43c returned 0 after 109225 usecs
+[    7.320944] calling  0xc02dd45c @ 1
+[    7.347525] probe of soc returned 0 after 14521 usecs
+[    7.373530] initcall 0xc02dd45c returned 0 after 42925 usecs
+[    7.386167] calling  0xc02dd980 @ 1
+[    7.405649] initcall 0xc02dd980 returned 0 after 10088 usecs
+[    7.419795] calling  0xc02dd9e4 @ 1
+[    7.437322] initcall 0xc02dd9e4 returned 0 after 9933 usecs
+[    7.451737] calling  0xc02dda48 @ 1
+[    7.472916] initcall 0xc02dda48 returned 0 after 11820 usecs
+[    7.485312] calling  0xc02ddd18 @ 1
+[    7.545077] probe of 10009000.dma-controller returned 0 after 47797 usecs
+[    7.606468] probe of 1000a000.dma-controller returned 0 after 45304 usecs
+[    7.670064] probe of 1000b000.dma-controller returned 0 after 47448 usecs
+[    7.690264] initcall 0xc02ddd18 returned 0 after 195581 usecs
+[    7.702800] calling  0xc02ddd2c @ 1
+[    7.722098] initcall 0xc02ddd2c returned 0 after 9929 usecs
+[    7.734714] calling  0xc02ddeac @ 1
+[    7.744145] initcall 0xc02ddeac returned 0 after 66 usecs
+[    7.756225] calling  0xc02dded8 @ 1
+[    8.844690] initcall 0xc02dded8 returned 0 after 1079094 usecs
+[    8.859868] calling  0xc02de168 @ 1
+[    8.870547] initcall 0xc02de168 returned 0 after 3094 usecs
+[    8.882874] calling  0xc02de1ec @ 1
+[    9.112113] printk: legacy console [hvc0] enabled
+[    9.112113] printk: legacy console [hvc0] enabled
+[    9.133064] initcall 0xc02de1ec returned 0 after 240853 usecs
+[    9.133064] initcall 0xc02de1ec returned 0 after 240853 usecs
+[    9.157291] calling  0xc02dec44 @ 1
+[    9.157291] calling  0xc02dec44 @ 1
+[    9.174973] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    9.174973] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    9.231688] probe of serial8250:0 returned 0 after 6866 usecs
+[    9.231688] probe of serial8250:0 returned 0 after 6866 usecs
+[    9.272051] probe of serial8250:0.0 returned 0 after 6809 usecs
+[    9.272051] probe of serial8250:0.0 returned 0 after 6809 usecs
+[    9.349602] probe of serial8250 returned 0 after 4889 usecs
+[    9.349602] probe of serial8250 returned 0 after 4889 usecs
+[    9.376689] initcall 0xc02dec44 returned 0 after 202082 usecs
+[    9.376689] initcall 0xc02dec44 returned 0 after 202082 usecs
+[    9.402932] calling  0xc02df9b0 @ 1
+[    9.402932] calling  0xc02df9b0 @ 1
+[    9.431745] initcall 0xc02df9b0 returned 0 after 11556 usecs
+[    9.431745] initcall 0xc02df9b0 returned 0 after 11556 usecs
+[    9.455332] calling  0xc02dfa34 @ 1
+[    9.455332] calling  0xc02dfa34 @ 1
+[    9.501431] initcall 0xc02dfa34 returned 0 after 28898 usecs
+[    9.501431] initcall 0xc02dfa34 returned 0 after 28898 usecs
+[    9.524736] calling  0xc02e0344 @ 1
+[    9.524736] calling  0xc02e0344 @ 1
+[    9.551078] initcall 0xc02e0344 returned 0 after 9121 usecs
+[    9.551078] initcall 0xc02e0344 returned 0 after 9121 usecs
+[    9.574048] calling  0xc02e0404 @ 1
+[    9.574048] calling  0xc02e0404 @ 1
+[    9.791617] bosio-kfb 20000000.bosio: BOSIO ABI3: dual projectors (completion IRQs) + BS25, DMA copy/fill/upload/RGB-user, 16MiB arena
+[    9.791617] bosio-kfb 20000000.bosio: BOSIO ABI3: dual projectors (completion IRQs) + BS25, DMA copy/fill/upload/RGB-user, 16MiB arena
+[    9.833063] bosio-kfb 20000000.bosio: descriptor validation uses cached snapshots and sorted output ranges
+[    9.833063] bosio-kfb 20000000.bosio: descriptor validation uses cached snapshots and sorted output ranges
+[    9.875566] probe of 20000000.bosio returned 0 after 280702 usecs
+[    9.875566] probe of 20000000.bosio returned 0 after 280702 usecs
+[    9.907006] initcall 0xc02e0404 returned 0 after 315741 usecs
+[    9.907006] initcall 0xc02e0404 returned 0 after 315741 usecs
+[    9.932985] calling  0xc02e0418 @ 1
+[    9.932985] calling  0xc02e0418 @ 1
+[   10.037673] probe of 10005000.serial:0 returned 0 after 5012 usecs
+[   10.037673] probe of 10005000.serial:0 returned 0 after 5012 usecs
+[   10.081533] probe of 10005000.serial:0.0 returned 0 after 6889 usecs
+[   10.081533] probe of 10005000.serial:0.0 returned 0 after 6889 usecs
+[   10.111581] 10005000.serial: ttyS0 at MMIO 0x10005000 (irq = 0, base_baud = 6250000) is a 8250
+[   10.111581] 10005000.serial: ttyS0 at MMIO 0x10005000 (irq = 0, base_baud = 6250000) is a 8250
+[   10.195974] probe of 10005000.serial returned 0 after 238218 usecs
+[   10.195974] probe of 10005000.serial returned 0 after 238218 usecs
+[   10.347384] probe of 10006000.spi returned 0 after 123936 usecs
+[   10.347384] probe of 10006000.spi returned 0 after 123936 usecs
+[   10.406724] probe of 10007000.i2c returned 0 after 32787 usecs
+[   10.406724] probe of 10007000.i2c returned 0 after 32787 usecs
+[   10.437459] initcall 0xc02e0418 returned 0 after 486901 usecs
+[   10.437459] initcall 0xc02e0418 returned 0 after 486901 usecs
+[   10.462938] calling  0xc02e04dc @ 1
+[   10.462938] calling  0xc02e04dc @ 1
+[   10.483840] SPI driver spidev has no spi_device_id for oryukdo,esp32-keyboard
+[   10.483840] SPI driver spidev has no spi_device_id for oryukdo,esp32-keyboard
+[   10.563747] probe of spi0.0 returned 0 after 47721 usecs
+[   10.563747] probe of spi0.0 returned 0 after 47721 usecs
+[   10.591802] initcall 0xc02e04dc returned 0 after 111585 usecs
+[   10.591802] initcall 0xc02e04dc returned 0 after 111585 usecs
+[   10.616330] calling  0xc02e0624 @ 1
+[   10.616330] calling  0xc02e0624 @ 1
+[   10.634984] initcall 0xc02e0624 returned 0 after 1404 usecs
+[   10.634984] initcall 0xc02e0624 returned 0 after 1404 usecs
+[   10.659995] calling  0xc02e06ec @ 1
+[   10.659995] calling  0xc02e06ec @ 1
+[   10.675601] initcall 0xc02e06ec returned 0 after 69 usecs
+[   10.675601] initcall 0xc02e06ec returned 0 after 69 usecs
+[   10.699882] calling  0xc02e0864 @ 1
+[   10.699882] calling  0xc02e0864 @ 1
+[   10.715819] initcall 0xc02e0864 returned 0 after 123 usecs
+[   10.715819] initcall 0xc02e0864 returned 0 after 123 usecs
+[   10.740315] calling  0xc02e0870 @ 1
+[   10.740315] calling  0xc02e0870 @ 1
+[   10.765960] initcall 0xc02e0870 returned 0 after 10114 usecs
+[   10.765960] initcall 0xc02e0870 returned 0 after 10114 usecs
+[   10.791052] calling  0xc02e0888 @ 1
+[   10.791052] calling  0xc02e0888 @ 1
+[   10.820793] initcall 0xc02e0888 returned 0 after 14219 usecs
+[   10.820793] initcall 0xc02e0888 returned 0 after 14219 usecs
+[   10.844107] calling  0xc02e09d4 @ 1
+[   10.844107] calling  0xc02e09d4 @ 1
+[   10.890386] initcall 0xc02e09d4 returned 0 after 28710 usecs
+[   10.890386] initcall 0xc02e09d4 returned 0 after 28710 usecs
+[   10.914548] calling  0xc02e0a9c @ 1
+[   10.914548] calling  0xc02e0a9c @ 1
+[   10.931838] i2c_dev: i2c /dev entries driver
+[   10.931838] i2c_dev: i2c /dev entries driver
+[   10.981231] initcall 0xc02e0a9c returned 0 after 49384 usecs
+[   10.981231] initcall 0xc02e0a9c returned 0 after 49384 usecs
+[   11.005202] calling  0xc02e0bc4 @ 1
+[   11.005202] calling  0xc02e0bc4 @ 1
+[   11.032986] initcall 0xc02e0bc4 returned 0 after 10253 usecs
+[   11.032986] initcall 0xc02e0bc4 returned 0 after 10253 usecs
+[   11.056308] calling  0xc02e0bd8 @ 1
+[   11.056308] calling  0xc02e0bd8 @ 1
+[   11.084811] initcall 0xc02e0bd8 returned 0 after 10991 usecs
+[   11.084811] initcall 0xc02e0bd8 returned 0 after 10991 usecs
+[   11.109914] calling  0xc02e0bec @ 1
+[   11.109914] calling  0xc02e0bec @ 1
+[   11.142770] initcall 0xc02e0bec returned 0 after 17327 usecs
+[   11.142770] initcall 0xc02e0bec returned 0 after 17327 usecs
+[   11.166084] calling  0xc02e0d20 @ 1
+[   11.166084] calling  0xc02e0d20 @ 1
+[   11.270466] probe of 10008000.mmc returned 0 after 84506 usecs
+[   11.270466] probe of 10008000.mmc returned 0 after 84506 usecs
+[   11.301892] initcall 0xc02e0d20 returned 0 after 118331 usecs
+[   11.301892] initcall 0xc02e0d20 returned 0 after 118331 usecs
+[   11.325582] calling  0xc02e13ec @ 1
+[   11.325582] calling  0xc02e13ec @ 1
+[   11.352371] initcall 0xc02e13ec returned 0 after 9530 usecs
+[   11.352371] initcall 0xc02e13ec returned 0 after 9530 usecs
+[   11.375441] calling  0xc02e1430 @ 1
+[   11.375441] calling  0xc02e1430 @ 1
+[   11.401542] initcall 0xc02e1430 returned 0 after 8851 usecs
+[   11.401542] initcall 0xc02e1430 returned 0 after 8851 usecs
+[   11.424879] calling  0xc02e45d0 @ 1
+[   11.424879] calling  0xc02e45d0 @ 1
+[   11.444298] initcall 0xc02e45d0 returned 0 after 2140 usecs
+[   11.444298] initcall 0xc02e45d0 returned 0 after 2140 usecs
+[   11.485373] calling  0xc02ced98 @ 1
+[   11.485373] calling  0xc02ced98 @ 1
+[   11.503538] initcall 0xc02ced98 returned 0 after 844 usecs
+[   11.503538] initcall 0xc02ced98 returned 0 after 844 usecs
+[   11.526627] calling  0xc02ceff0 @ 1
+[   11.526627] calling  0xc02ceff0 @ 1
+[   11.544757] initcall 0xc02ceff0 returned 0 after 858 usecs
+[   11.544757] initcall 0xc02ceff0 returned 0 after 858 usecs
+[   11.567569] calling  0xc02d0250 @ 1
+[   11.567569] calling  0xc02d0250 @ 1
+[   11.964032] initcall 0xc02d0250 returned 0 after 378895 usecs
+[   11.964032] initcall 0xc02d0250 returned 0 after 378895 usecs
+[   11.989804] calling  0xc02d08a8 @ 1
+[   11.989804] calling  0xc02d08a8 @ 1
+[   12.007155] initcall 0xc02d08a8 returned 0 after 1791 usecs
+[   12.007155] initcall 0xc02d08a8 returned 0 after 1791 usecs
+[   12.032193] calling  0xc02d1680 @ 1
+[   12.032193] calling  0xc02d1680 @ 1
+[   12.049723] initcall 0xc02d1680 returned 0 after 1987 usecs
+[   12.049723] initcall 0xc02d1680 returned 0 after 1987 usecs
+[   12.072731] calling  0xc02d86dc @ 1
+[   12.072731] calling  0xc02d86dc @ 1
+[   13.810608] initcall 0xc02d86dc returned 0 after 1720322 usecs
+[   13.810608] initcall 0xc02d86dc returned 0 after 1720322 usecs
+[   13.834859] calling  0xc02d89d4 @ 1
+[   13.834859] calling  0xc02d89d4 @ 1
+[   13.852172] initcall 0xc02d89d4 returned 0 after 51 usecs
+[   13.852172] initcall 0xc02d89d4 returned 0 after 51 usecs
+[   13.874733] calling  0xc02d8a94 @ 1
+[   13.874733] calling  0xc02d8a94 @ 1
+[   13.892380] initcall 0xc02d8a94 returned 0 after 84 usecs
+[   13.892380] initcall 0xc02d8a94 returned 0 after 84 usecs
+[   13.914984] calling  0xc02db8e4 @ 1
+[   13.914984] calling  0xc02db8e4 @ 1
+[   13.932784] initcall 0xc02db8e4 returned 0 after 559 usecs
+[   13.932784] initcall 0xc02db8e4 returned 0 after 559 usecs
+[   13.956446] calling  0xc02dbc34 @ 1
+[   13.956446] calling  0xc02dbc34 @ 1
+[   13.973804] initcall 0xc02dbc34 returned 0 after 58 usecs
+[   13.973804] initcall 0xc02dbc34 returned 0 after 58 usecs
+[   13.996699] calling  0xc01d2e3c @ 1
+[   13.996699] calling  0xc01d2e3c @ 1
+[   14.014034] initcall 0xc01d2e3c returned 0 after 104 usecs
+[   14.014034] initcall 0xc01d2e3c returned 0 after 104 usecs
+[   14.036773] calling  0xc01d6f4c @ 1
+[   14.036773] calling  0xc01d6f4c @ 1
+[   14.110980] initcall 0xc01d6f4c returned 0 after 56715 usecs
+[   14.110980] initcall 0xc01d6f4c returned 0 after 56715 usecs
+[   14.134396] calling  0xc02e1754 @ 1
+[   14.134396] calling  0xc02e1754 @ 1
+[   14.162418] initcall 0xc02e1754 returned 0 after 10759 usecs
+[   14.162418] initcall 0xc02e1754 returned 0 after 10759 usecs
+[   14.185869] calling  0xc026a600 @ 1
+[   14.185869] calling  0xc026a600 @ 1
+[   14.203155] initcall 0xc026a600 returned 0 after 51 usecs
+[   14.203155] initcall 0xc026a600 returned 0 after 51 usecs
+[   14.226006] calling  0xc02e45c8 @ 1
+[   14.226006] calling  0xc02e45c8 @ 1
+[   14.243298] initcall 0xc02e45c8 returned 0 after 53 usecs
+[   14.243298] initcall 0xc02e45c8 returned 0 after 53 usecs
+[   14.265877] calling  0xc02e46c0 @ 1
+[   14.265877] calling  0xc02e46c0 @ 1
+[   14.283421] initcall 0xc02e46c0 returned 0 after 52 usecs
+[   14.283421] initcall 0xc02e46c0 returned 0 after 52 usecs
+[   14.305987] calling  0xc02dd620 @ 1
+[   14.305987] calling  0xc02dd620 @ 1
+[   14.323516] clk: Disabling unused clocks
+[   14.323516] clk: Disabling unused clocks
+[   14.340945] initcall 0xc02dd620 returned 0 after 17433 usecs
+[   14.340945] initcall 0xc02dd620 returned 0 after 17433 usecs
+[   14.364252] calling  0xc02e1584 @ 1
+[   14.364252] calling  0xc02e1584 @ 1
+[   14.381892] initcall 0xc02e1584 returned 0 after 107 usecs
+[   14.381892] initcall 0xc02e1584 returned 0 after 107 usecs
+[   14.754920] Freeing unused kernel image (initmem) memory: 1652K
+[   14.754920] Freeing unused kernel image (initmem) memory: 1652K
+[   14.780383] Kernel memory protection not selected by kernel config.
+[   14.780383] Kernel memory protection not selected by kernel config.
+[   14.803933] Run /init as init process
+[   14.803933] Run /init as init process
+[   14.820926]   with arguments:
+[   14.820926]   with arguments:
+[   14.834438]     /init
+[   14.834438]     /init
+[   14.846042]   with environment:
+[   14.846042]   with environment:
+[   14.861460]     HOME=/
+[   14.861460]     HOME=/
+[   14.873266]     TERM=linux
+[   14.873266]     TERM=linux
+[   15.160554] mmc0: host does not support reading read-only switch, assuming write-enable
+[   15.160554] mmc0: host does not support reading read-only switch, assuming write-enable
+[   15.243076] mmc0: new SDHC card at address 0001
+[   15.243076] mmc0: new SDHC card at address 0001
+[   15.460070] mmcblk0: mmc0:0001 SD 14.6 GiB
+[   15.460070] mmcblk0: mmc0:0001 SD 14.6 GiB
+[   15.957220]  mmcblk0: p1 p2
+[   15.957220]  mmcblk0: p1 p2
+[   16.129716] probe of mmc0:0001 returned 0 after 837152 usecs
+[   16.129716] probe of mmc0:0001 returned 0 after 837152 usecs
+[   23.624999] EXT4-fs (mmcblk0p2): mounted filesystem 862354ad-054d-4f09-94e8-232a78180931 r/w with ordered data mode. Quota mode: disabled.
+[   23.624999] EXT4-fs (mmcblk0p2): mounted filesystem 862354ad-054d-4f09-94e8-232a78180931 r/w with ordered data mode. Quota mode: disabled.
+HAEBANCHEON: switching to /dev/mmcblk0p2
+Seeding 256 bits and crediting
+[   54.879838] random: crng init done
+[   54.879838] random: crng init done
+seedrng: can't determine pool size, assuming 256 bits: No such file or directory
+Saving 256 bits of creditable seed for next boot
+Starting syslogd: OK
+Starting klogd: OK
+Running sysctl: OK
+Starting network: ip: RTNETLINK answers: Not supported
+ip: socket: Address family not supported by protocol
+FAIL
+Starting crond: OK
+haebancheon# stty -echo; echo CANDIDATE_2D5I_READY; uname -a; cat /proc/mounts; 
+sha256sum /data/tmp/2d5i-validation/probe; ps; printf '\nHB_34edcc5200:%s\n' $?
+CANDIDATE_2D5I_READY
+Linux haebancheon 6.12.0-haebancheon-keyboard #1 2026-11-27 00:00:00 UTC riscv32 GNU/Linux
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=502188k,nr_inodes=125547,mode=755 0 0
+/dev/mmcblk0p2 / ext4 rw,noatime 0 0
+devpts /dev/pts devpts rw,relatime,mode=620,ptmxmode=666 0 0
+tmpfs /dev/shm tmpfs rw,relatime,size=32768k 0 0
+tmpfs /tmp tmpfs rw,relatime,size=65536k 0 0
+tmpfs /run tmpfs rw,relatime,size=16384k,mode=755 0 0
+f50207abfcf0e06c8e8b7e4b18e9cd873065d60e615ceaece27f747d337baef4  /data/tmp/2d5i-validation/probe
+PID   USER     COMMAND
+    1 root     init
+    2 root     [kthreadd]
+    3 root     [pool_workqueue_]
+    4 root     [kworker/R-slub_]
+    5 root     [kworker/0:0-eve]
+    6 root     [kworker/0:0H]
+    7 root     [kworker/u4:0-fl]
+    8 root     [kworker/R-mm_pe]
+    9 root     [ksoftirqd/0]
+   10 root     [kdevtmpfs]
+   11 root     [oom_reaper]
+   12 root     [kworker/R-write]
+   13 root     [kworker/R-kbloc]
+   14 root     [kswapd0]
+   15 root     [kworker/u4:1]
+   16 root     [kworker/0:1-eve]
+   17 root     [khvcd]
+   18 root     [spi0]
+   19 root     [kworker/0:2-eve]
+   20 root     [kworker/R-mmc_c]
+   22 root     [kworker/0:1H-kb]
+   27 root     [jbd2/mmcblk0p2-]
+   28 root     [kworker/R-ext4-]
+   36 root     [kworker/0:2H-kb]
+   51 root     /sbin/syslogd -n
+   55 root     /sbin/klogd -n
+   74 root     /usr/sbin/crond -f
+   93 root     /run/triangle-wm-runtime/triangle-boayo-fixed
+   96 root     /run/triangle-wm-runtime/triangle-examples launcher --apps /etc/
+   97 root     -/bin/sh
+  103 root     ps
+
+HB_34edcc5200:0
+haebancheon# CANDIDATE_ALIVE
+212.47 53.30
+
+HB_e0186199d4:0
+haebancheon# PASS PAGE_BOUNDARY_EXECUTE_AND_FOUR_PHYSICAL_REMAPS
+BENCH alu sample=0 iterations=20000 ns=67915840 checksum=30b14ce3
+BENCH alu sample=1 iterations=20000 ns=66208960 checksum=1ebf3ff8
+BENCH alu sample=2 iterations=20000 ns=61183940 checksum=f3c4bab5
+BENCH memory64k sample=0 iterations=20000 ns=111129100 checksum=9c1d01cd
+BENCH memory64k sample=1 iterations=20000 ns=112266080 checksum=9c1d030c
+BENCH memory64k sample=2 iterations=20000 ns=112356540 checksum=9c1d08bb
+PASS LINUX_BOARD_PROBE
+
+HB_e5a8fe08b0:0
+haebancheon# WM_START_RC:True
+129
+132
+riscv32-buildroot-linux-musl
+323
+
+HB_2c42b9dd0f:0
+haebancheon# {"focused_window":1,"generation":4,"performance":{"coalesced_updates":0,"content_batches":3,"content_updates":3,"feedback_generation":4,"last_content_batch":{"converted_pixels":448,"invalidated_tiles":2,"prepare_us":15009,"regions":1,"updates":1,"windows":1},"last_render":{"active_bank":1,"changed_tiles":2,"content_changed_tiles":2,"copied_tiles":0,"footprint_calls_total":1,"jobs_per_core":[1,1],"marker":{"active":false,"changed_entries":0,"colored_cells_per_tile":1024,"committing":false,"drawn":false,"frames":0,"freeze_copy_ops":0,"frozen":false,"kind":0,"mode":"single-tile","payload_builds":0,"payload_ops":0,"payload_reuses":0,"splash_index":228,"tile":null,"window_id":0},"metadata_ms":19.612999975681305,"overlay_tiles":5,"owned_tiles":84,"plan_builds_total":1,"plan_fallbacks":0,"plan_ms":0,"plan_rejected":0,"plan_tiles":0,"projected_tiles":2,"projection_ms":49.31902885437012,"publish_ms":41.14401340484619,"published":true,"render_ms":136.30002737045288,"request_profile":{"damage_us":375,"dispatch_us":14579,"footprint_us":0,"operation":"commit_surface","parse_us":19655,"pixels_us":1980,"reply_us":16100,"snapshot_us":5192},"resident_textures":1,"run_submissions_total":3,"service_render_ms":166.52101278305054,"texture_evictions":0,"texture_scatter_bytes":0,"texture_upload_bytes":40320,"ui_base_transfer_bytes":0,"ui_incremental_tiles":0,"ui_layout_us":265,"ui_mask_built_total":0,"ui_mask_reused_total":0,"ui_masks_us":235,"ui_ms":13.44996690750122,"ui_payload_us":11784,"ui_pick_us":0,"ui_rebuilt_tiles":0,"ui_restored_cells":0,"ui_reused_tiles":5,"ui_written_cells":0,"validate_ms":4.384999990463257,"wait_ms":9.755999982357025},"last_shell_render":{"active_bank":0,"changed_tiles":84,"content_changed_tiles":0,"copied_tiles":0,"footprint_calls_total":1,"jobs_per_core":[0,0],"marker":{"active":false,"changed_entries":0,"colored_cells_per_tile":1024,"committing":false,"drawn":false,"frames":0,"freeze_copy_ops":0,"frozen":false,"kind":0,"mode":"single-tile","payload_builds":0,"payload_ops":0,"payload_reuses":0,"splash_index":228,"tile":null,"window_id":0},"metadata_ms":92.64999997615814,"overlay_tiles":5,"owned_tiles":84,"plan_builds_total":0,"plan_fallbacks":0,"plan_ms":0,"plan_rejected":0,"plan_tiles":0,"projected_tiles":0,"projection_ms":1.771986484527588,"publish_ms":140.80297946929932,"published":true,"render_ms":402.197003364563,"resident_textures":0,"run_submissions_total":0,"texture_evictions":0,"texture_scatter_bytes":0,"texture_upload_bytes":0,"ui_base_transfer_bytes":5120,"ui_incremental_tiles":0,"ui_layout_us":293,"ui_mask_built_total":0,"ui_mask_reused_total":0,"ui_masks_us":115487,"ui_ms":209.46699380874634,"ui_payload_us":90405,"ui_pick_us":2344,"ui_rebuilt_tiles":5,"ui_restored_cells":0,"ui_reused_tiles":0,"ui_written_cells":13,"validate_ms":0.09399998188018799,"wait_ms":17.62799996137619},"publications":4,"rendered_generation":4,"shell_publications":1},"service":{"angle_step_q2":1,"mock":false,"numeric_format":"fixed-q24","phase":"ready","renderer":"triangle","wire_version":"BWM1"},"windows":[{"azimuth":0,"background_index":255,"controls_enabled":false,"decorated":false,"elevation":0,"generation":4,"height_deg":18,"mapped":true,"padding_deg":2,"phase":"content","roll":0,"splash_index":41,"surface_height":240,"surface_width":360,"title":"BoAYO launcher","width_deg":26,"window_id":1}]}
+
+HB_5054489cfb:0
+haebancheon#            CPU0       
+  1:          0  SiFive PLIC   2 Edge      10009000.dma-controller
+  2:       1295  SiFive PLIC   3 Edge      1000a000.dma-controller
+  3:          0  SiFive PLIC   4 Edge      1000b000.dma-controller
+  4:          5  SiFive PLIC   5 Edge      bosio-projection0
+  5:      58917  RISC-V INTC   5 Edge      riscv-timer
+  6:          5  SiFive PLIC   6 Edge      bosio-projection1
+  7:      36604  SiFive PLIC   1 Edge      10008000.mmc
+[   14.846042]   with environment:
+[   14.861460]     HOME=/
+[   14.873266]     TERM=linux
+[   15.160554] mmc0: host does not support reading read-only switch, assuming write-enable
+[   15.243076] mmc0: new SDHC card at address 0001
+[   15.460070] mmcblk0: mmc0:0001 SD 14.6 GiB
+[   15.957220]  mmcblk0: p1 p2
+[   16.129716] probe of mmc0:0001 returned 0 after 837152 usecs
+[   23.624999] EXT4-fs (mmcblk0p2): mounted filesystem 862354ad-054d-4f09-94e8-232a78180931 r/w with ordered data mode. Quota mode: disabled.
+[   54.879838] random: crng init done
+
+HB_f390ccfd98:0
+haebancheon# 

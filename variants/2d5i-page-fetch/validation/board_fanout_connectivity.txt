@@ -1,0 +1,1 @@
+net=system/bosio/output0/u_projector/E[0] loads=37 drivers=system/bosio/output0/u_display_transform/cfg_bank[3].data[31]_i_1/O

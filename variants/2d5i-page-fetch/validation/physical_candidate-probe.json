@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "host_ms": 6784.36,
+  "output": "PASS PAGE_BOUNDARY_EXECUTE_AND_FOUR_PHYSICAL_REMAPS\r\r\nBENCH alu sample=0 iterations=20000 ns=67915840 checksum=30b14ce3\r\r\nBENCH alu sample=1 iterations=20000 ns=66208960 checksum=1ebf3ff8\r\r\nBENCH alu sample=2 iterations=20000 ns=61183940 checksum=f3c4bab5\r\r\nBENCH memory64k sample=0 iterations=20000 ns=111129100 checksum=9c1d01cd\r\r\nBENCH memory64k sample=1 iterations=20000 ns=112266080 checksum=9c1d030c\r\r\nBENCH memory64k sample=2 iterations=20000 ns=112356540 checksum=9c1d08bb\r\r\nPASS LINUX_BOARD_PROBE\r\r\n\r\r\nHB_e5a8fe08b0:0\r\r\n"
+}

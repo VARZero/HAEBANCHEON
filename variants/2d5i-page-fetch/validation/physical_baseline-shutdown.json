@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "host_ms": 3974.16,
+  "output": "sync; (sleep 2; poweroff) >/tmp/pre-2d5i-shutdown.log 2>&1 & echo S\r\r\r\nHUTDOWN_QUEUED; printf '\\nHB_f64b71bffd:%s\\n' $?\r\r\nSHUTDOWN_QUEUED\r\r\n\r\r\nHB_f64b71bffd:0\r\r\n"
+}

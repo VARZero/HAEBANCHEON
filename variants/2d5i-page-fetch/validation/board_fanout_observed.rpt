@@ -1,0 +1,63 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
+| Date         : Mon Nov 30 23:13:46 2026
+| Host         : VieupE-Desk running 64-bit major release  (build 9200)
+| Command      : report_high_fanout_nets -load_types -max_nets 40 -file D:/temp/oryukdo-2d5i/board/fanout-inspection/fanout.rpt
+| Design       : gen3_kfb_bosio
+| Device       : xc7a200t
+--------------------------------------------------------------------------------------------------------------------------------
+
+High Fan-out Nets Information
+
+1. Fanout Summary
+-----------------
+
++---------------------------------------------------------------------------------------------+--------+-------------+-----------------------------+-----------------------------+-----------------------------+-----------------------------+
+|                                                                                             |        |             |         Clock Enable        |          Set/Reset          |         Data & Other        |            Clock            |
++---------------------------------------------------------------------------------------------+--------+-------------+-------+----+----------------+-------+----+----------------+-------+----+----------------+-------+----+----------------+
+| Net Name                                                                                    | Fanout | Driver Type | Slice | IO | BRAM/DSP/OTHER | Slice | IO | BRAM/DSP/OTHER | Slice | IO | BRAM/DSP/OTHER | Slice | IO | BRAM/DSP/OTHER |
++---------------------------------------------------------------------------------------------+--------+-------------+-------+----+----------------+-------+----+----------------+-------+----+----------------+-------+----+----------------+
+| system/soc/cpu/scheduler/U_INSTRUCTION_STATE_TABLE/U_IST_SOURCE_TABLE/core_release_reg[1]_0 |  13904 | LUT1        |     0 |  0 |              0 | 13904 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/fr/clear                                                                             |   4804 | LUT1        |     0 |  0 |              0 |  4804 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_display_transform/v1_reg_17[0]                                       |   3840 | LUT2        |  3840 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/projection0/ap_rst_n_inv                                                       |   3355 | LUT1        |     0 |  0 |              0 |  3355 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/soc/cpu/csr/local_release_reg[1]                                                     |   2059 | LUT1        |     0 |  0 |              0 |  2059 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/soc/cpu/scheduler/U_CONTROL_PLANE/U_RECOVERY_ARB/p_14_out                            |   2048 | LUT3        |     0 |  0 |              0 |     0 |  0 |              0 |  2048 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/frame_start                                                |   1922 | LUT6        |  1922 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/cur                                                        |   1920 | LUT4        |  1920 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/dda[18].row[18][0]_i_1_n_3                                 |   1920 | LUT5        |  1920 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| ddr/u_mig_7series_0_mig/u_ddr3_infrastructure/rstdiv0_sync_r1_reg_rep_n_0                   |   1380 | FDPE        |     0 |  0 |              0 |  1334 |  7 |              2 |    35 |  0 |              2 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/y[9]_i_3_n_3                                               |   1251 | LUT5        |     0 |  0 |              0 |     0 |  0 |              0 |  1251 |  0 |              0 |     0 |  0 |              0 |
+| system/soc/cpu/scheduler/core_release[1]                                                    |   1112 | FDRE        |    32 |  0 |              5 |     0 |  0 |              3 |  1072 |  0 |              0 |     0 |  0 |              0 |
+| bridge/SR[0]                                                                                |    975 | LUT1        |     0 |  0 |              0 |   975 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/dda[15].cur[15][31]_i_2_n_3                                |    952 | LUT6        |     0 |  0 |              0 |     0 |  0 |              0 |   952 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/dda[18].cur[18][31]_i_4_n_3                                |    952 | LUT6        |     0 |  0 |              0 |     0 |  0 |              0 |   952 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/dda[19].cur[19][1]_i_2_n_3                                 |    952 | LUT6        |     0 |  0 |              0 |     0 |  0 |              0 |   952 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/initialized_reg_0                                          |    952 | LUT6        |     0 |  0 |              0 |     0 |  0 |              0 |   952 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/running_i_2__2_n_3                                         |    952 | LUT6        |     0 |  0 |              0 |     0 |  0 |              0 |   952 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/dda[18].row[18][0]_i_11_n_3                                |    949 | LUT6        |     0 |  0 |              0 |     0 |  0 |              0 |   949 |  0 |              0 |     0 |  0 |              0 |
+| system/soc/local_release[1]                                                                 |    675 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   675 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_projector/dda[18].cur[18][31]_i_6_n_3                                |    674 | LUT6        |     0 |  0 |              0 |     0 |  0 |              0 |   674 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/ddr_cache.u_cache/wr_reg[0]                                            |    647 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   647 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_fifo/wr_ptr_reg[0]                                                   |    647 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   647 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/ddr_cache.u_cache/wr_reg[1]                                            |    646 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   646 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_fifo/wr_ptr_reg[1]                                                   |    646 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   646 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/ddr_cache.u_cache/wr_reg[2]                                            |    645 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   645 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_fifo/wr_ptr_reg[2]                                                   |    645 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   645 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/ddr_cache.u_cache/wr_reg[3]                                            |    644 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   644 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_fifo/wr_ptr_reg[3]                                                   |    644 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   644 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/ddr_cache.u_cache/wr_reg[4]                                            |    643 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   643 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_fifo/wr_ptr_reg[4]                                                   |    643 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   643 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/ddr_cache.u_cache/wr_reg[5]                                            |    642 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   642 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_fifo/wr_ptr_reg[5]                                                   |    642 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   642 |  0 |              0 |     0 |  0 |              0 |
+| ddr/u_mig_7series_0_mig/u_memc_ui_top_std/u_ui_top/ui_wr_data0/app_wdf_rdy_r_copy2          |    578 | FDRE        |   288 |  0 |              0 |     0 |  0 |              0 |   290 |  0 |              0 |     0 |  0 |              0 |
+| system/bosio/output0/u_sensor_pose/product_lane[0].mul/valid_reg[3]_1[0]                    |    576 | LUT5        |   576 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |     0 |  0 |              0 |
+| system/fabric/Q[0]                                                                          |    560 | FDSE        |     0 |  0 |              0 |     0 |  0 |              0 |   560 |  0 |              0 |     0 |  0 |              0 |
+| system/fabric/Q[1]                                                                          |    560 | FDSE        |     0 |  0 |              0 |     0 |  0 |              0 |   560 |  0 |              0 |     0 |  0 |              0 |
+| system/bridge/data_cache/saved_address_reg[10]_rep__0_0                                     |    529 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   529 |  0 |              0 |     0 |  0 |              0 |
+| system/bridge/data_cache/saved_address_reg[5]_rep__0_0                                      |    529 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   529 |  0 |              0 |     0 |  0 |              0 |
+| system/bridge/data_cache/saved_address_reg[6]_rep__0_0                                      |    529 | FDRE        |     0 |  0 |              0 |     0 |  0 |              0 |   529 |  0 |              0 |     0 |  0 |              0 |
++---------------------------------------------------------------------------------------------+--------+-------------+-------+----+----------------+-------+----+----------------+-------+----+----------------+-------+----+----------------+
+
+

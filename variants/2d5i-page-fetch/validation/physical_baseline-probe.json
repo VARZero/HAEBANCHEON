@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "host_ms": 10166.14,
+  "output": "mkdir -p /data/tmp/2d5i-validation && cp /tmp/2d5i-linux-board-prob\r\r\r\ne /data/tmp/2d5i-validation/probe && chmod +x /data/tmp/2d5i-validation/probe &&\r\r\r\n sha256sum /data/tmp/2d5i-validation/probe && /data/tmp/2d5i-validation/probe; p\r\r\r\nrintf '\\nHB_c3dcac68c5:%s\\n' $?\r\r\nf50207abfcf0e06c8e8b7e4b18e9cd873065d60e615ceaece27f747d337baef4  /data/tmp/2d5i-validation/probe\r\r\nPASS PAGE_BOUNDARY_EXECUTE_AND_FOUR_PHYSICAL_REMAPS\r\r\nBENCH alu sample=0 iterations=20000 ns=193675600 checksum=30b14ce3\r\r\nBENCH alu sample=1 iterations=20000 ns=110559320 checksum=1ebf3ff8\r\r\nBENCH alu sample=2 iterations=20000 ns=106630820 checksum=f3c4bab5\r\r\nBENCH memory64k sample=0 iterations=20000 ns=154067180 checksum=9c1d01cd\r\r\nBENCH memory64k sample=1 iterations=20000 ns=154091980 checksum=9c1d030c\r\r\nBENCH memory64k sample=2 iterations=20000 ns=149926140 checksum=9c1d08bb\r\r\nPASS LINUX_BOARD_PROBE\r\r\n\r\r\nHB_c3dcac68c5:0\r\r\n"
+}

@@ -1,0 +1,454 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Mon Nov 30 23:17:49 2026
+# Process ID: 24880
+# Current directory: D:/temp/oryukdo-2d5i/project
+# Command line: vivado.exe -mode batch -nojournal -source D:\temp\oryukdo-2d5i\project\soc\board\route_from_placed.tcl -log D:\temp\oryukdo-2d5i\board\implementation\route.log -tclargs D:\temp\oryukdo-2d5i\board\implementation\fanout\fanout_optimized.dcp D:\temp\oryukdo-2d5i\board\implementation\route
+# Log file: D:/temp/oryukdo-2d5i/board/implementation/route.log
+# Journal file: 
+# Running On: VieupE-Desk, OS: Windows, CPU Frequency: 3793 MHz, CPU Physical cores: 16, Host memory: 33412 MB
+#-----------------------------------------------------------
+source {D:\temp\oryukdo-2d5i\project\soc\board\route_from_placed.tcl}
+# set here [file normalize [file dirname [info script]]]
+# set fd [open $here/route_board.tcl];
+# set script [read $fd];
+# close $fd
+# set stages {place_design
+# phys_opt_design
+# route_design}
+# if {[string first $stages $script]<0} {error "Base route stages changed"}
+# set script [string map [list $stages {route_design}] $script]
+# eval $script
+Command: open_checkpoint D:/temp/oryukdo-2d5i/board/implementation/fanout/fanout_optimized.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.025 . Memory (MB): peak = 448.332 ; gain = 0.000
+INFO: [Device 21-403] Loading part xc7a200tfbg484-2
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1368.625 ; gain = 7.316
+INFO: [Netlist 29-17] Analyzing 17851 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:09 ; elapsed = 00:00:09 . Memory (MB): peak = 2736.250 ; gain = 162.105
+Restored from archive | CPU: 9.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:09 ; elapsed = 00:00:09 . Memory (MB): peak = 2736.250 ; gain = 162.105
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.056 . Memory (MB): peak = 2736.250 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1353 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 9 instances
+  IOBUFDS_DIFF_OUT_INTERMDISABLE => IOBUFDS_DIFF_OUT_INTERMDISABLE (IBUFDS_INTERMDISABLE_INT(x2), INV, OBUFTDS(x2)): 4 instances
+  IOBUF_INTERMDISABLE => IOBUF_INTERMDISABLE (IBUF_INTERMDISABLE, OBUFT): 32 instances
+  OBUFDS => OBUFDS_DUAL_BUF (INV, OBUFDS(x2)): 1 instance 
+  RAM128X1D => RAM128X1D (MUXF7(x2), RAMD64E(x4)): 152 instances
+  RAM16X1S => RAM32X1S (RAMS32): 96 instances
+  RAM256X1S => RAM256X1S (MUXF7(x2), MUXF8, RAMS64E(x4)): 122 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 340 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 25 instances
+  RAM64M => RAM64M (RAMD64E(x4)): 544 instances
+  RAM64X1D => RAM64X1D (RAMD64E(x2)): 28 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2022.2 (64-bit) build 3671981
+OpenCheckpoint Checksum | Checksum: 4c4619a5
+----- Checksum: PlaceDB: 07339ace ShapeSum: 45127ed7 RouteDB: 00000000 
+open_checkpoint: Time (s): cpu = 00:00:45 ; elapsed = 00:00:50 . Memory (MB): peak = 2736.250 ; gain = 2287.918
+Command: report_drc -no_waivers -file D:/temp/oryukdo-2d5i/board/implementation/route/preplace_drc.rpt
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Xilinx2202/Vivado/2022.2/data/ip'.
+INFO: [DRC 23-27] Running DRC with 6 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file D:/temp/oryukdo-2d5i/board/implementation/route/preplace_drc.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:32 ; elapsed = 00:00:10 . Memory (MB): peak = 3145.832 ; gain = 409.582
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a200t'
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 6 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 6 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: 7339ace ConstDB: 0 ShapeSum: 45127ed7 RouteDB: 0
+Post Restoration Checksum: NetGraph: fa409aa3 NumContArr: 4ac6fe28 Constraints: 0 Timing: 0
+Phase 1 Build RT Design | Checksum: 1450798cb
+
+Time (s): cpu = 00:01:21 ; elapsed = 00:00:45 . Memory (MB): peak = 3322.410 ; gain = 126.160
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 1450798cb
+
+Time (s): cpu = 00:01:22 ; elapsed = 00:00:47 . Memory (MB): peak = 3332.469 ; gain = 136.219
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 1450798cb
+
+Time (s): cpu = 00:01:23 ; elapsed = 00:00:47 . Memory (MB): peak = 3332.469 ; gain = 136.219
+ Number of Nodes with overlaps = 0
+
+Phase 2.3 Update Timing
+Phase 2.3 Update Timing | Checksum: 1fb4929d1
+
+Time (s): cpu = 00:02:35 ; elapsed = 00:01:18 . Memory (MB): peak = 3795.777 ; gain = 599.527
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.096  | TNS=0.000  | WHS=-1.347 | THS=-2193.836|
+
+
+Phase 2.4 Update Timing for Bus Skew
+
+Phase 2.4.1 Update Timing
+Phase 2.4.1 Update Timing | Checksum: 20ca9f038
+
+Time (s): cpu = 00:03:40 ; elapsed = 00:01:40 . Memory (MB): peak = 4163.031 ; gain = 966.781
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.096  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 2.4 Update Timing for Bus Skew | Checksum: 2017ecefd
+
+Time (s): cpu = 00:03:41 ; elapsed = 00:01:40 . Memory (MB): peak = 4163.031 ; gain = 966.781
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 167389
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 167389
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 1ef1908dd
+
+Time (s): cpu = 00:03:43 ; elapsed = 00:01:42 . Memory (MB): peak = 4163.031 ; gain = 966.781
+
+Phase 3 Initial Routing
+
+Phase 3.1 Global Routing
+Phase 3.1 Global Routing | Checksum: 1ef1908dd
+
+Time (s): cpu = 00:03:43 ; elapsed = 00:01:42 . Memory (MB): peak = 4163.031 ; gain = 966.781
+Phase 3 Initial Routing | Checksum: 2a0c4b402
+
+Time (s): cpu = 00:10:20 ; elapsed = 00:03:07 . Memory (MB): peak = 4163.031 ; gain = 966.781
+
+Phase 4 Rip-up And Reroute
+
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 52683
+ Number of Nodes with overlaps = 7529
+ Number of Nodes with overlaps = 2014
+ Number of Nodes with overlaps = 756
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.735 | TNS=-11.151| WHS=N/A    | THS=N/A    |
+
+WARNING: [Route 35-447] Congestion is preventing the router from routing all nets. The router will prioritize the successful completion of routing all nets over timing optimizations.
+Phase 4.1 Global Iteration 0 | Checksum: 176f7f7fb
+
+Time (s): cpu = 01:48:36 ; elapsed = 00:49:42 . Memory (MB): peak = 4317.816 ; gain = 1121.566
+
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 20614
+ Number of Nodes with overlaps = 4954
+ Number of Nodes with overlaps = 871
+ Number of Nodes with overlaps = 260
+ Number of Nodes with overlaps = 102
+ Number of Nodes with overlaps = 30
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.604 | TNS=-41.690| WHS=N/A    | THS=N/A    |
+
+Phase 4.2 Global Iteration 1 | Checksum: 931a01dc
+
+Time (s): cpu = 02:54:11 ; elapsed = 01:09:02 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 4.3 Global Iteration 2
+ Number of Nodes with overlaps = 982
+ Number of Nodes with overlaps = 477
+ Number of Nodes with overlaps = 163
+ Number of Nodes with overlaps = 44
+ Number of Nodes with overlaps = 43
+ Number of Nodes with overlaps = 11
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.370 | TNS=-4.869 | WHS=N/A    | THS=N/A    |
+
+Phase 4.3 Global Iteration 2 | Checksum: 997934f0
+
+Time (s): cpu = 03:01:02 ; elapsed = 01:13:25 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 4.4 Global Iteration 3
+ Number of Nodes with overlaps = 1383
+ Number of Nodes with overlaps = 286
+ Number of Nodes with overlaps = 92
+ Number of Nodes with overlaps = 36
+ Number of Nodes with overlaps = 13
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.168 | TNS=-0.168 | WHS=N/A    | THS=N/A    |
+
+Phase 4.4 Global Iteration 3 | Checksum: 19ce04e86
+
+Time (s): cpu = 03:06:36 ; elapsed = 01:17:07 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 4.5 Global Iteration 4
+ Number of Nodes with overlaps = 1303
+ Number of Nodes with overlaps = 309
+ Number of Nodes with overlaps = 116
+ Number of Nodes with overlaps = 57
+ Number of Nodes with overlaps = 27
+ Number of Nodes with overlaps = 14
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.060  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 4.5 Global Iteration 4 | Checksum: 15f6c06d2
+
+Time (s): cpu = 03:17:05 ; elapsed = 01:22:30 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+Phase 4 Rip-up And Reroute | Checksum: 15f6c06d2
+
+Time (s): cpu = 03:17:06 ; elapsed = 01:22:30 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 5 Delay and Skew Optimization
+
+Phase 5.1 Delay CleanUp
+Phase 5.1 Delay CleanUp | Checksum: 15f6c06d2
+
+Time (s): cpu = 03:17:06 ; elapsed = 01:22:31 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 5.2 Clock Skew Optimization
+Phase 5.2 Clock Skew Optimization | Checksum: 15f6c06d2
+
+Time (s): cpu = 03:17:07 ; elapsed = 01:22:31 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+Phase 5 Delay and Skew Optimization | Checksum: 15f6c06d2
+
+Time (s): cpu = 03:17:07 ; elapsed = 01:22:32 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 6 Post Hold Fix
+
+Phase 6.1 Hold Fix Iter
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 12b6af355
+
+Time (s): cpu = 03:17:26 ; elapsed = 01:22:38 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.074  | TNS=0.000  | WHS=0.015  | THS=0.000  |
+
+Phase 6.1 Hold Fix Iter | Checksum: 14bb9a302
+
+Time (s): cpu = 03:17:26 ; elapsed = 01:22:39 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+Phase 6 Post Hold Fix | Checksum: 14bb9a302
+
+Time (s): cpu = 03:17:27 ; elapsed = 01:22:40 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 7 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 33.3208 %
+  Global Horizontal Routing Utilization  = 38.9534 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 7 Route finalize | Checksum: 16d5b4f08
+
+Time (s): cpu = 03:17:28 ; elapsed = 01:22:40 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 8 Verifying routed nets
+
+ Verification completed successfully
+Phase 8 Verifying routed nets | Checksum: 16d5b4f08
+
+Time (s): cpu = 03:17:29 ; elapsed = 01:22:41 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 9 Depositing Routes
+Phase 9 Depositing Routes | Checksum: 1c4683dd6
+
+Time (s): cpu = 03:17:41 ; elapsed = 01:22:52 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Phase 10 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.074  | TNS=0.000  | WHS=0.015  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 10 Post Router Timing | Checksum: 1c4683dd6
+
+Time (s): cpu = 03:17:58 ; elapsed = 01:22:57 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+INFO: [Route 35-16] Router Completed Successfully
+
+Time (s): cpu = 03:17:58 ; elapsed = 01:22:57 . Memory (MB): peak = 4385.266 ; gain = 1189.016
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+33 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 03:18:09 ; elapsed = 01:23:02 . Memory (MB): peak = 4385.266 ; gain = 1239.434
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:30 ; elapsed = 00:00:13 . Memory (MB): peak = 4385.266 ; gain = 0.000
+report_design_analysis: Time (s): cpu = 00:00:17 ; elapsed = 00:00:10 . Memory (MB): peak = 4385.266 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/temp/oryukdo-2d5i/board/implementation/route/routed_initial.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:01:01 ; elapsed = 00:00:39 . Memory (MB): peak = 4385.266 ; gain = 0.000
+get_timing_paths: Time (s): cpu = 00:00:49 ; elapsed = 00:00:11 . Memory (MB): peak = 4385.266 ; gain = 0.000
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:29 ; elapsed = 00:00:12 . Memory (MB): peak = 4385.266 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/temp/oryukdo-2d5i/board/implementation/route/routed.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:43 ; elapsed = 00:00:26 . Memory (MB): peak = 4385.266 ; gain = 0.000
+WARNING: [Timing 38-436] There are set_bus_skew constraint(s) in this design. Please run report_bus_skew to ensure that bus skew requirements are met.
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.054 . Memory (MB): peak = 4385.266 ; gain = 0.000
+INFO: [Timing 38-78] ReportTimingParams: -from_pins  -to_pins  -max_paths 10 -nworst 1 -delay_type max -sort_by slack.
+INFO: [Timing 38-78] ReportTimingParams: -from_pins  -to_pins  -max_paths 10 -nworst 1 -delay_type max -sort_by slack.
+INFO: [Timing 38-78] ReportTimingParams: -from_pins  -to_pins  -max_paths 10 -nworst 1 -delay_type max -sort_by slack.
+INFO: [Timing 38-78] ReportTimingParams: -from_pins  -to_pins  -max_paths 10 -nworst 1 -delay_type max -sort_by slack.
+INFO: [Timing 38-72] No paths found.
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+report_exceptions: Time (s): cpu = 00:00:59 ; elapsed = 00:00:14 . Memory (MB): peak = 4385.266 ; gain = 0.000
+INFO: [Vivado_Tcl 4-910] No waivers data found to report.
+Command: report_drc -no_waivers -file D:/temp/oryukdo-2d5i/board/implementation/route/drc.rpt
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 6 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file D:/temp/oryukdo-2d5i/board/implementation/route/drc.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:19 ; elapsed = 00:00:09 . Memory (MB): peak = 4396.410 ; gain = 11.145
+## set sources [get_cells -hier -filter {NAME =~ */src_gray_ff_reg* && IS_SEQUENTIAL == 1}]
+## set all_dests [get_cells -hier -filter {NAME =~ */dest_graysync_ff_reg* && IS_SEQUENTIAL == 1}]
+## set fd [open $out/gray_paths.tsv w]
+## puts $fd "start\tend\trequirement\tdelay\tslack\tasync_reg\texception"
+## set count 0
+## foreach dest $all_dests {
+##     if {![regexp {dest_graysync_ff_reg\[0\]} $dest]} {continue}
+##     set pin [get_pins -of_objects $dest -filter {REF_PIN_NAME == D}]
+##     set paths [get_timing_paths -from $sources -to $pin -delay_type max -max_paths 1]
+##     if {[llength $paths]!=1} {error "Missing Gray pointer timing: $pin"}
+##     set p [lindex $paths 0]
+##     set req [get_property REQUIREMENT $p]
+##     set slack [get_property SLACK $p]
+##     set period [get_property PERIOD [get_property STARTPOINT_CLOCK $p]]
+##     set async [get_property ASYNC_REG $dest]
+##     puts $fd "[get_property STARTPOINT_PIN $p]\t[get_property ENDPOINT_PIN $p]\t$req\t[get_property DATAPATH_DELAY $p]\t$slack\t$async\t[get_property EXCEPTION $p]"
+##     if {abs($req-$period)>0.001 || $slack<0 || !$async} {error "Gray CDC constraint failed: $pin"}
+##     incr count
+## }
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+get_timing_paths: Time (s): cpu = 00:00:31 ; elapsed = 00:00:11 . Memory (MB): peak = 4396.410 ; gain = 0.000
+## close $fd
+## if {$count<58} {error "Expected at least 58 CPU/display Gray-pointer bits, found $count"}
+## set fd [open $out/bus_skew.rpt];
+## set skew [read $fd];
+## close $fd
+## if {[string first "VIOLATED" $skew]>=0} {error "Routed Gray bus skew failed"}
+## set fd [open $out/cdc.rpt];
+## set cdc [read $fd];
+## close $fd
+## if {[regexp -line {^CDC-[0-9]+[ \t]+(Critical|Warning)[ \t]+[1-9][0-9]*[ \t]} $cdc]} {error "CDC warning/critical remains"}
+## set fd [open $out/drc.rpt];
+## set drc [read $fd];
+## close $fd
+## if {[regexp -line {^(NSTD-1|UCIO-1|DPIP-1|DPOP-1|DPOP-2|REQP-1839|REQP-1840|RBOR-1)#[0-9]+} $drc]} {error "User logic DRC reappeared after routing"}
+## set fd [open $out/dsp_registers.tsv w]
+## puts $fd "cell\tAREG\tBREG\tMREG\tPREG"
+## foreach d [get_cells -hier -filter {REF_NAME == DSP48E1}] {
+##     puts $fd "$d\t[get_property AREG $d]\t[get_property BREG $d]\t[get_property MREG $d]\t[get_property PREG $d]"
+## }
+## close $fd
+## if {![report_route_status -boolean_check ROUTED_FULLY -ignore_cache] ||
+##     [report_route_status -boolean_check ERRORS_IN_ROUTES -ignore_cache]} {
+##     error "Routed audit failed: incomplete or conflicting routing"
+## }
+## if {[regexp {\|[^\n|]+\|[ \t]+(Error|Critical Warning)[ \t]+\|} $drc]} {
+##     error "Routed audit failed: DRC Error/Critical Warning"
+## }
+## puts "PASS KFB_BOARD_ROUTED_AUDIT gray_bits=$count"
+PASS KFB_BOARD_ROUTED_AUDIT gray_bits=68
+## set sd_inputs [get_cells -hier -regexp {storage/phy/(cmd_sample_reg|dat_sample_reg\[[0-3]\])}]
+## if {[llength $sd_inputs]!=5} {error "Expected five SD input pad registers"}
+## set fd [open $out/sd_pad_registers.tsv w]
+## foreach cell $sd_inputs {
+##  set loc [get_property LOC $cell]
+##  if {![string match ILOGIC* $loc]} {error "SD input not in pad register: $cell $loc"}
+##  puts $fd "$cell\t$loc\t[get_property BEL $cell]"
+## }
+## close $fd
+## foreach direction {input output} {
+##  foreach delay {max min} {
+##   if {$direction eq "input"} {
+##    set paths [get_timing_paths -from [get_ports {sd_cmd sd_dat[*]}] -delay_type $delay -max_paths 20]
+##    report_timing -from [get_ports {sd_cmd sd_dat[*]}] -delay_type $delay -max_paths 20 -path_type full_clock_expanded -file $out/sd_${direction}_${delay}.rpt
+##    set expected [expr {$delay eq "max" ? 30.0 : -10.0}]
+##   } else {
+##    set paths [get_timing_paths -to [get_ports {sd_cmd sd_dat[*]}] -delay_type $delay -max_paths 20]
+##    report_timing -to [get_ports {sd_cmd sd_dat[*]}] -delay_type $delay -max_paths 20 -path_type full_clock_expanded -file $out/sd_${direction}_${delay}.rpt
+##    set expected [expr {$delay eq "max" ? 20.0 : -20.0}]
+##   }
+##   if {[llength $paths]<5} {error "Missing native SD timing paths: $direction $delay"}
+##   foreach path $paths {
+##    if {abs([get_property REQUIREMENT $path]-$expected)>0.001} {error "Wrong SD phase constraint: $direction $delay $path"}
+##    if {[get_property SLACK $path]<0} {error "SD pin timing failed: $direction $delay $path"}
+##   }
+##  }
+## }
+INFO: [Timing 38-78] ReportTimingParams: -from_pins  -max_paths 20 -nworst 1 -delay_type max -sort_by slack.
+INFO: [Timing 38-78] ReportTimingParams: -from_pins  -max_paths 20 -nworst 1 -delay_type min -sort_by slack.
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 20 -nworst 1 -delay_type max -sort_by slack.
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 20 -nworst 1 -delay_type min -sort_by slack.
+## puts "PASS NATIVE_SD_PAD_AND_PHASE_TIMING_AUDIT"
+PASS NATIVE_SD_PAD_AND_PHASE_TIMING_AUDIT
+Command: write_bitstream -force D:/temp/oryukdo-2d5i/board/implementation/route/ORYUKDO-Gen3-BOSIO-KFB.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a200t'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 6 threads
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[0].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[1].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[2].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[3].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC REQP-1709] Clock output buffering: PLLE2_ADV connectivity violation. The signal ddr/u_mig_7series_0_mig/u_ddr3_infrastructure/pll_clk3_out on the ddr/u_mig_7series_0_mig/u_ddr3_infrastructure/plle2_i/CLKOUT3 pin of ddr/u_mig_7series_0_mig/u_ddr3_infrastructure/plle2_i does not drive the same kind of BUFFER load as the other CLKOUT pins. Routing from the different buffer types will not be phase aligned.
+INFO: [Vivado 12-3199] DRC finished with 0 Errors, 5 Warnings
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 6 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Bitstream compression saved 26894336 bits.
+Writing bitstream D:/temp/oryukdo-2d5i/board/implementation/route/ORYUKDO-Gen3-BOSIO-KFB.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+9 Infos, 5 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:01:26 ; elapsed = 00:00:33 . Memory (MB): peak = 4877.465 ; gain = 481.055
+PASS KFB_BOSIO_BOARD_ROUTE setup=0.074 hold=0.015
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  1 00:44:35 2026...

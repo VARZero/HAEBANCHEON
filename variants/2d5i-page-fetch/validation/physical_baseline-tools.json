@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "host_ms": 6886.93,
+  "output": "stty -echo; echo BASELINE_TOOLS; command -v gcc; command -v python3\r\r\r\n; command -v boayo; ls /etc/init.d; cat /proc/uptime; cat /proc/cpuinfo; printf \r\r\r\n'\\nHB_2f3c2ff83e:%s\\n' $?\r\r\nBASELINE_TOOLS\r\r\n/usr/bin/gcc\r\r\n/usr/bin/python3\r\r\n/usr/bin/boayo\r\r\n\u001b[1;32mS01seedrng\u001b[m         \u001b[1;32mS02sysctl\u001b[m          \u001b[1;32mS99triangle-fixed\u001b[m\r\r\n\u001b[1;32mS01syslogd\u001b[m         \u001b[1;32mS40network\u001b[m         \u001b[1;32mrcK\u001b[m\r\r\n\u001b[1;32mS02klogd\u001b[m           \u001b[1;32mS50crond\u001b[m           \u001b[1;32mrcS\u001b[m\r\r\n375.62 129.42\r\r\nprocessor\t: 0\r\r\nhart\t\t: 0\r\r\nisa\t\t: rv32ima_zicntr_zicsr_zifencei\r\r\nmmu\t\t: sv32\r\r\nmvendorid\t: 0x0\r\r\nmarchid\t\t: 0x0\r\r\nmimpid\t\t: 0x0\r\r\nhart isa\t: rv32ima_zicntr_zicsr_zifencei\r\r\n\r\r\n\r\r\nHB_2f3c2ff83e:0\r\r\n"
+}

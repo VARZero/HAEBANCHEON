@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "tool": "Vivado 2022.2",
+  "part": "xc7a200tfbg484-2",
+  "top": "gen3_cpu",
+  "mode": "out_of_context",
+  "scope": "CPU only, excludes L1/BOSIO/MIG/HDMI/peripherals",
+  "completed": true,
+  "luts": 64385,
+  "flip_flops": 24776,
+  "latches": 0,
+  "bram_tiles": 58.5,
+  "dsps": 4,
+  "clock_period_ns": 20,
+  "clock_constraint_applied": "after synthesis; report of internal register paths only",
+  "setup_wns_ns": 3.026,
+  "setup_tns_ns": 0,
+  "hold_whs_ns": 0.127,
+  "hold_ths_ns": 0,
+  "synth_errors": 0,
+  "synth_critical_warnings": 0,
+  "synth_warnings": 147,
+  "unconstrained_input_ports": 204,
+  "unconstrained_output_ports": 211,
+  "clock_source_location_specified": false,
+  "board_place_and_route": false,
+  "bitstream_generated": false,
+  "rtl_sha256": {
+    "overlay/soc/bosio/gen3_bosio_soc.sv": "e884bf70be39d1d10d37668523eeaea53d3101a50baaed13ccd1f0a4f9810689",
+    "overlay/soc/bosio/or_l1_cpu.sv": "77b9b83174d07ec0f0b0ad52d5833dd4f96f2e8507ce24f36bd9bc66015ef0d4",
+    "overlay/soc/rtl/gen3_cpu.sv": "75a0329f71e29af7a5129e08a72e9d049d48d1ef48388a622053aaebbc4cd27d",
+    "overlay/soc/rtl/rv32_fetch_mmu.sv": "42ac049cb347a69739e160b894d0f726b18800dbd9ebaf6773d863107df011a0"
+  },
+  "reports": {
+    "cpu_utilization.rpt": "f17837a686ef7d93b0b5953ebaa2ee5d3beb64b85ac62cd25ce1027241ef18b4",
+    "cpu_timing.rpt": "38139ade83d17b681785dbf746d37b99f5787fd28870b6ec9ccf3d11305456d6"
+  },
+  "checkpoint": "D:/temp/oryukdo-2d5i/synth-candidate/cpu_synth.dcp"
+}

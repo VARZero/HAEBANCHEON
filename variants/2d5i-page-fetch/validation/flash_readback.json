@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "image_bytes": 6368856,
+  "flash_bytes": 33554432,
+  "image_matches": true,
+  "all_bytes_outside_image_preserved": true,
+  "artifacts": {
+    "mcs": {
+      "path": "D:\\temp\\oryukdo-2d5i\\HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.mcs",
+      "bytes": 17914093,
+      "sha256": "226dce0032e24e909d78472ccf8ac78675fb94c8869ead422cbf77086cbaeb72"
+    },
+    "before": {
+      "path": "D:\\temp\\oryukdo-2d5i\\flash\\MX25L25673G-before-2d5i.bin",
+      "bytes": 33554432,
+      "sha256": "b69a6f219db928166399755c4314eeccab57b2e2010f5bffdfb4f643582e6238"
+    },
+    "after": {
+      "path": "D:\\temp\\oryukdo-2d5i\\flash\\MX25L25673G-after-2d5i.bin",
+      "bytes": 33554432,
+      "sha256": "e3487c6d144e3cfdf17d2fdf47ad9377718f9528584c44d83cdc763990e46bdc"
+    }
+  }
+}

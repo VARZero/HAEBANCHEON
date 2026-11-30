@@ -1,0 +1,356 @@
+{
+  "date": "2026-11-30",
+  "base_ref": "4727d52831c2e7a0fb19d73bba0e8952002bc55d",
+  "configuration": "2d5i-page-fetch",
+  "board_tested": true,
+  "hdmi_tested": false,
+  "board_place_and_route_tested": true,
+  "bitstream_generated": true,
+  "tools": {
+    "verilator": "5.020",
+    "firmware_gcc": "13.2.0",
+    "vivado": "2022.2"
+  },
+  "fetch_model": {
+    "instructions": 96,
+    "description": "One virtual page; fixed per-word latency plus seeded stalls. Not CPU throughput.",
+    "measurements": {
+      "candidate": {
+        "runs": [
+          {
+            "seed": 1,
+            "configuration": "candidate-2d5i",
+            "instructions": 96,
+            "cycles": 557,
+            "lookups": 1,
+            "pte_reads": 2,
+            "physical_packets": 48,
+            "physical_words": 96
+          },
+          {
+            "seed": 7,
+            "configuration": "candidate-2d5i",
+            "instructions": 96,
+            "cycles": 567,
+            "lookups": 1,
+            "pte_reads": 2,
+            "physical_packets": 48,
+            "physical_words": 96
+          },
+          {
+            "seed": 23,
+            "configuration": "candidate-2d5i",
+            "instructions": 96,
+            "cycles": 563,
+            "lookups": 1,
+            "pte_reads": 2,
+            "physical_packets": 48,
+            "physical_words": 96
+          }
+        ],
+        "median_cycles": 563
+      },
+      "reference": {
+        "runs": [
+          {
+            "seed": 1,
+            "configuration": "reference-3d5i",
+            "instructions": 96,
+            "cycles": 1351,
+            "lookups": 96,
+            "pte_reads": 2,
+            "physical_packets": 96,
+            "physical_words": 288
+          },
+          {
+            "seed": 7,
+            "configuration": "reference-3d5i",
+            "instructions": 96,
+            "cycles": 1353,
+            "lookups": 96,
+            "pte_reads": 2,
+            "physical_packets": 96,
+            "physical_words": 288
+          },
+          {
+            "seed": 23,
+            "configuration": "reference-3d5i",
+            "instructions": 96,
+            "cycles": 1342,
+            "lookups": 96,
+            "pte_reads": 2,
+            "physical_packets": 96,
+            "physical_words": 288
+          }
+        ],
+        "median_cycles": 1351
+      }
+    }
+  },
+  "fetch_correctness": [
+    {
+      "seed": 1,
+      "cases": 34
+    },
+    {
+      "seed": 7,
+      "cases": 34
+    },
+    {
+      "seed": 23,
+      "cases": 34
+    }
+  ],
+  "l1": {
+    "l1-default": {
+      "seeds": [
+        1,
+        7,
+        23
+      ],
+      "passed": true
+    },
+    "l1-page": {
+      "seeds": [
+        1,
+        7,
+        23
+      ],
+      "passed": true
+    }
+  },
+  "bosio": {
+    "axi": {
+      "cycles": [
+        365731,
+        365725,
+        365727,
+        829591,
+        829585,
+        829587
+      ],
+      "scenes": [
+        "uniform",
+        "patterned"
+      ],
+      "seeds": [
+        1,
+        7,
+        23
+      ],
+      "passed": true
+    },
+    "native": {
+      "cycles": [
+        377659,
+        376637,
+        377285,
+        842289,
+        841281,
+        842143
+      ],
+      "scenes": [
+        "uniform",
+        "patterned"
+      ],
+      "seeds": [
+        1,
+        7,
+        23
+      ],
+      "passed": true
+    }
+  },
+  "cpu_firmware_cycles": {
+    "candidate-storage-axi": [
+      689209,
+      689209,
+      689213
+    ],
+    "candidate-sv32-axi": [
+      853268,
+      853268,
+      853269
+    ],
+    "candidate-storage-native": [
+      703050,
+      703128,
+      704421
+    ],
+    "candidate-sv32-native": [
+      890728,
+      893193,
+      892631
+    ],
+    "reference-storage-axi": [
+      706519,
+      706516,
+      706517
+    ],
+    "reference-sv32-axi": [
+      902665,
+      902665,
+      902666
+    ]
+  },
+  "source_sha256": {
+    "overlay/soc/bosio/gen3_bosio_soc.sv": "e884bf70be39d1d10d37668523eeaea53d3101a50baaed13ccd1f0a4f9810689",
+    "overlay/soc/bosio/or_l1_cpu.sv": "77b9b83174d07ec0f0b0ad52d5833dd4f96f2e8507ce24f36bd9bc66015ef0d4",
+    "overlay/soc/rtl/gen3_cpu.sv": "75a0329f71e29af7a5129e08a72e9d049d48d1ef48388a622053aaebbc4cd27d",
+    "overlay/soc/rtl/rv32_fetch_mmu.sv": "42ac049cb347a69739e160b894d0f726b18800dbd9ebaf6773d863107df011a0",
+    "tests/linux_board_probe.c": "052f8398ea94a3282aaf53075d55128f38f5c8ca77f458c9e889d4cf427073fb",
+    "tests/sim_fetch.cpp": "4bfae34f2b910c1d72b77ad797abad8a5ce1e433dedc5531e7d708f0d61fbd14",
+    "tests/tb_fetch.sv": "0ae634049bb83c3bd5c8f3f2518bb3a35b5dcb5d2238607c3bba09b550092154"
+  },
+  "log_evidence": [
+    {
+      "path": "results/perf-candidate-seed1.log",
+      "sha256": "303397bb5c854709975359e08a1abd21618508c3af8584b8ebc6601ed6868334"
+    },
+    {
+      "path": "results/perf-candidate-seed7.log",
+      "sha256": "dbc2338311693c94a67d2870bcd2961e5c9cb4c430d5ec1d0303f7a90d0f6c22"
+    },
+    {
+      "path": "results/perf-candidate-seed23.log",
+      "sha256": "b4cb441cc2843b95678f6141704a7fc218fed8cf88bcc54248033eb12d5514fe"
+    },
+    {
+      "path": "results/perf-reference-seed1.log",
+      "sha256": "ad92bf14b4fb668b4e56488cc210d4e85702a74bd26f5c0ad1954bbbff092b25"
+    },
+    {
+      "path": "results/perf-reference-seed7.log",
+      "sha256": "34b820a260f1a7567ca7bf60fd4d4a6a1799814bb6c52b69b63d4f5d0d2a4785"
+    },
+    {
+      "path": "results/perf-reference-seed23.log",
+      "sha256": "a7f8e0c59f4c860bff90c490986835a06f7a9498596c0a9a072ffede1bef9e8e"
+    },
+    {
+      "path": "results/fetch-seed1.log",
+      "sha256": "57741c04634815acbb4a7392455f64c61ef1ad59ac7accebdc8a4e8a588c9600"
+    },
+    {
+      "path": "results/fetch-seed7.log",
+      "sha256": "6f8227082f738b7aea4cd0790f5f146be18373cfa7298081ceaf0fa38c1e6cc1"
+    },
+    {
+      "path": "results/fetch-seed23.log",
+      "sha256": "0340540cf757952b52ba2430a0fefa401247c48bfb5e6cd57cc438e41cd36c7e"
+    },
+    {
+      "path": "results/l1-default-seed1.log",
+      "sha256": "43d3a3764aa5363302adecac119669d8b670ee2e593e89beabe4823f776ad578"
+    },
+    {
+      "path": "results/l1-default-seed7.log",
+      "sha256": "2e623edc95275a462fdea6b5661de8beedc78f4a93878e26aa2b9b5354359c45"
+    },
+    {
+      "path": "results/l1-default-seed23.log",
+      "sha256": "f1f61b8bc2c0a98bca8e3388c28aeb466e27934dcfce704dc6b8239c18ca63ca"
+    },
+    {
+      "path": "results/l1-page-seed1.log",
+      "sha256": "4f8fa2f86e90564c1c11fdac7738e50ec5941f87f0635b1dd4bd2e9dfecd2a86"
+    },
+    {
+      "path": "results/l1-page-seed7.log",
+      "sha256": "e3f19ae57a69c5d608c5ac9f3f04e1cfa68e57d7a95eaf9d76fdacadff4775fb"
+    },
+    {
+      "path": "results/l1-page-seed23.log",
+      "sha256": "60ba48365eb5e0d911b1a8964e20379e8d232be89ca47094db86ab6f6a3ae6a7"
+    },
+    {
+      "path": "results/bosio-axi.log",
+      "sha256": "d24f80eb43ac10d9a1436a004175bd3b2280f94d16a9975ab8c37a2a57409db2"
+    },
+    {
+      "path": "results/bosio-native.log",
+      "sha256": "0206cc312f219e59935a4a50c0f5a1d78dfa6ae557f743c975729943f6bdfb91"
+    },
+    {
+      "path": "project/validation/cpu_storage_seed1.log",
+      "sha256": "36fac570fd7f50afbe4b1d1ef24e4d0cecabbef36c41f151c22b34030d4bbccd"
+    },
+    {
+      "path": "project/validation/cpu_storage_seed7.log",
+      "sha256": "36fac570fd7f50afbe4b1d1ef24e4d0cecabbef36c41f151c22b34030d4bbccd"
+    },
+    {
+      "path": "project/validation/cpu_storage_seed23.log",
+      "sha256": "de6fc1f6053c6f2bb8d8f5dabda5aa0b711cb08cb961d4f4fb40cdd89324b4f5"
+    },
+    {
+      "path": "project/validation/cpu_sv32_axi_seed1.log",
+      "sha256": "00e799cc3b743ff650a917055e587652c948dafafc834d5c1a64f6782d70b746"
+    },
+    {
+      "path": "project/validation/cpu_sv32_axi_seed7.log",
+      "sha256": "00e799cc3b743ff650a917055e587652c948dafafc834d5c1a64f6782d70b746"
+    },
+    {
+      "path": "project/validation/cpu_sv32_axi_seed23.log",
+      "sha256": "d03fb7869aa099973b1af5093951bae9dbe148f8c41005aa51051e763efab7e2"
+    },
+    {
+      "path": "project/validation/cpu_storage_native_seed1.log",
+      "sha256": "35f347a95d3d4b63ae4f3afa62764e5831950789d831eb6fa4e81aea1258d01c"
+    },
+    {
+      "path": "project/validation/cpu_storage_native_seed7.log",
+      "sha256": "63e5d0d9eb94aeaecadc5ba8b1157e45a347deddbd9f06f4dadc200302cd2a37"
+    },
+    {
+      "path": "project/validation/cpu_storage_native_seed23.log",
+      "sha256": "bec7b0ab434606ba527b5adea10a550f9deacf19cf8296dd30cbdd78b735f509"
+    },
+    {
+      "path": "project/validation/cpu_sv32_native_seed1.log",
+      "sha256": "8d1b4e71ad1e7330628b47116c5a667252cfe804cda1164a8d7af14125889b18"
+    },
+    {
+      "path": "project/validation/cpu_sv32_native_seed7.log",
+      "sha256": "2c32782a0b485c7cc04cd629c2dcc373900b48ca471b2a09dd64e9f5bc9d9a43"
+    },
+    {
+      "path": "project/validation/cpu_sv32_native_seed23.log",
+      "sha256": "347a25934dc5dd588c102a48d29408265dcb6ed8b6e37ae3a4b875bd5c9bd8b4"
+    },
+    {
+      "path": "reference/validation/cpu_storage_seed1.log",
+      "sha256": "0bb153a7a1d77a976228c6e45aa664188ad29ed799d2439e1668b8a990cc593c"
+    },
+    {
+      "path": "reference/validation/cpu_storage_seed7.log",
+      "sha256": "ccd885ed7691272bbd365f505b3b529acdf43cc590a9f64cfa0388754639287d"
+    },
+    {
+      "path": "reference/validation/cpu_storage_seed23.log",
+      "sha256": "292ed493dba2baacb611b33a0540ddae226114afb19f6bc3de113b6fbcded00d"
+    },
+    {
+      "path": "results/reference-cpu-sv32-seed1.log",
+      "sha256": "f589d4dfecc1d90b7699b4d52f3c74c0be4991796967d8a4c8438a7aa65e6a3c"
+    },
+    {
+      "path": "results/reference-cpu-sv32-seed7.log",
+      "sha256": "f589d4dfecc1d90b7699b4d52f3c74c0be4991796967d8a4c8438a7aa65e6a3c"
+    },
+    {
+      "path": "results/reference-cpu-sv32-seed23.log",
+      "sha256": "3801de67e0be9c46789fbc92b188bfb1c057647fdac2984c2c48a41a8fb7bdfb"
+    },
+    {
+      "path": "results/soc-lint.log",
+      "sha256": "4f6d3da6ceefe7a6e43c8478a85c3ee798768502cc55cacb13848cd680dce3cf"
+    }
+  ],
+  "board_implementation_report": {
+    "file": "board_result.json",
+    "sha256": "501b3474ef2f4fe83f3386436e98130dbb51e330e1aa7e20868b021e29a956ad",
+    "completed_utc": "2026-11-30T15:45:02.133902+00:00"
+  }
+}

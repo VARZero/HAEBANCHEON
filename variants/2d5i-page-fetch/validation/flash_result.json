@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "passed": true,
+  "scope": "Nonvolatile 2d5i flash replacement, complete byte readback, boot from flash, existing Linux and page execution/remap probe, Home hardware state. No HDMI or physical power cycle.",
+  "target": "Digilent/210251249581",
+  "part": "xc7a200tfbg484-2",
+  "flash": {
+    "model": "MX25L25673G",
+    "jedec_id": "C2 20 19",
+    "bytes": 33554432,
+    "interface": "SPIx1",
+    "address_bits": 32,
+    "program_address_range": "use_file",
+    "image_end_inclusive": "0x00612E57"
+  },
+  "source_routed_dcp_sha256": "09e64a08f70164dac6e36eb39e94be069b508db0f9ba921c37860b622ba7c14e",
+  "preflight": {
+    "backup": {
+      "path": "D:\\temp\\oryukdo-2d5i\\flash\\MX25L25673G-before-2d5i.bin",
+      "bytes": 33554432,
+      "sha256": "b69a6f219db928166399755c4314eeccab57b2e2010f5bffdfb4f643582e6238"
+    },
+    "mcs": {
+      "path": "D:\\temp\\oryukdo-2d5i\\HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.mcs",
+      "bytes": 17914093,
+      "sha256": "226dce0032e24e909d78472ccf8ac78675fb94c8869ead422cbf77086cbaeb72"
+    },
+    "flash_bit": {
+      "path": "D:\\temp\\oryukdo-2d5i\\HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.bit",
+      "bytes": 6368981,
+      "sha256": "b9d4ebbb5280e8f20c0cf0558db9865de6774fb9ce29002dbb9b51c18b1fc187"
+    },
+    "image_bytes": 6368856,
+    "conservative_erase_end": 6422528,
+    "final_sector_padding_all_ff": true
+  },
+  "verification": {
+    "passed": true,
+    "image_bytes": 6368856,
+    "flash_bytes": 33554432,
+    "image_matches": true,
+    "all_bytes_outside_image_preserved": true,
+    "artifacts": {
+      "mcs": {
+        "path": "D:\\temp\\oryukdo-2d5i\\HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.mcs",
+        "bytes": 17914093,
+        "sha256": "226dce0032e24e909d78472ccf8ac78675fb94c8869ead422cbf77086cbaeb72"
+      },
+      "before": {
+        "path": "D:\\temp\\oryukdo-2d5i\\flash\\MX25L25673G-before-2d5i.bin",
+        "bytes": 33554432,
+        "sha256": "b69a6f219db928166399755c4314eeccab57b2e2010f5bffdfb4f643582e6238"
+      },
+      "after": {
+        "path": "D:\\temp\\oryukdo-2d5i\\flash\\MX25L25673G-after-2d5i.bin",
+        "bytes": 33554432,
+        "sha256": "e3487c6d144e3cfdf17d2fdf47ad9377718f9528584c44d83cdc763990e46bdc"
+      }
+    }
+  },
+  "baseline_identification": {
+    "old_known_mcs_sha256": "cbd73f4d03ec98f68db9d43c14320ca8bb5ace6f60fdbd75ce85783daec71f72",
+    "old_known_image_bytes": 6361796,
+    "old_flash_matches_known_image": true
+  },
+  "program": {
+    "begin": "2026-12-01T01:25:33.242000+09:00",
+    "end": "2026-12-01T01:28:08.593000+09:00",
+    "native_program_verify_passed": true
+  },
+  "boot": {
+    "begin": "2026-12-01T01:30:06.349000+09:00",
+    "method": "boot_hw_device: reconfigure from SPI flash, no JTAG bitstream injection",
+    "done": 1,
+    "crc_error": 0,
+    "fallback": 0,
+    "cold_power_cycle_tested": false,
+    "linux_kernel": "6.12.0-haebancheon-keyboard",
+    "page_boundary_and_four_remaps_passed": true,
+    "wm_ready": true,
+    "home_windows": 1,
+    "content_published": true
+  },
+  "linux_image_modified": false,
+  "opensbi_modified": false,
+  "hdmi_tested": false,
+  "probe_timing_is_not_a_controlled_performance_comparison": true,
+  "reports": {
+    "make-image.log": {
+      "file": "flash_make-image.log",
+      "bytes": 9392,
+      "sha256": "b3b5b459ad5d4502bcd12876535e1ce5692448f5db042683516e71dd3f44d65b"
+    },
+    "backup.log": {
+      "file": "flash_backup.log",
+      "bytes": 4212,
+      "sha256": "a9cd44ac8ddc70cc203f83a21674273e0242fabd40f1941dce8ffd2f9290270b"
+    },
+    "program.log": {
+      "file": "flash_program.log",
+      "bytes": 4992,
+      "sha256": "5983814cb4b572b4c40d31d79283cd2659152868b90290c7ca27c35ade27a175"
+    },
+    "boot.log": {
+      "file": "flash_boot.log",
+      "bytes": 15821,
+      "sha256": "9eaee76d71b168bb9d20394984cfe2fc60795cb83c3a3445d9846507ed0e3891"
+    },
+    "readback.json": {
+      "file": "flash_readback.json",
+      "bytes": 808,
+      "sha256": "b469133d6425c8c966acdfaaed61e022134f8badc6209c4932934206ae2d83ba"
+    },
+    "baseline-identification.json": {
+      "file": "flash_baseline-identification.json",
+      "bytes": 177,
+      "sha256": "e9370cac7c3959247bf9672909e317f4e140c874a930f29ea82a029b068ba5ba"
+    },
+    "linux-probe.json": {
+      "file": "flash_linux-probe.json",
+      "bytes": 1024,
+      "sha256": "3e63032f05e916d8902c0c42f4c36b110f1c0b7a65207103bd3e3c34a6da932b"
+    },
+    "wm-state.json": {
+      "file": "flash_wm-state.json",
+      "bytes": 3950,
+      "sha256": "6f22917140e260f0a43c1a68544550ad816d5dfd850a10c49cea990b2368f0ab"
+    },
+    "uart.log": {
+      "file": "flash_uart.log",
+      "bytes": 38863,
+      "sha256": "e074a6fe1dcd5d5fce03d3057b618aa289bb3cbfa62092d1e45ccd408a7b28bf"
+    }
+  }
+}

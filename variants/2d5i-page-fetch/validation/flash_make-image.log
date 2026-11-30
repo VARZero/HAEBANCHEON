@@ -1,0 +1,129 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Tue Dec  1 01:19:26 2026
+# Process ID: 46108
+# Current directory: D:/ORYUKDO-Gen3_AB_integrated_unverified/ORYUKDO-Gen3/work/triangle-tile-wm
+# Command line: vivado.exe -mode batch -nojournal -source variants/2d5i-page-fetch/make_flash_image.tcl -log D:/temp/oryukdo-2d5i/flash/make-image.log -tclargs D:/temp/oryukdo-2d5i/board/implementation/route/routed.dcp D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.bit D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.mcs
+# Log file: D:/temp/oryukdo-2d5i/flash/make-image.log
+# Journal file: 
+# Running On: VieupE-Desk, OS: Windows, CPU Frequency: 3793 MHz, CPU Physical cores: 16, Host memory: 33412 MB
+#-----------------------------------------------------------
+source variants/2d5i-page-fetch/make_flash_image.tcl
+# if {[llength $argv]!=3} {error "Usage: routed.dcp flash.bit output.mcs"}
+# set checkpoint [file normalize [lindex $argv 0]]
+# set bit [file normalize [lindex $argv 1]]
+# set mcs [file normalize [lindex $argv 2]]
+# open_checkpoint $checkpoint
+Command: open_checkpoint D:/temp/oryukdo-2d5i/board/implementation/route/routed.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.030 . Memory (MB): peak = 448.918 ; gain = 0.000
+INFO: [Device 21-403] Loading part xc7a200tfbg484-2
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1369.449 ; gain = 7.504
+INFO: [Netlist 29-17] Analyzing 17851 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Constraints 18-5170] The checkpoint was created with non-default parameter values which do not match the current Vivado settings.  Mismatching parameters are:
+  general.maxThreads
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:11 ; elapsed = 00:00:10 . Memory (MB): peak = 2799.707 ; gain = 225.883
+Restored from archive | CPU: 11.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:11 ; elapsed = 00:00:10 . Memory (MB): peak = 2799.707 ; gain = 225.883
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.042 . Memory (MB): peak = 2799.707 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1353 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 9 instances
+  IOBUFDS_DIFF_OUT_INTERMDISABLE => IOBUFDS_DIFF_OUT_INTERMDISABLE (IBUFDS_INTERMDISABLE_INT(x2), INV, OBUFTDS(x2)): 4 instances
+  IOBUF_INTERMDISABLE => IOBUF_INTERMDISABLE (IBUF_INTERMDISABLE, OBUFT): 32 instances
+  OBUFDS => OBUFDS_DUAL_BUF (INV, OBUFDS(x2)): 1 instance 
+  RAM128X1D => RAM128X1D (MUXF7(x2), RAMD64E(x4)): 152 instances
+  RAM16X1S => RAM32X1S (RAMS32): 96 instances
+  RAM256X1S => RAM256X1S (MUXF7(x2), MUXF8, RAMS64E(x4)): 122 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 340 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 25 instances
+  RAM64M => RAM64M (RAMD64E(x4)): 544 instances
+  RAM64X1D => RAM64X1D (RAMD64E(x2)): 28 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2022.2 (64-bit) build 3671981
+OpenCheckpoint Checksum | Checksum: 11333de73
+----- Checksum: PlaceDB: 8492f0f6 ShapeSum: 45127ed7 RouteDB: 498e6ea6 
+open_checkpoint: Time (s): cpu = 00:00:46 ; elapsed = 00:00:53 . Memory (MB): peak = 2799.707 ; gain = 2350.789
+# if {[get_property PART [current_design]] ne "xc7a200tfbg484-2"} {error "Unexpected FPGA part"}
+get_timing_paths: Time (s): cpu = 00:00:33 ; elapsed = 00:00:19 . Memory (MB): peak = 3130.652 ; gain = 330.945
+# set setup [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
+# set hold [get_property SLACK [get_timing_paths -delay_type min -max_paths 1]]
+# if {$setup<0 || $hold<0} {error "Input checkpoint timing failed"}
+# puts "FLASH_SOURCE_TIMING setup=$setup hold=$hold"
+FLASH_SOURCE_TIMING setup=0.074 hold=0.015
+# set_property BITSTREAM.CONFIG.SPI_BUSWIDTH 1 [current_design]
+# set_property BITSTREAM.CONFIG.SPI_32BIT_ADDR Yes [current_design]
+# puts "FLASH_BOOT_SPI_BUSWIDTH=[get_property BITSTREAM.CONFIG.SPI_BUSWIDTH [current_design]]"
+FLASH_BOOT_SPI_BUSWIDTH=1
+# puts "FLASH_BOOT_SPI_32BIT_ADDR=[get_property BITSTREAM.CONFIG.SPI_32BIT_ADDR [current_design]]"
+FLASH_BOOT_SPI_32BIT_ADDR=Yes
+# write_bitstream $bit
+Command: write_bitstream D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a200t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a200t'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Xilinx2202/Vivado/2022.2/data/ip'.
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[0].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[1].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[2].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer ddr/u_mig_7series_0_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/gen_dqs_iobuf_HR.gen_dqs_iobuf[3].gen_dqs_diff.u_iobuf_dqs/IBUFDS_0 has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC REQP-1709] Clock output buffering: PLLE2_ADV connectivity violation. The signal ddr/u_mig_7series_0_mig/u_ddr3_infrastructure/pll_clk3_out on the ddr/u_mig_7series_0_mig/u_ddr3_infrastructure/plle2_i/CLKOUT3 pin of ddr/u_mig_7series_0_mig/u_ddr3_infrastructure/plle2_i does not drive the same kind of BUFFER load as the other CLKOUT pins. Routing from the different buffer types will not be phase aligned.
+INFO: [Vivado 12-3199] DRC finished with 0 Errors, 5 Warnings
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Bitstream compression saved 26894336 bits.
+Writing bitstream D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+11 Infos, 5 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:01:17 ; elapsed = 00:00:46 . Memory (MB): peak = 4112.156 ; gain = 981.504
+# write_cfgmem -format mcs -interface SPIx1 -size 32 -loadbit [list up 0x00000000 $bit] -file $mcs
+Command: write_cfgmem -format mcs -interface SPIx1 -size 32 -loadbit {up 0x00000000 D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.bit} -file D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.mcs
+Creating config memory files...
+Creating bitstream load up from address 0x00000000
+Loading bitfile D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.bit
+Writing file D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.mcs
+Writing log file D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.prm
+===================================
+Configuration Memory information
+===================================
+File Format        MCS
+Interface          SPIX1
+Size               32M
+Start Address      0x00000000
+End Address        0x01FFFFFF
+
+Addr1         Addr2         Date                    File(s)
+0x00000000    0x00612E57    Dec  1 01:21:26 2026    D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH-FLASH.bit
+0 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_cfgmem completed successfully
+# puts "PASS FLASH_IMAGE_FROM_ACCEPTED_2D5I_ROUTE"
+PASS FLASH_IMAGE_FROM_ACCEPTED_2D5I_ROUTE
+# close_design
+# exit
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  1 01:21:32 2026...

@@ -1,0 +1,73 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Tue Dec  1 01:00:12 2026
+# Process ID: 24980
+# Current directory: D:/temp/oryukdo-2d5i/board-runtime
+# Command line: vivado.exe -mode batch -nojournal -source D:/temp/oryukdo-2d5i/board-runtime/program-2d5i.tcl -log D:/temp/oryukdo-2d5i/board-runtime/program-2d5i.log
+# Log file: D:/temp/oryukdo-2d5i/board-runtime/program-2d5i.log
+# Journal file: 
+# Running On: VieupE-Desk, OS: Windows, CPU Frequency: 3793 MHz, CPU Physical cores: 16, Host memory: 33412 MB
+#-----------------------------------------------------------
+source D:/temp/oryukdo-2d5i/board-runtime/program-2d5i.tcl
+# open_hw_manager
+# connect_hw_server -url localhost:3121
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-2222] Launching hw_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+****** Xilinx hw_server v2022.2
+  **** Build date : Oct 14 2022 at 05:18:10
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+
+INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
+INFO: [Labtools 27-3417] Launching cs_server...
+INFO: [Labtools 27-2221] Launch Output:
+Cannot send datagram packet to /172.16.83.255
+OSError: [WinError 10051] 연결할 수 없는 네트워크에서 소켓 작업을 시도했습니다
+  File "chipscopy\tcf\services\local\LocatorService.py", line 704, in __sendDatagramPacket
+
+
+******** Xilinx cs_server v2022.2.0
+  ****** Build date   : Oct 05 2022-08:25:37
+    **** Build number : 2022.2.1664925937
+      ** Copyright 2017-2026 Xilinx, Inc. All Rights Reserved.
+
+
+
+# set targets [get_hw_targets -quiet */Digilent/210251249581]
+# if {[llength $targets]!=1} {error "Expected identified board target"}
+# current_hw_target [lindex $targets 0]
+# open_hw_target
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Digilent/210251249581
+# set devices [get_hw_devices -quiet]
+# if {[llength $devices]!=1} {error "Expected one FPGA"}
+# set device [lindex $devices 0]
+# if {[get_property PART $device] ne "xc7a200t"} {error "Unexpected FPGA"}
+# current_hw_device $device
+# set_property PROGRAM.FILE {D:/temp/oryukdo-2d5i/HAEBANCHEON-2D5I-PAGE-FETCH.bit} $device
+# puts "PROGRAM_2D5I_BEGIN_MS=[clock milliseconds]"
+PROGRAM_2D5I_BEGIN_MS=1796054423350
+# program_hw_devices $device
+INFO: [Labtools 27-3164] End of startup status: HIGH
+# puts "PROGRAM_2D5I_END_MS=[clock milliseconds]"
+PROGRAM_2D5I_END_MS=1796054427002
+# refresh_hw_device $device
+INFO: [Labtools 27-1434] Device xc7a200t (JTAG device index = 0) is programmed with a design that has no supported debug core(s) in it.
+# set done [get_property REGISTER.CONFIG_STATUS.BIT14_DONE_PIN $device]
+# set crc [get_property REGISTER.CONFIG_STATUS.BIT00_CRC_ERROR $device]
+# puts "CONFIG_DONE=$done"
+CONFIG_DONE=1
+# puts "CRC_ERROR=$crc"
+CRC_ERROR=0
+# if {$done!=1 || $crc!=0} {error "FPGA configuration check failed"}
+# puts "PASS PROGRAM_2D5I_VOLATILE_JTAG_FLASH_UNCHANGED"
+PASS PROGRAM_2D5I_VOLATILE_JTAG_FLASH_UNCHANGED
+# close_hw_target
+INFO: [Labtoolstcl 44-464] Closing hw_target localhost:3121/xilinx_tcf/Digilent/210251249581
+# disconnect_hw_server
+# close_hw_manager
+# exit
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  1 01:00:30 2026...

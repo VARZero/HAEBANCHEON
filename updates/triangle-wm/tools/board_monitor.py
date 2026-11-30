@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2,numpy as np,serial
 
 ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8770);ap.add_argument('--uart',default='COM4');ap.add_argument('--output',type=Path,required=True)
+ap.add_argument('--no-hdmi',action='store_true',help='UART 콘솔만 열고 HDMI 캡처는 사용하지 않음')
 ap.add_argument('--view-bridge',default='/usr/bin/boayo-monitor-bridge');ap.add_argument('--view-bridge-source',type=Path,default=Path('D:/temp/haebancheon-keyboard-v16/boayo-monitor-bridge'))
 a=ap.parse_args();a.output.mkdir(parents=True,exist_ok=True)
 if not re.fullmatch(r'/(usr/bin|tmp)/[A-Za-z0-9_.-]+',a.view_bridge):ap.error('invalid view bridge path')
@@ -270,7 +271,12 @@ class Handler(BaseHTTPRequestHandler):
      if frame:self.wfile.write(b'--hdmi\r\nContent-Type: image/jpeg\r\nContent-Length: '+str(len(frame)).encode()+b'\r\n\r\n'+frame+b'\r\n');self.wfile.flush()
     return
    if self.path.split('?')[0]!='/':return self.json({'error':'not found'},404)
-   data=Path(__file__).with_name('board_monitor.html').read_bytes();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+   data=Path(__file__).with_name('board_monitor.html').read_bytes()
+   if a.no_hdmi:
+    page=data.decode('utf-8').replace('src="/stream"','').replace('USB HDMI 캡처와 UART 콘솔','UART 콘솔 · HDMI 미연결').replace('<title>해반천 · 콘솔과 HDMI</title>','<title>해반천 · UART 콘솔</title>')
+    page=page.replace('<main class="panels">','<style>.panels{grid-template-columns:1fr}.panels>.panel:first-child{display:none}#console{height:72vh}</style><main class="panels">')
+    data=page.encode('utf-8')
+   self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
   except (BrokenPipeError,ConnectionResetError):pass
  def do_POST(self):
   global mode,interruptions,view_pending,pointer_display
@@ -316,8 +322,10 @@ class Handler(BaseHTTPRequestHandler):
     return self.json({'sent':True,'key':key,'host_monotonic':sent_at})
    return self.json({'error':'not found'},404)
   except Exception as e:self.json({'error':str(e)},400)
-emit('info','실제 UART와 USB HDMI 캡처를 연결했습니다. 명령과 응답을 기록합니다.')
-threading.Thread(target=read_uart,daemon=True).start();threading.Thread(target=capture,daemon=True).start();threading.Thread(target=view_worker,daemon=True).start()
+emit('info','UART 콘솔만 연결합니다. HDMI 캡처는 사용하지 않습니다.' if a.no_hdmi else '실제 UART와 USB HDMI 캡처를 연결했습니다. 명령과 응답을 기록합니다.')
+threading.Thread(target=read_uart,daemon=True).start()
+if not a.no_hdmi:threading.Thread(target=capture,daemon=True).start()
+threading.Thread(target=view_worker,daemon=True).start()
 print('BOARD_MONITOR_READY http://127.0.0.1:'+str(a.port),flush=True)
 try:ThreadingHTTPServer(('127.0.0.1',a.port),Handler).serve_forever()
 finally:
