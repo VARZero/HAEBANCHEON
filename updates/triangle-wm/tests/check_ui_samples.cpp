@@ -7,6 +7,7 @@
 namespace boayo {using Descriptor=std::array<uint32_t,18>;}
 #include "../src/ui_samples.hpp"
 int main(){
+ for(unsigned cell=0;cell<1024;cell++){unsigned row=UiSamples::row(cell);assert(row*row<=cell&&(row+1)*(row+1)>cell);}
  std::mt19937_64 random(94183);
  for(unsigned i=0;i<1000000;i++){
   uint64_t d=1+(random()%((1ull<<37)-1));

@@ -1,0 +1,2 @@
+# Windows에서 수집한 원본 보고서의 줄바꿈과 해시를 보존한다.
+* whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

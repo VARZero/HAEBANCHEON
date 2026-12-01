@@ -1,0 +1,22 @@
+{
+  "native_pixel_frames": 75,
+  "native_pixel_oracle": "full-cell independent renderer, no coordinate/glyph cache or sparse bounds",
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "ui_quotient_random_samples": 1000000,
+  "integration": [
+    "PASS_KEYBOARD_NAVIGATION",
+    "PASS_HOME_ACTIVATION",
+    "PASS_GAZE_FOCUS"
+  ],
+  "source_sha256": {
+    "updates\\triangle-wm\\src\\ui_render.inc": "105c32701f15a3177add11d41111d518e7558102333cb0aa63d6105d5d04906d",
+    "updates\\triangle-wm\\src\\ui_types.hpp": "1b510cb517f3e0f9fb4c55a8de7d958cbae771944c4e85b06991b98376e77089",
+    "updates\\triangle-wm\\src\\ui_samples.hpp": "c3f51aec1dca497c4ef70d4acd54f2083be46034ccf938e830eb376cf11537af",
+    "updates\\triangle-wm\\src\\triangle_wm.cpp": "17b154e5a9dcb67b828fe53ea4ecdb64f07e068517fab692c6ca9b48471464b5",
+    "updates\\triangle-wm\\src\\content_render.inc": "186aa493d3a76746caf0fbe3450c44de041cfbcfa7aaab136c53098bd8911aee"
+  },
+  "binary_sha256": "b2c0a4e5f59320429eaa512bc92d52c3a2f9209520af91367ed6198a136f8fdf"
+}

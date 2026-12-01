@@ -1,0 +1,181 @@
+{
+  "scope": "Previous stored-configuration baseline, current 2d5i rerun. Same probe hash; WM stopped in both; not a fresh alternating hardware A/B.",
+  "rows": [
+    {
+      "workload": "alu",
+      "sample": 0,
+      "iterations": 20000,
+      "ns": 65410120,
+      "checksum": "30b14ce3"
+    },
+    {
+      "workload": "alu",
+      "sample": 1,
+      "iterations": 20000,
+      "ns": 61220400,
+      "checksum": "1ebf3ff8"
+    },
+    {
+      "workload": "alu",
+      "sample": 2,
+      "iterations": 20000,
+      "ns": 65809140,
+      "checksum": "f3c4bab5"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 0,
+      "iterations": 20000,
+      "ns": 110916540,
+      "checksum": "9c1d01cd"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 1,
+      "iterations": 20000,
+      "ns": 108099840,
+      "checksum": "9c1d030c"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 2,
+      "iterations": 20000,
+      "ns": 108213380,
+      "checksum": "9c1d08bb"
+    },
+    {
+      "workload": "alu",
+      "sample": 0,
+      "iterations": 20000,
+      "ns": 61299700,
+      "checksum": "30b14ce3"
+    },
+    {
+      "workload": "alu",
+      "sample": 1,
+      "iterations": 20000,
+      "ns": 61196900,
+      "checksum": "1ebf3ff8"
+    },
+    {
+      "workload": "alu",
+      "sample": 2,
+      "iterations": 20000,
+      "ns": 65918300,
+      "checksum": "f3c4bab5"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 0,
+      "iterations": 20000,
+      "ns": 111033160,
+      "checksum": "9c1d01cd"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 1,
+      "iterations": 20000,
+      "ns": 110983940,
+      "checksum": "9c1d030c"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 2,
+      "iterations": 20000,
+      "ns": 111676880,
+      "checksum": "9c1d08bb"
+    },
+    {
+      "workload": "alu",
+      "sample": 0,
+      "iterations": 20000,
+      "ns": 61217600,
+      "checksum": "30b14ce3"
+    },
+    {
+      "workload": "alu",
+      "sample": 1,
+      "iterations": 20000,
+      "ns": 63085180,
+      "checksum": "1ebf3ff8"
+    },
+    {
+      "workload": "alu",
+      "sample": 2,
+      "iterations": 20000,
+      "ns": 61248340,
+      "checksum": "f3c4bab5"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 0,
+      "iterations": 20000,
+      "ns": 111139400,
+      "checksum": "9c1d01cd"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 1,
+      "iterations": 20000,
+      "ns": 116299920,
+      "checksum": "9c1d030c"
+    },
+    {
+      "workload": "memory64k",
+      "sample": 2,
+      "iterations": 20000,
+      "ns": 111655320,
+      "checksum": "9c1d08bb"
+    }
+  ],
+  "summary": {
+    "alu": {
+      "baseline_n": 3,
+      "baseline_ms": [
+        193.6756,
+        110.55932,
+        106.63082
+      ],
+      "baseline_median_ms": 110.55932,
+      "current_n": 9,
+      "current_ms": [
+        65.41012,
+        61.2204,
+        65.80914,
+        61.2997,
+        61.1969,
+        65.9183,
+        61.2176,
+        63.08518,
+        61.24834
+      ],
+      "current_median_ms": 61.2997,
+      "elapsed_reduction_percent": 44.55492309467894,
+      "speed_ratio": 1.8035866407176544
+    },
+    "memory64k": {
+      "baseline_n": 3,
+      "baseline_ms": [
+        154.06718,
+        154.09198,
+        149.92614
+      ],
+      "baseline_median_ms": 154.06718,
+      "current_n": 9,
+      "current_ms": [
+        110.91654,
+        108.09984,
+        108.21338,
+        111.03316,
+        110.98394,
+        111.67688,
+        111.1394,
+        116.29992,
+        111.65532
+      ],
+      "current_median_ms": 111.03316,
+      "elapsed_reduction_percent": 27.931983956609063,
+      "speed_ratio": 1.3875780892843184
+    }
+  }
+}

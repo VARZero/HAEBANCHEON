@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-01",
+  "result": "PASS_CONTROL_CACHE_V25_PHYSICAL_BOARD",
+  "scope": "Same 2d5i 50MHz board, same RGB332 app and input binaries. Replace only WM; native command-to-publication timings. HDMI observed and recorded; no optical/input-to-USB-capture timing.",
+  "hardware_tested": true,
+  "hdmi_observed": true,
+  "optical_latency_measured": false,
+  "sd_image_created": false,
+  "fpga_changed": false,
+  "kernel_or_driver_changed": false,
+  "only_wm_binary_replaced": true,
+  "clock_hz": 50000000,
+  "baseline_wm_sha256": "3e6c2f6f33bb339edbc712a11f2379eb07746240d39e92c07a7da9e98381bff7",
+  "candidate_wm_sha256": "b2c0a4e5f59320429eaa512bc92d52c3a2f9209520af91367ed6198a136f8fdf",
+  "native_validation": {
+    "native_pixel_frames": 75,
+    "native_pixel_oracle": "full-cell independent renderer, no coordinate/glyph cache or sparse bounds",
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "ui_quotient_random_samples": 1000000,
+    "integration": [
+      "PASS_KEYBOARD_NAVIGATION",
+      "PASS_HOME_ACTIVATION",
+      "PASS_GAZE_FOCUS"
+    ],
+    "source_sha256": {
+      "updates\\triangle-wm\\src\\ui_render.inc": "105c32701f15a3177add11d41111d518e7558102333cb0aa63d6105d5d04906d",
+      "updates\\triangle-wm\\src\\ui_types.hpp": "1b510cb517f3e0f9fb4c55a8de7d958cbae771944c4e85b06991b98376e77089",
+      "updates\\triangle-wm\\src\\ui_samples.hpp": "c3f51aec1dca497c4ef70d4acd54f2083be46034ccf938e830eb376cf11537af",
+      "updates\\triangle-wm\\src\\triangle_wm.cpp": "17b154e5a9dcb67b828fe53ea4ecdb64f07e068517fab692c6ca9b48471464b5",
+      "updates\\triangle-wm\\src\\content_render.inc": "186aa493d3a76746caf0fbe3450c44de041cfbcfa7aaab136c53098bd8911aee"
+    },
+    "binary_sha256": "b2c0a4e5f59320429eaa512bc92d52c3a2f9209520af91367ed6198a136f8fdf"
+  },
+  "ui_comparison": {
+    "partial_8x8": {
+      "before_ms": 376.69699996709824,
+      "after_ms": 369.8280000090599,
+      "reduction_percent": 1.8234814608659722
+    },
+    "content_move": {
+      "before_ms": 1348.6680000424385,
+      "after_ms": 981.8989999890327,
+      "reduction_percent": 27.19490638480817
+    },
+    "content_resize": {
+      "before_ms": 1376.4500000476837,
+      "after_ms": 1236.6560000181198,
+      "reduction_percent": 10.156126268641874
+    },
+    "overlap_move": {
+      "before_ms": 2238.6139999628067,
+      "after_ms": 1415.6980000138283,
+      "reduction_percent": 36.760066718185925
+    },
+    "view_pose": {
+      "before_ms": 867.2409999966621,
+      "after_ms": 786.1150000095367,
+      "reduction_percent": 9.35449315558624
+    }
+  },
+  "preview_comparison": {
+    "move": {
+      "n": 8,
+      "before_ms": 278.1720000207424,
+      "after_ms": 291.7195000052452,
+      "accept_median_ms": 141.78350001573563,
+      "accepted_to_publication_ms": 105.5445,
+      "max_ms": 306.5809999704361,
+      "release_before_ms": 1404.208999991417,
+      "release_after_ms": 1172.4860000014305,
+      "motion_work": {
+        "plan_builds_total": 0,
+        "run_submissions_total": 0,
+        "footprint_calls_total": 0
+      }
+    },
+    "resize": {
+      "n": 8,
+      "before_ms": 349.5319999754429,
+      "after_ms": 332.3070000112057,
+      "accept_median_ms": 206.72499999403954,
+      "accepted_to_publication_ms": 183.4225,
+      "max_ms": 354.3439999818802,
+      "release_before_ms": 1315.7820000052452,
+      "release_after_ms": 1253.4060000181198,
+      "motion_work": {
+        "plan_builds_total": 0,
+        "run_submissions_total": 0,
+        "footprint_calls_total": 8
+      }
+    }
+  },
+  "startup_samples_excluded_from_comparison": "Home was still preparing its first content when the new benchmark was launched; only repeated prepared-scene actions are compared.",
+  "persistent_install": {
+    "passed": true,
+    "method": "atomic file replacement after block byte comparison against SHA256-verified upload",
+    "binary": "/usr/bin/triangle-boayo-fixed",
+    "identity": "/etc/triangle-wm-build.json",
+    "rollback_directory": "/data/tmp/boayo-v24-before-v25",
+    "install_command_to_finish_ms": 33991.01,
+    "physical_power_cycle_after_install_tested": false
+  },
+  "restored_home": true,
+  "upload_verification": {
+    "target": "/tmp/triangle-boayo-v25",
+    "sha256": "b2c0a4e5f59320429eaa512bc92d52c3a2f9209520af91367ed6198a136f8fdf",
+    "bytes": 2262680,
+    "compressed_bytes": 793485,
+    "transfer_checksum_verified": true,
+    "sha256_verified": true,
+    "monitor_verification_timeout": true,
+    "verification_finished_later_with_rc": 0
+  },
+  "evidence": [
+    {
+      "file": "control-cache-v25-candidate-build-identity.json",
+      "sha256": "d1df3e88bef4cd5c3ea304e20daff0a72b3da539065f13e81dd293c95085056e"
+    },
+    {
+      "file": "control-cache-v25-features.json",
+      "sha256": "b0f13ed1df88103109f1547612988e00c98926bc1954359dd368e3d98950950f"
+    },
+    {
+      "file": "control-cache-v25-final-home.json",
+      "sha256": "ce54d9f722bb2cd3d9af8a9ebd707e67ac56aa233997ec5034ab46da99c70642"
+    },
+    {
+      "file": "control-cache-v25-metadata-upload.json",
+      "sha256": "b6ad20928200f282f53d558fd882e335a4de69a50034ad6185f0ba257703199b"
+    },
+    {
+      "file": "control-cache-v25-native-integration.log",
+      "sha256": "3d7df1d5cf76c7c78d02caeda4eb1c6e8725b8875c1eeea3856be2c5c6ddbd14"
+    },
+    {
+      "file": "control-cache-v25-native-validation.json",
+      "sha256": "bdcc240bce863596459657438aafa6b84859c891784bb9043df031c96404231d"
+    },
+    {
+      "file": "control-cache-v25-persistent-install-block-verified.json",
+      "sha256": "d26acfb438d741e80242e128c7836fdbbd7a71bba06fe6831a8a84e11735aa57"
+    },
+    {
+      "file": "control-cache-v25-preview-after-summary.json",
+      "sha256": "8d127c9c47044093e77b36f5ccff6e4d7b875e7361db7a1e76be322707f86896"
+    },
+    {
+      "file": "control-cache-v25-preview-output.json",
+      "sha256": "68609614186d97911889f80475a494d14e86c1a2794f3f6aa2b46c9082670f16"
+    },
+    {
+      "file": "control-cache-v25-preview-run.json",
+      "sha256": "09f71d853d4318580791c1cdefa61eeb189e1457e8bedad792a3ce87ee1fabd1"
+    },
+    {
+      "file": "control-cache-v25-ui-after-summary.json",
+      "sha256": "92055cc222ff207707d001aa2932c35a083f7a70bd51326d9b6125de69156fa0"
+    },
+    {
+      "file": "control-cache-v25-ui-comparison.json",
+      "sha256": "7d513f543b8c5f7b280b3b7d25b0670308afaf8133a568ea5b14bcc40d91c2fd"
+    },
+    {
+      "file": "control-cache-v25-ui-output.json",
+      "sha256": "35eecffb9b931766d1a71a6cd9558e86e465496ba4b5fa6480d145d7307e647e"
+    },
+    {
+      "file": "control-cache-v25-upload.json",
+      "sha256": "a3dd6b5da1f6fdfb3483828eba42e1fbb6bee1d022ab531c238797e75eae877e"
+    },
+    {
+      "file": "control-cache-v25-verifier-upload.json",
+      "sha256": "91ff45be7a5e42c21c777be74e5a13915ec9e1d0b775da2a82f452d0633961ec"
+    },
+    {
+      "file": "control-cache-v25-verify-files.c",
+      "sha256": "ff392d7565388ea7c9a712974f865334cb48aff7d1b1edcf2481ee3d55304fb0"
+    },
+    {
+      "file": "control-cache-v24-preview-output.json",
+      "sha256": "e581cf35a8e7468062c80399fb10b4788e2f1a53f31db5109414acaf1cb2eb01"
+    },
+    {
+      "file": "control-cache-v24-ui-output.json",
+      "sha256": "5e5f2ffe68c3990dfaa7f7cd6afb7eadd76984c561bb9d574f1f9b85c1bd185a"
+    }
+  ],
+  "videos": [
+    {
+      "path": "D:\\temp\\triangle-usability-v25\\comparison-after.mp4",
+      "sha256": "8838faa365b0fc33f4dd4446cdf620568b1ad936ef49aeeaa1413377fc0bd9d4"
+    },
+    {
+      "path": "D:\\temp\\triangle-usability-v25\\preview-after.mp4",
+      "sha256": "bb4d554373532923fffa57ea0418995256ed36983d81fa38d426158fd15b0956"
+    }
+  ]
+}

@@ -43,6 +43,8 @@ data.update(revision='v21',editor_publication='retained body; save-button damage
 data.update(revision='v22',window_activation='current-gaze default and atomic at_view_center; legacy WM app-view fallback; launcher context dismissed after first presentation; Home process/window reused; failed initialization leaves Home visible')
 data.update(revision='v23',gaze_focus='view-center composed tile owner; foreground occlusion and padded background; keep last focus over empty scene; first enabled component on window switch; pointer capture respected; bounded event retry; no raise or geometry change')
 data.update(revision='v24',gaze_focus='view-center composed tile owner; raise selected window; foreground occlusion and padded background; keep last focus over empty scene; component retained in same window; pointer capture respected; bounded event retry; no geometry change',gaze_raise='raise selected gaze window once; cached plans reused; stable overlap; empty background keeps order')
+data.update(revision='v25',ui_control_cache='bounded unclipped glyph variants; geometry-keyed reuse across layout; latest content clip; exact native-divider screen coordinates')
+data['home_launch_origin']='Home window center for launcher children; current gaze for direct launches or missing Home; explicit coordinates preserved'
 (p/'features.json').write_text(json.dumps(data,indent=2)+'\n')
 PY
 echo FIXED_BUILD_AND_INTEGER_CORE_AUDIT_PASS

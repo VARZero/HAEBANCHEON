@@ -21,6 +21,7 @@
    "metadata_ms",s.profile.upload_us/1000.,"wait_ms",s.profile.wait_us/1000.,"active_bank",s.bank,"ui_ms",ui_ms,"overlay_tiles",ui_tile_count,
    "ui_rebuilt_tiles",ui_rebuilt,"ui_incremental_tiles",ui_incremental,"ui_reused_tiles",ui_reused,"ui_written_cells",ui_written_cells,"ui_restored_cells",ui_restored_cells,"ui_base_transfer_bytes",ui_copy_bytes,
    "ui_mask_reused_total",ui_mask_reused,"ui_mask_built_total",ui_mask_built,
+   "ui_button_masks_reused_total",ui_button_mask_reused,"ui_button_masks_built_total",ui_button_mask_built,
    "ui_layout_us",ui_layout_us,"ui_pick_us",ui_pick_us,"ui_masks_us",ui_masks_us,"ui_payload_us",ui_payload_us,
    "plan_builds_total",plan_builds,"footprint_calls_total",footprint_calls,"run_submissions_total",run_submissions,"marker",marker_report());
  }

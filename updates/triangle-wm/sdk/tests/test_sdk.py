@@ -111,8 +111,12 @@ def main():
             home=Control(path)
             try:
                 hid=home.do('create_window',dict(title='BoAYO launcher',surface_width=64,surface_height=64))['window_id']
+                origin=home.call('get_state')['windows'][0]
+                ctl.do('view_set',dict(yaw=8.25,pitch=-3.5))
                 os.environ['BOAYO_LAUNCH_HOME']=str(hid)
                 with boayo.Window('SDK 초기 준비',socket_path=path) as loading:
+                    placed=next(w for w in ctl.call('get_state')['windows'] if w['window_id']==loading.id)
+                    assert (placed['azimuth'],placed['elevation'])==(origin['azimuth'],origin['elevation'])
                     loading.move(0,0,wait=True)
                     assert home.call('configure_window',dict(window_id=hid))['mapped']
                     loading.present(wait=True)

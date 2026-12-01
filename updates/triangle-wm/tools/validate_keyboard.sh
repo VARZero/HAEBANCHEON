@@ -27,6 +27,8 @@ g++ -std=c++17 -O1 -Iupdates/triangle-wm/src updates/triangle-wm/tests/check_key
 "$out/check-key-transport"
 g++ -std=c++17 -O1 -DFIXED_TRIG_TABLES -I"$native" -Ivariants/l1-16k-dma3-lru-ram/software/bosio/include -I"$out" -DMARKER_ENGINE_HEADER="\"$out/src/triangle_wm.cpp\"" updates/triangle-wm/tests/check_large_controls.cpp "$out/src/fixed_reference.cpp" -o "$out/check-large-controls"
 "$out/check-large-controls"
+g++ -std=c++17 -O1 -DFIXED_TRIG_TABLES -I"$native" -Ivariants/l1-16k-dma3-lru-ram/software/bosio/include -I"$out" -DMARKER_ENGINE_HEADER="\"$out/src/triangle_wm.cpp\"" updates/triangle-wm/tests/check_control_cache.cpp "$out/src/fixed_reference.cpp" -o "$out/check-control-cache"
+"$out/check-control-cache"
 python3 updates/triangle-wm/tests/test_keyboard_navigation.py "$out/triangle-boayo" "$out/triangle-examples-host" "$out/boayo-input-host" | tee "$reports/tty.log"
 gcc -shared -fPIC -O1 updates/triangle-wm/tests/spi_keyboard_fixture.c -ldl -o "$out/spi-keyboard-fixture.so"
 python3 updates/triangle-wm/tests/test_spi_keyboard.py "$out/triangle-boayo" "$out/boayo-input-host" "$out/spi-keyboard-fixture.so" | tee "$reports/spi.log"

@@ -8,7 +8,7 @@
 </style>
 <header><div><h1>해반천 · 실제 보드</h1><small>USB HDMI 캡처와 UART 콘솔</small></div><span id="connection">연결 확인 중</span></header>
 <main class="panels">
-<section class="panel"><div class="bar"><strong>HDMI · 드래그로 둘러보기</strong><span id="video-status">캡처 대기</span></div><img id="screen" src="/stream" alt="보드 HDMI 실시간 캡처. 드래그하면 보는 방향이 바뀝니다.">
+<section class="panel"><div class="bar"><strong>HDMI · 드래그로 둘러보기</strong><span id="video-status">캡처 대기</span></div><img id="screen" data-hdmi="true" alt="보드 HDMI 실시간 캡처. 드래그하면 보는 방향이 바뀝니다.">
 <div class="view-controls" id="view-controls"><div class="view-title"><strong>시점 조절</strong><span id="view-status" role="status">슬라이더나 화면 드래그로 시작</span></div>
 <div class="view-axis"><label for="yaw">좌우</label><input id="yaw" type="range" min="-180" max="180" step="0.25" value="0" aria-label="좌우 시점"><input id="yaw-number" type="number" min="-180" max="180" step="0.25" value="0" aria-label="좌우 각도"></div>
 <div class="view-axis"><label for="pitch">상하</label><input id="pitch" type="range" min="-85" max="85" step="0.25" value="0" aria-label="상하 시점"><input id="pitch-number" type="number" min="-85" max="85" step="0.25" value="0" aria-label="상하 각도"></div>
@@ -24,7 +24,34 @@ let pointerDisplay=null,pointerSending=false;
 let desired={yaw:0,pitch:0};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,Math.round(v*4)/4));
 function setView(yaw,pitch){desired={yaw:clamp(yaw,-180,180),pitch:clamp(pitch,-85,85)};for(const key of ['yaw','pitch']){$(key).value=desired[key];$(key+'-number').value=desired[key];}}
-screen.onerror=()=>setTimeout(()=>{screen.src='/stream?reconnect='+Date.now();},1000);
+// 일부 내장 브라우저는 MJPEG 연결을 유지해도 첫 검은 프레임에 멈춘다.
+// 요청과 디코딩을 하나씩 처리하고, 표시를 마친 뒤 이전 이미지 메모리를 해제한다.
+const hdmiEnabled=screen.dataset.hdmi==='true'&&getComputedStyle(screen.closest('.panel')).display!=='none';
+let displayedAt=0,displayedSequence=null,frameError='',frameUrl=null;
+async function refreshFrame(){
+ if(!hdmiEnabled)return;
+ const started=performance.now(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(),4000);
+ let nextUrl=null;
+ try{
+  const response=await fetch('/frame',{cache:'no-store',signal:abort.signal});
+  if(!response.ok)throw Error('캡처 대기');
+  const sequence=response.headers.get('X-Capture-Sequence');
+  nextUrl=URL.createObjectURL(await response.blob());
+  const ready=new Image();ready.src=nextUrl;await ready.decode();
+  screen.src=nextUrl;await screen.decode();
+  const previous=frameUrl;frameUrl=nextUrl;nextUrl=null;
+  if(previous)URL.revokeObjectURL(previous);
+  if(sequence!==displayedSequence){displayedAt=performance.now();displayedSequence=sequence;}
+  screen.dataset.displayedSequence=sequence;frameError='';
+ }catch(e){frameError=e.name==='AbortError'?'화면 수신 시간 초과':'화면 수신 재시도 중';}
+ finally{clearTimeout(timer);if(nextUrl)URL.revokeObjectURL(nextUrl);setTimeout(refreshFrame,frameError?500:Math.max(0,50-(performance.now()-started)));}
+}
+refreshFrame();
+function updateVideoStatus(s){
+ const stale=!displayedAt||performance.now()-displayedAt>2000;
+ $('video-status').textContent=frameError||(!displayedAt?'화면 표시 대기':s.capture_age_ms===null||s.capture_age_ms>2000?'캡처 중단':stale?'화면 표시 중단':s.nonblack_pixels<100?'표시 중 · 검은 화면':'실시간 표시 · '+displayedSequence+'프레임');
+ $('video-status').className=frameError||stale||s.capture_age_ms===null||s.capture_age_ms>2000||s.nonblack_pixels<100?'warn':'ok';
+}
 async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await r.json();if(!r.ok||result.error)throw Error(result.error||r.statusText);return result;}
 async function action(path,data){try{return await post(path,data);}catch(e){notice.textContent=e.message;}}
 async function sendView(){
@@ -54,7 +81,7 @@ document.querySelectorAll('[data-key]').forEach(button=>button.onclick=()=>actio
 document.addEventListener('keydown',event=>{if(!['tty','view'].includes(mode)||['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)||(event.target.tagName==='BUTTON'&&event.key==='Enter'))return;if(['Home','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(event.key)){event.preventDefault();if(event.repeat&&['Home','Enter'].includes(event.key))return;action('/key',{key:event.key});}});
 document.getElementById('command-form').onsubmit=async event=>{event.preventDefault();if(sending||mode!=='shell'||!command.value.trim())return;sending=true;const text=command.value;command.value='';try{const r=await post('/command',{command:text,timeout:120});notice.textContent='명령 종료: '+r.rc+' · 콘솔 왕복 '+r.host_ms+' ms';}catch(e){notice.textContent=e.message;}finally{sending=false;}};
 async function refresh(){try{const r=await fetch('/status?after='+after,{cache:'no-store'});const s=await r.json();mode=s.mode;if(s.last_event_id<after){after=0;setTimeout(refresh,0);return;}for(const event of s.events){const last=consoleView.lastElementChild;if(event.kind==='rx'&&last?.className==='rx'&&last.textContent.length<65536){last.textContent+=event.text;}else{const row=document.createElement('div');row.className=event.kind;row.textContent=event.kind==='rx'?event.text:'['+event.time+'] '+(event.kind==='tx'?'보냄 › ':'')+event.text;consoleView.append(row);}after=event.id;}while(consoleView.childNodes.length>1600)consoleView.firstChild.remove();if(document.getElementById('follow').checked)consoleView.scrollTop=consoleView.scrollHeight;
-connected=s.uart_connected!==false;$('connection').textContent=!connected?'UART USB 연결 대기':mode==='view'?'● 시점·키 입력 연결됨':mode==='view-starting'?'시점 연결 중':mode==='upload'?'연결 도구 준비 중':mode==='tty'?'● TTY 키 입력 중':mode==='starting'?'입력 앱 시작 중':mode==='stopping'?'콘솔 복귀 중':'● 콘솔 연결됨';$('connection').className=connected?'ok':'warn';$('video-status').textContent=s.capture_age_ms===null?'캡처 대기':s.capture_age_ms>2000?'캡처 중단':s.nonblack_pixels<100?'캡처 수신 중 · 검은 화면':'실시간 · '+s.capture_sequence+'프레임';$('video-status').className=s.nonblack_pixels<100?'warn':'ok';$('start').disabled=!connected||mode!=='shell';document.querySelectorAll('[data-key]').forEach(b=>b.disabled=!connected||!['tty','view'].includes(mode));document.querySelectorAll('[data-look],#front,#yaw,#pitch,#yaw-number,#pitch-number').forEach(b=>b.disabled=!connected||['stopping','upload'].includes(mode));command.disabled=!connected||mode!=='shell';$('send').disabled=!connected||sending||mode!=='shell';
+connected=s.uart_connected!==false;$('connection').textContent=!connected?'UART USB 연결 대기':mode==='view'?'● 시점·키 입력 연결됨':mode==='view-starting'?'시점 연결 중':mode==='upload'?'연결 도구 준비 중':mode==='tty'?'● TTY 키 입력 중':mode==='starting'?'입력 앱 시작 중':mode==='stopping'?'콘솔 복귀 중':'● 콘솔 연결됨';$('connection').className=connected?'ok':'warn';updateVideoStatus(s);$('start').disabled=!connected||mode!=='shell';document.querySelectorAll('[data-key]').forEach(b=>b.disabled=!connected||!['tty','view'].includes(mode));document.querySelectorAll('[data-look],#front,#yaw,#pitch,#yaw-number,#pitch-number').forEach(b=>b.disabled=!connected||['stopping','upload'].includes(mode));command.disabled=!connected||mode!=='shell';$('send').disabled=!connected||sending||mode!=='shell';
 const v=s.view;if(v){const active=$('view-controls').contains(document.activeElement);if(!drag&&!active&&!viewQueued&&!viewSending&&!viewTimer&&v.target)setView(v.target.yaw,v.target.pitch);$('view-status').textContent=v.error?v.error:(v.busy||v.pending)?'적용 중 · 마지막 시점으로 갱신':v.applied?'마지막 적용 · '+v.applied.yaw+'° / '+v.applied.pitch+'° · '+Math.round(v.last_ms)+' ms':'슬라이더나 화면 드래그로 시작';$('view-status').className=v.error?'warn':'';}
 if(typeof s.pointer_display==='boolean')pointerDisplay=s.pointer_display;$('pointer-toggle').textContent=pointerDisplay===false?'포인터 보이기':'포인터 숨기기';$('pointer-toggle').disabled=!connected||pointerSending||['stopping','upload','starting','view-starting'].includes(mode);
 }catch(e){connected=false;$('connection').textContent='연결 끊김';}setTimeout(refresh,250);}refresh();

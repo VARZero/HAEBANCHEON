@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "host_ms": 91540.31,
+  "output": "/run/triangle-wm-runtime/triangle-app --rgb332 --demo > /tmp/v25-pr\r\r\r\neview-scene.log 2>&1 & echo $! > /tmp/v25-preview-scene.pid; n=60; while ! grep \r\r\r\n-q initial_content /tmp/v25-preview-scene.log; do n=$((n-1)); test \"$n\" -gt 0 ||\r\r\r\n break; sleep 1; done; kill -STOP $(cat /tmp/v25-preview-scene.pid); /run/triang\r\r\r\nle-wm-runtime/triangle-input --marker-bench 8 > /tmp/v25-preview-bench.log 2>&1;\r\r\r\n result=$?; echo \"$result\" > /tmp/v25-preview-bench.rc; kill -CONT $(cat /tmp/v2\r\r\r\n5-preview-scene.pid); kill -TERM $(cat /tmp/v25-preview-scene.pid); test \"$resul\r\r\r\nt\" = 0; printf '\\nHB_351a2c83a0:%s\\n' $?\r\r\n\r\r\nHB_351a2c83a0:0\r\r\n"
+}

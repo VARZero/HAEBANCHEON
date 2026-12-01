@@ -69,6 +69,8 @@ if features.get('editor_publication'):identity.update(version='fixed-wm-responsi
 if features.get('window_activation'):identity.update(version='fixed-wm-view-launch-v22',window_activation=features['window_activation'])
 if features.get('gaze_focus'):identity.update(version='fixed-wm-gaze-focus-v23',gaze_focus=features['gaze_focus'])
 if features.get('gaze_raise'):identity.update(version='fixed-wm-gaze-raise-v24',gaze_raise=features['gaze_raise'])
+if features.get('ui_control_cache'):identity.update(version='fixed-wm-control-cache-v25',ui_control_cache=features['ui_control_cache'])
+if features.get('home_launch_origin'):identity['home_launch_origin']=features['home_launch_origin']
 sdk=args.sdk or (build/'sdk' if (build/'sdk/manifest.json').exists() else None)
 if sdk:
  import re

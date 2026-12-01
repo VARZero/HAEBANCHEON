@@ -1,0 +1,299 @@
+{
+  "date": "2026-12-01",
+  "cpu_clock_hz": 50000000,
+  "hardware_tested": true,
+  "hdmi_video_observed": true,
+  "optical_or_input_to_capture_latency_measured": false,
+  "rtl_or_flash_modified": false,
+  "baseline_reprogrammed_this_session": false,
+  "baseline_reference": "physical_board_result.json",
+  "baseline_samples_per_workload": 3,
+  "current_samples_per_workload": 9,
+  "cpu": {
+    "alu": {
+      "baseline_n": 3,
+      "baseline_ms": [
+        193.6756,
+        110.55932,
+        106.63082
+      ],
+      "baseline_median_ms": 110.55932,
+      "current_n": 9,
+      "current_ms": [
+        65.41012,
+        61.2204,
+        65.80914,
+        61.2997,
+        61.1969,
+        65.9183,
+        61.2176,
+        63.08518,
+        61.24834
+      ],
+      "current_median_ms": 61.2997,
+      "elapsed_reduction_percent": 44.55492309467894,
+      "speed_ratio": 1.8035866407176544
+    },
+    "memory64k": {
+      "baseline_n": 3,
+      "baseline_ms": [
+        154.06718,
+        154.09198,
+        149.92614
+      ],
+      "baseline_median_ms": 154.06718,
+      "current_n": 9,
+      "current_ms": [
+        110.91654,
+        108.09984,
+        108.21338,
+        111.03316,
+        110.98394,
+        111.67688,
+        111.1394,
+        116.29992,
+        111.65532
+      ],
+      "current_median_ms": 111.03316,
+      "elapsed_reduction_percent": 27.931983956609063,
+      "speed_ratio": 1.3875780892843184
+    }
+  },
+  "ui": {
+    "close": {
+      "n": 2,
+      "accept_median_ms": 416.9599999785423,
+      "present_median_ms": 1238.4214999973774,
+      "present_max_ms": 1691.2170000076294
+    },
+    "content_move": {
+      "n": 7,
+      "accept_median_ms": 658.2780000567436,
+      "present_median_ms": 1348.6680000424385,
+      "present_max_ms": 1743.2699999809265
+    },
+    "content_resize": {
+      "n": 7,
+      "accept_median_ms": 960.8209999799728,
+      "present_median_ms": 1376.4500000476837,
+      "present_max_ms": 1487.2789999842644
+    },
+    "content_restore_size": {
+      "n": 1,
+      "accept_median_ms": 710.3090000152588,
+      "present_median_ms": 1207.738000035286,
+      "present_max_ms": 1207.738000035286
+    },
+    "destroy_owned": {
+      "n": 1,
+      "accept_median_ms": 224.15499997138977,
+      "present_median_ms": 593.1520000100136,
+      "present_max_ms": 593.1520000100136
+    },
+    "initial_content": {
+      "n": 1,
+      "accept_median_ms": 737.3369999527931,
+      "present_median_ms": 1864.9879999756813,
+      "present_max_ms": 1864.9879999756813
+    },
+    "overlap_move": {
+      "n": 5,
+      "accept_median_ms": 1079.625,
+      "present_median_ms": 2238.6139999628067,
+      "present_max_ms": 2893.826000034809
+    },
+    "partial_8x8": {
+      "n": 11,
+      "accept_median_ms": 259.61699998378754,
+      "present_median_ms": 376.69699996709824,
+      "present_max_ms": 665.8659999966621
+    },
+    "raise": {
+      "n": 1,
+      "accept_median_ms": 1045.4980000257492,
+      "present_median_ms": 2165.675000011921,
+      "present_max_ms": 2165.675000011921
+    },
+    "second_content": {
+      "n": 1,
+      "accept_median_ms": 711.2340000271797,
+      "present_median_ms": 2651.3430000543594,
+      "present_max_ms": 2651.3430000543594
+    },
+    "third_content": {
+      "n": 1,
+      "accept_median_ms": 709.2250000238419,
+      "present_median_ms": 3206.0479999780655,
+      "present_max_ms": 3206.0479999780655
+    },
+    "view_pose": {
+      "n": 7,
+      "accept_median_ms": null,
+      "present_median_ms": 867.2409999966621,
+      "present_max_ms": 1249.1870000362396
+    }
+  },
+  "preview": {
+    "move": {
+      "acceptance": {
+        "n": 8,
+        "median_ms": 150.1730000078678,
+        "p95_ms": 173.6719999909401,
+        "max_ms": 173.6719999909401
+      },
+      "accept_to_publication": {
+        "n": 8,
+        "median_ms": 97.9305,
+        "p95_ms": 130.648,
+        "max_ms": 130.648
+      },
+      "command_to_completion": {
+        "n": 8,
+        "median_ms": 278.1720000207424,
+        "p95_ms": 327.1449999809265,
+        "max_ms": 327.1449999809265
+      },
+      "mode": "single-tile",
+      "release": {
+        "accept_ms": 364.027999997139,
+        "feedback_ms": 1273.4459999799728,
+        "present_ms": 1404.208999991417,
+        "result": {
+          "action": 2,
+          "applied": true,
+          "captured_window": 0,
+          "commit_pending": true,
+          "generation": 65,
+          "transform": {
+            "error": "",
+            "state": "complete",
+            "ticket": 1
+          },
+          "transform_ticket": 1
+        }
+      },
+      "press": {
+        "accept_ms": 358.277999997139,
+        "feedback_ms": 518.4079999923706,
+        "present_ms": 523.1209999918938,
+        "result": {
+          "action": 0,
+          "applied": false,
+          "captured_window": 5,
+          "generation": 55
+        }
+      },
+      "motion_work": {
+        "plan_builds_total": 0,
+        "run_submissions_total": 0,
+        "footprint_calls_total": 0
+      }
+    },
+    "resize": {
+      "acceptance": {
+        "n": 8,
+        "median_ms": 201.05500000715256,
+        "p95_ms": 240.72200000286102,
+        "max_ms": 240.72200000286102
+      },
+      "accept_to_publication": {
+        "n": 8,
+        "median_ms": 174.072,
+        "p95_ms": 192.261,
+        "max_ms": 192.261
+      },
+      "command_to_completion": {
+        "n": 8,
+        "median_ms": 349.5319999754429,
+        "p95_ms": 364.69300001859665,
+        "max_ms": 364.69300001859665
+      },
+      "mode": "solid-resize",
+      "release": {
+        "accept_ms": 365.38400000333786,
+        "feedback_ms": 1180.486999988556,
+        "present_ms": 1315.7820000052452,
+        "result": {
+          "action": 3,
+          "applied": true,
+          "captured_window": 0,
+          "commit_pending": true,
+          "generation": 75,
+          "transform": {
+            "error": "",
+            "state": "complete",
+            "ticket": 2
+          },
+          "transform_ticket": 2
+        }
+      },
+      "press": {
+        "accept_ms": 276.72600001096725,
+        "feedback_ms": 389.74799996614456,
+        "present_ms": 394.41399997472763,
+        "result": {
+          "action": 0,
+          "applied": false,
+          "captured_window": 5,
+          "generation": 66
+        }
+      },
+      "motion_work": {
+        "plan_builds_total": 0,
+        "run_submissions_total": 0,
+        "footprint_calls_total": 8
+      }
+    }
+  },
+  "restored_home": true,
+  "scope": "CPU comparison reuses earlier baseline with same probe and stopped WM. UI/preview numbers are current board native client/publication timings, not an A/B comparison and not optical/USB capture latency.",
+  "ui_binary_sha256": {
+    "/run/triangle-wm-runtime/triangle-boayo-fixed": "3e6c2f6f33bb339edbc712a11f2379eb07746240d39e92c07a7da9e98381bff7",
+    "/run/triangle-wm-runtime/triangle-app": "5560552b8ebde60abdb3fcbf07a5c5cf1bedbcf225e999f33fd0e052d09f4dc7",
+    "/run/triangle-wm-runtime/triangle-input": "b798b7c444bc990d43720a915313388c649836de9dabb268419a9954f30f5b15"
+  },
+  "evidence": [
+    {
+      "file": "retest_cpu-paused-probe.json",
+      "sha256": "b4aac1fe1ed24aed3cee459e46e6250d10ed93e134cdbca103da28945d6a60cd"
+    },
+    {
+      "file": "retest_cpu-summary.json",
+      "sha256": "31f5f95b304f1e517c83d8f258cdf7fe84a90d20dc503ad85e5f0a39b3a1d3fa"
+    },
+    {
+      "file": "retest_final-state.json",
+      "sha256": "886c5a532ba3867f10f42d73064c0b7df314ea08cbadabad5ad5c54a5150c025"
+    },
+    {
+      "file": "retest_preview-output.json",
+      "sha256": "e581cf35a8e7468062c80399fb10b4788e2f1a53f31db5109414acaf1cb2eb01"
+    },
+    {
+      "file": "retest_preview-run.json",
+      "sha256": "024d1af399c28101b1f9c3d4ec7837a495c084f62cf0d81a3012d655cda6170d"
+    },
+    {
+      "file": "retest_preview-summary.json",
+      "sha256": "f64b367fce6d7d2997a7ac9f427ea5699c554d3ed9b2c1df1dacdf3a7f34b999"
+    },
+    {
+      "file": "retest_ui-output.json",
+      "sha256": "5e5f2ffe68c3990dfaa7f7cd6afb7eadd76984c561bb9d574f1f9b85c1bd185a"
+    },
+    {
+      "file": "retest_ui-summary.json",
+      "sha256": "6c98f4fbc5a8c5893fc86cd8f0651c37a704a616ca89806d70d637d3a96ad413"
+    }
+  ],
+  "videos": [
+    {
+      "path": "D:\\temp\\oryukdo-2d5i\\speed-20261201\\ui-benchmark.mp4",
+      "sha256": "3eb442e51073c08c0755cd22a59b29ba738e6db1e421f02974032fb65c68ce4f"
+    },
+    {
+      "path": "D:\\temp\\oryukdo-2d5i\\speed-20261201\\preview-benchmark.mp4",
+      "sha256": "f658bf230578b321af48dd5fe9e151763534f1b904c4bf2b6aff384ef4ebb27a"
+    }
+  ]
+}

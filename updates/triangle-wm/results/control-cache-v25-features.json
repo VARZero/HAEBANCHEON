@@ -1,0 +1,59 @@
+{
+  "numeric": "fixed-q24",
+  "wire": "BWM1",
+  "preview": "full-move-solid-resize",
+  "move_marker_cells": 1024,
+  "fast_motion": "PTR1-one-way-drain-bounded",
+  "demo_diagnostics": "startup-only",
+  "resize_preview": "solid-filled-direct-cached-trig-q13-coarse",
+  "window_colors": "RGB332-256-independent-SB",
+  "ui_controls": "28px-glyph-48px-hit",
+  "application_events": "bounded-FIFO-wait-events",
+  "example_apps": [
+    "editor",
+    "settings",
+    "dashboard",
+    "launcher",
+    "control",
+    "terminal"
+  ],
+  "desktop_apps": "catalog-launcher-pty-front-reset",
+  "runtime_priority": {
+    "wm": -10,
+    "input": -5,
+    "app": 10
+  },
+  "binaries": {
+    "triangle-boayo-fixed": "b2c0a4e5f59320429eaa512bc92d52c3a2f9209520af91367ed6198a136f8fdf",
+    "triangle-app": "4f46cd558a96171fb0472e2db0ce607c720920c1c682581b38c6fa6827bdd92b",
+    "triangle-input": "733976f2223d2f6563fe2cfbb7965bb206d12b0883dc8dec7449c4f672c7cd15",
+    "triangle-examples": "e4f1a22cdad4a5bd210a365faafb7fdb4cfa96794a80268437713aedf73dc8ba",
+    "boayo-input": "ed48cb32866d28908e9b11155109a96cf6f93cc6c15864c385de19ee21709878"
+  },
+  "keyboard_navigation": "Home-launcher-spatial-focus-Enter-click",
+  "keyboard_transports": [
+    "TTY-ANSI",
+    "evdev",
+    "ESP32-SPI-KBD1-20B"
+  ],
+  "navigation_retry": "source-session-sequence-dedup-32",
+  "keyboard_close_focus": "cached-active-mask-v16a",
+  "home_controls": "hidden-and-excluded-from-keyboard",
+  "ui_design": "library-readable-ko-v20",
+  "ui_font": "Noto Sans KR 600; 11361 native 16px glyphs + 111 native 32px glyphs; 2-bit coverage; host-baked",
+  "home_policy": "flock process lease + WM singleton window; Home recenters at current pose without changing view",
+  "home_refresh_seconds": 10,
+  "editor_usability": "v20: 12x20 body; 14px cells / 23px lines; 22 columns / 6 rows; inverse body selection only; saved green / unsaved red; logical row/column; explicit app S/B",
+  "output_palette": "RGB888 scene palette; legacy SDK RBG corrected, neutral ramp retained",
+  "editor_empty_selection_fix": true,
+  "revision": "v25",
+  "library_design": "\ucc28\ubd84\ud55c \uc11c\uc7ac: equal app grid; neutral icon pads; warm memo; app-owned S41/B255; readable 16/32px UI and 12x20 document glyphs",
+  "document_font": "Noto Sans KR 500; 95 ASCII 12x20 glyphs; 7600 bitmap bytes; host-baked",
+  "font_readability": "Complete glyph extents; 2-bit coverage; native 32px headline subset; cached integer palette ramps",
+  "editor_publication": "retained body; save-button damage hint; reversible 66-byte focus; word damage scan; bounded row merge; sparse displayed-state copy; moved IPC arguments",
+  "app_profile": "BOAYO_APP_PROFILE=1: integer microsecond event/render/present stages",
+  "window_activation": "current-gaze default and atomic at_view_center; legacy WM app-view fallback; launcher context dismissed after first presentation; Home process/window reused; failed initialization leaves Home visible",
+  "gaze_focus": "view-center composed tile owner; raise selected window; foreground occlusion and padded background; keep last focus over empty scene; component retained in same window; pointer capture respected; bounded event retry; no geometry change",
+  "gaze_raise": "raise selected gaze window once; cached plans reused; stable overlap; empty background keeps order",
+  "ui_control_cache": "bounded unclipped glyph variants; geometry-keyed reuse across layout; latest content clip; exact native-divider screen coordinates"
+}

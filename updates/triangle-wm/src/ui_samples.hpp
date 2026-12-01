@@ -3,6 +3,10 @@
 // Fraction flags preserve the original inclusive rational bounds before rounding.
 struct UiSamples {
  std::array<uint32_t,1024> cells{};
+ static unsigned row(unsigned cell){
+  static constexpr auto rows=[](){std::array<uint8_t,1024> a{};for(unsigned r=0;r<32;r++)for(unsigned i=r*r;i<(r+1)*(r+1);i++)a[i]=r;return a;}();
+  return rows[cell];
+ }
  // n/d is a visible screen coordinate (0..1279). Use RV32's native
  // divider for an estimate, then correct against the original integers.
  // A denominator of at least 4096 bounds the estimate error to one pixel.

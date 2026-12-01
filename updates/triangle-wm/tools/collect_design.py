@@ -17,12 +17,14 @@ if features.get('editor_publication'):version='fixed-wm-responsive-v21';label='R
 if features.get('window_activation'):version='fixed-wm-view-launch-v22';label='VIEW_LAUNCH_V22'
 if features.get('gaze_focus'):version='fixed-wm-gaze-focus-v23';label='GAZE_FOCUS_V23'
 if features.get('gaze_raise'):version='fixed-wm-gaze-raise-v24';label='GAZE_RAISE_V24'
+if features.get('ui_control_cache'):version='fixed-wm-control-cache-v25';label='CONTROL_CACHE_V25'
 log=(a.build/'validation/native.log').read_text()
 checks=['PASS_UI_DESIGN','PASS_KEY_TRANSPORT','PASS_LARGE_CONTROLS','PASS_KEYBOARD_NAVIGATION','PASS_SPI_KEYBOARD','PASS_APP_EVENTS','PASS_NATIVE_EXAMPLES','PASS_DESKTOP_APPS','KEYBOARD_NATIVE_VALIDATION_PASS']
 if features.get('editor_usability'):checks+=['PASS_EDITOR_USABILITY','PASS_EXAMPLE_MODELS']
 if features.get('editor_publication'):checks+=['PASS_RETAINED_EDITOR','PASS_FRAME_DAMAGE']
 if features.get('window_activation'):checks+=['PASS_HOME_ACTIVATION']
 if features.get('gaze_focus'):checks+=['PASS_GAZE_FOCUS']
+if features.get('ui_control_cache'):checks+=['PASS_CONTROL_CACHE']
 for marker in checks:assert marker in log,marker
 assert not re.search(r'(__.*[ds]f[23]|sin|cos|atan|sqrt|pow)',(a.build/'userland/fixed-core-symbols.txt').read_text())
 font=json.loads((src/'src/ui_font_generated.json').read_text())
@@ -37,6 +39,7 @@ paths=list((src/'src').glob('*'))+[src/'tools'/n for n in ['build_fixed.sh','val
 if features.get('editor_publication'):paths += [src/'tests'/n for n in ['check_retained_editor.cpp','check_frame_damage.cpp','test_frame_damage.py']]
 if features.get('window_activation'):paths += [src/'tests/test_home_activation.py']
 if features.get('gaze_focus'):paths += [src/'tests/test_gaze_focus.py']
+if features.get('ui_control_cache'):paths += [src/'tests/check_control_cache.cpp',src/'tools/validate_control_cache.sh',src/'tools/validate_control_integration.sh']
 result=dict(result='PASS_'+label+'_NATIVE_AND_RV32_BUILD',created_kst=datetime.now(timezone(timedelta(hours=9))).isoformat(),
     version=version,checks=checks,binaries=features['binaries'],font=font,
     sources_sha256={str(f.relative_to(src)):sha(f) for f in paths if f.is_file()},
@@ -48,6 +51,8 @@ if features.get('editor_publication'):result.update(editor_publication=features[
 if features.get('window_activation'):result.update(window_activation=features['window_activation'])
 if features.get('gaze_focus'):result.update(gaze_focus=features['gaze_focus'])
 if features.get('gaze_raise'):result.update(gaze_raise=features['gaze_raise'])
+if features.get('ui_control_cache'):result.update(ui_control_cache=features['ui_control_cache'])
+if features.get('home_launch_origin'):result['home_launch_origin']=features['home_launch_origin']
 if features.get('library_design'):
  document_font=json.loads((src/'src/document_font_generated.json').read_text())
  assert sha(src/'src/document_font_generated.hpp')==document_font['generated_sha256']
@@ -81,5 +86,6 @@ if features.get('editor_publication'):report='results/responsive-v21.json'
 if features.get('window_activation'):report='results/view-launch-v22.json'
 if features.get('gaze_focus'):report='results/gaze-focus-v23.json'
 if features.get('gaze_raise'):report='results/gaze-raise-v24.json'
+if features.get('ui_control_cache'):report='results/control-cache-v25.json'
 (src/report).write_text(text,encoding='utf-8')
 print(result['result']);print(a.output)

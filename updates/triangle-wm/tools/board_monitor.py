@@ -8,6 +8,7 @@ import cv2,numpy as np,serial
 
 ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8770);ap.add_argument('--uart',default='COM4');ap.add_argument('--output',type=Path,required=True)
 ap.add_argument('--no-hdmi',action='store_true',help='UART 콘솔만 열고 HDMI 캡처는 사용하지 않음')
+ap.add_argument('--demo-control',action='store_true',help='시연 촬영용 제한된 UI 제어 API 사용')
 ap.add_argument('--view-bridge',default='/usr/bin/boayo-monitor-bridge');ap.add_argument('--view-bridge-source',type=Path,default=Path('D:/temp/haebancheon-keyboard-v16/boayo-monitor-bridge'))
 a=ap.parse_args();a.output.mkdir(parents=True,exist_ok=True)
 if not re.fullmatch(r'/(usr/bin|tmp)/[A-Za-z0-9_.-]+',a.view_bridge):ap.error('invalid view bridge path')
@@ -157,7 +158,7 @@ def upload(source,target):
    with serial_write:uart.write(b'!'*512+b'\x03\n');uart.flush()
    raise
   emit('info','전송 체크섬 확인 완료. 압축 해제와 SHA-256 검사를 진행합니다.')
-  verification=command('gzip -dc '+target+'.gz.part > '+target+' && chmod +x '+target+' && sha256sum '+target+'; result=$?; stty echo; (exit "$result")',120)
+  verification=command('gzip -dc '+target+'.gz.part > '+target+' && chmod +x '+target+' && sha256sum '+target+'; result=$?; stty echo; (exit "$result")',max(120,min(600,60+len(payload)//8192)))
   expected=hashlib.sha256(payload).hexdigest()
   if verification['rc'] or expected not in verification['output']:raise ValueError('보드 SHA-256 확인 실패')
   emit('info','보드 SHA-256 일치: '+expected);return {'target':target,'sha256':expected,'bytes':len(payload),'compressed_bytes':len(data),'host_seconds':round(time.monotonic()-started,2)}
@@ -261,8 +262,8 @@ class Handler(BaseHTTPRequestHandler):
    if self.path.startswith('/status'):
     after=int(self.path.split('after=')[-1]) if 'after=' in self.path else 0;return self.json(status(after))
    if self.path=='/frame':
-    with cv:frame=latest
-    self.send_response(200 if frame else 503);self.send_header('Content-Type','image/jpeg');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(frame);return
+     with cv:frame=latest;sequence=frame_seq;captured=frame_time
+     self.send_response(200 if frame else 503);self.send_header('Content-Type','image/jpeg');self.send_header('Cache-Control','no-store');self.send_header('X-Capture-Sequence',str(sequence));self.send_header('X-Capture-Monotonic',repr(captured));self.end_headers();self.wfile.write(frame);return
    if self.path.startswith('/stream'):
     self.send_response(200);self.send_header('Content-Type','multipart/x-mixed-replace; boundary=hdmi');self.send_header('Cache-Control','no-store');self.end_headers();seen=-1
     while running:
@@ -273,7 +274,7 @@ class Handler(BaseHTTPRequestHandler):
    if self.path.split('?')[0]!='/':return self.json({'error':'not found'},404)
    data=Path(__file__).with_name('board_monitor.html').read_bytes()
    if a.no_hdmi:
-    page=data.decode('utf-8').replace('src="/stream"','').replace('USB HDMI 캡처와 UART 콘솔','UART 콘솔 · HDMI 미연결').replace('<title>해반천 · 콘솔과 HDMI</title>','<title>해반천 · UART 콘솔</title>')
+    page=data.decode('utf-8').replace('data-hdmi="true"','data-hdmi="false"').replace('USB HDMI 캡처와 UART 콘솔','UART 콘솔 · HDMI 미연결').replace('<title>해반천 · 콘솔과 HDMI</title>','<title>해반천 · UART 콘솔</title>')
     page=page.replace('<main class="panels">','<style>.panels{grid-template-columns:1fr}.panels>.panel:first-child{display:none}#console{height:72vh}</style><main class="panels">')
     data=page.encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
@@ -290,6 +291,12 @@ class Handler(BaseHTTPRequestHandler):
     with cv:interruptions+=1;mode='stopping';view_pending=None;view_state['pending']=False;cv.notify_all()
     send(b'\x03\n','^C · 중지 / 콘솔 복귀');return self.json({'mode':mode})
    if self.path=='/view':return self.json(queue_view(body))
+   if self.path=='/rpc' and a.demo_control:
+    allowed={'get_state','input_status','navigation_status','input_nav','input_text','input_key','input_button','input_submit','input_progress','wait_input','wait_present','wait_feedback','input_cancel','input_visibility','view_set','configure_window','destroy_window'}
+    op=body.get('op');args=body.get('args',{})
+    if not isinstance(op,str) or op not in allowed or not isinstance(args,dict):raise ValueError('시연에 허용된 UI 요청만 사용할 수 있습니다')
+    started=time.monotonic();result,sent=bridge_call(op,args,'시연: '+op,with_sent_time=True)
+    return self.json({'result':result,'requested_at':started,'sent_at':sent,'replied_at':time.monotonic()})
    if self.path=='/pointer':
     with command_lock:
      if 'visible' in body:

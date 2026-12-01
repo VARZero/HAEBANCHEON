@@ -1,4 +1,4 @@
-"""New apps follow the current gaze; Home hides only after a ready app."""
+"""Home launches inherit Home's position; direct apps follow the gaze."""
 import json,mmap,os,shlex,subprocess,sys,tempfile,time
 from pathlib import Path
 from example_test_support import Control,until
@@ -30,6 +30,7 @@ with tempfile.TemporaryDirectory() as folder:
   # Change the gaze without moving Home first, then activate an icon by keyboard.
   for yaw,pitch in [(31.5,6.25),(-22.5,11.25)]:
    ctl.call('input_nav',dict(key='Home'))
+   origin=launcher();center=(origin['azimuth'],origin['elevation'])
    ctl.call('view_set',dict(yaw=yaw,pitch=pitch))
    before={w['window_id'] for w in windows()}
    ctl.call('input_nav',dict(key='Enter'))
@@ -37,7 +38,8 @@ with tempfile.TemporaryDirectory() as folder:
     new=[w for w in windows() if w['window_id'] not in before]
     return new if new and new[0]['phase']=='content' and not launcher()['mapped'] else None
    child=until(ready)[0]
-   assert (child['azimuth'],child['elevation'])==(yaw,pitch),child
+   assert center!=(yaw,pitch)
+   assert (child['azimuth'],child['elevation'])==center,child
    assert ctl.call('get_state')['focused_window']==child['window_id']
    assert home.poll() is None and launcher()['window_id']==hid
    ctl.call('input_nav',dict(key='Home'));assert launcher()['mapped']
@@ -55,7 +57,7 @@ with tempfile.TemporaryDirectory() as folder:
    assert launcher()['mapped'] and ctl.call('get_state')['focused_window']==hid
    override=raw.do('create_window',dict(title='atomic view placement',azimuth=0,elevation=0,at_view_center=True))
    assert (override['azimuth'],override['elevation'])==(8.25,2.5)
-  print('PASS_HOME_ACTIVATION'+('_LEGACY_WM' if legacy else '')+': current gaze, ready-only Home dismissal, Home reuse, failed launch kept visible, explicit and atomic placement')
+  print('PASS_HOME_ACTIVATION'+('_LEGACY_WM' if legacy else '')+': Home-centered child, direct gaze placement, ready-only Home dismissal, Home reuse, failed launch kept visible, explicit and atomic placement')
  finally:
   if mapping is not None:mapping.close()
   for w in list(windows()):

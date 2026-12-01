@@ -54,6 +54,7 @@ struct Engine {
  uint64_t plan_builds=0,footprint_calls=0,run_submissions=0;
  unsigned ui_rebuilt=0,ui_incremental=0,ui_reused=0,ui_written_cells=0,ui_restored_cells=0,ui_copy_bytes=0;
  uint64_t ui_mask_reused=0,ui_mask_built=0;
+ uint64_t ui_button_mask_reused=0,ui_button_mask_built=0;
  uint64_t ui_layout_us=0,ui_pick_us=0,ui_masks_us=0,ui_payload_us=0;
  std::map<unsigned,UiButtonCache> ui_button_cache;
  std::map<unsigned,UiInverse> ui_inverses;

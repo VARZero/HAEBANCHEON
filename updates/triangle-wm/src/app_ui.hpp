@@ -124,13 +124,23 @@ struct Window {
   bool home=title=="BoAYO launcher";
   if(const char*value=getenv("BOAYO_LAUNCH_HOME")){char*end=nullptr;errno=0;long n=strtol(value,&end,10);if(!home&&!errno&&end&&!*end&&n>0&&n<=INT_MAX)launch_home=int(n);unsetenv("BOAYO_LAUNCH_HOME");}
   J config={{"title",title},{"surface_width",w},{"surface_height",h},{"width_deg",home?26:28},{"height_deg",home?18:20},{"padding_deg",home?2:3},{"background_index",background},{"splash_index",splash}};
+  bool from_home=false;
   if(!home&&options.value("at_view_center",true)){
-   // The explicit coordinates also support an already-running older WM.
-   // New WMs honor at_view_center atomically at window creation instead.
-   auto context=client.call("app_events");auto &view=context.at("view");
-   config["azimuth"]=view.at(0);config["elevation"]=view.at(1);config["at_view_center"]=true;
+   if(launch_home){
+    auto context=client.call("get_state");
+    for(const auto&origin:context.at("windows"))if(origin.at("window_id")==launch_home&&origin.at("title")=="BoAYO launcher"){
+     config["azimuth"]=origin.at("azimuth");config["elevation"]=origin.at("elevation");config["at_view_center"]=false;from_home=true;break;
+    }
+   }
+   if(!from_home){
+    // Direct launches, or a missing Home, retain the current-view default.
+    // Explicit coordinates also support an already-running older WM.
+    auto context=client.call("app_events");auto &view=context.at("view");
+    config["azimuth"]=view.at(0);config["elevation"]=view.at(1);config["at_view_center"]=true;
+   }
   }
   config.update(options);
+  if(from_home)config["at_view_center"]=false;
   auto created=client.call("create_window",std::move(config));
   id=created.at("window_id");client.call("wait_feedback",{{"generation",created.at("generation")}});
   auto info=client.call("create_surface",{{"window_id",id},{"format","RGB332"}});slot_bytes=info.at("slot_bytes");

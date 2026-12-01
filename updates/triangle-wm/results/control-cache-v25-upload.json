@@ -1,0 +1,10 @@
+{
+  "target": "/tmp/triangle-boayo-v25",
+  "sha256": "b2c0a4e5f59320429eaa512bc92d52c3a2f9209520af91367ed6198a136f8fdf",
+  "bytes": 2262680,
+  "compressed_bytes": 793485,
+  "transfer_checksum_verified": true,
+  "sha256_verified": true,
+  "monitor_verification_timeout": true,
+  "verification_finished_later_with_rc": 0
+}

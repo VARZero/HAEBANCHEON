@@ -1,0 +1,308 @@
+{
+  "date": "2026-12-02",
+  "result": "PASS_74_SECOND_PHYSICAL_BOARD_SHOWCASE",
+  "video": {
+    "path": "D:\\temp\\boayo-demo-video-20261201\\final\\boayo-v25-demo-1080p.mp4",
+    "bytes": 1795989,
+    "sha256": "a789cefaef63c58db2e12fd37963192b37fc07a2ef64332b76d02c0c1a0c94a8"
+  },
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "30/1",
+        "nb_frames": "2232"
+      }
+    ],
+    "format": {
+      "duration": "74.400000",
+      "size": "1795989"
+    }
+  },
+  "playback_speed": 1,
+  "cuts": 0,
+  "audio": false,
+  "capture": "Actual USB3.0 HDMI, scripted UI requests over physical 115200 UART; same-PC monotonic request/capture timestamps",
+  "optical_latency_measured": false,
+  "settings_window_prepared_before_capture": true,
+  "memo_file_isolated": true,
+  "home_process_and_window_reused_in_video": true,
+  "restored_default_catalog_and_view_zero": true,
+  "source_frames": 1601,
+  "source_capture_index": {
+    "path": "D:\\temp\\boayo-demo-video-20261201\\take04\\frame-index.json",
+    "bytes": 313449,
+    "sha256": "45b09cfbc7ddd973fb67930ff9cd8b9a6c29640ec61d38707f2396a07ca69b33"
+  },
+  "events": [
+    {
+      "key": "editor-open",
+      "requested": 8830.4927926,
+      "first_changed": 8833.3994099,
+      "final_visible": 8844.0126442,
+      "pc_to_first_ms": 2906.6172999991977,
+      "pc_to_final_ms": 13519.851600000038,
+      "changed_pixels": 44653,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 8115,
+      "required_distinct_frames": 3,
+      "roi": [
+        280,
+        165,
+        750,
+        475
+      ],
+      "board_accept_to_visible_us": null
+    },
+    {
+      "key": "typing",
+      "requested": 8848.9960206,
+      "first_changed": 8851.7766964,
+      "final_visible": 8851.7766964,
+      "pc_to_first_ms": 2780.6758000006084,
+      "pc_to_final_ms": 2780.6758000006084,
+      "changed_pixels": 13959,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 10532,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": null
+    },
+    {
+      "key": "save",
+      "requested": 8852.5905771,
+      "first_changed": 8853.4980447,
+      "final_visible": 8853.4980447,
+      "pc_to_first_ms": 907.4676000000181,
+      "pc_to_final_ms": 907.4676000000181,
+      "changed_pixels": 5946,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 5501,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": null
+    },
+    {
+      "key": "move-preview",
+      "requested": 8858.4395176,
+      "first_changed": 8858.8023975,
+      "final_visible": 8858.8023975,
+      "pc_to_first_ms": 362.8798999998253,
+      "pc_to_final_ms": 362.8798999998253,
+      "changed_pixels": 10472,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 5143,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": 148631
+    },
+    {
+      "key": "move-finish",
+      "requested": 8860.1509456,
+      "first_changed": 8861.4998067,
+      "final_visible": 8861.4998067,
+      "pc_to_first_ms": 1348.8610999993398,
+      "pc_to_final_ms": 1348.8610999993398,
+      "changed_pixels": 282349,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 13512,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": null
+    },
+    {
+      "key": "resize-preview",
+      "requested": 8865.8706993,
+      "first_changed": 8866.4008338,
+      "final_visible": 8866.4008338,
+      "pc_to_first_ms": 530.1345000007132,
+      "pc_to_final_ms": 530.1345000007132,
+      "changed_pixels": 226333,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 226293,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": 248015
+    },
+    {
+      "key": "resize-finish",
+      "requested": 8867.7130845,
+      "first_changed": 8868.9332498,
+      "final_visible": 8868.9332498,
+      "pc_to_first_ms": 1220.1653000010992,
+      "pc_to_final_ms": 1220.1653000010992,
+      "changed_pixels": 657420,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 16394,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": null
+    },
+    {
+      "key": "focus-editor",
+      "requested": 8875.6031506,
+      "first_changed": 8876.0112607,
+      "final_visible": 8876.0112607,
+      "pc_to_first_ms": 408.11009999924863,
+      "pc_to_final_ms": 408.11009999924863,
+      "changed_pixels": 197647,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 13480,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": null
+    },
+    {
+      "key": "focus-settings",
+      "requested": 8883.6708274,
+      "first_changed": 8884.6055017,
+      "final_visible": 8884.6055017,
+      "pc_to_first_ms": 934.6743000005517,
+      "pc_to_final_ms": 934.6743000005517,
+      "changed_pixels": 164109,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 17197,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": null
+    },
+    {
+      "key": "home-return",
+      "requested": 8887.2217469,
+      "first_changed": 8888.5455763,
+      "final_visible": 8888.5455763,
+      "pc_to_first_ms": 1323.8294000002497,
+      "pc_to_final_ms": 1323.8294000002497,
+      "changed_pixels": 41272,
+      "match_threshold": 0.03,
+      "foreground_threshold": 0.1,
+      "foreground_pixels": 10104,
+      "required_distinct_frames": 3,
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "board_accept_to_visible_us": null
+    }
+  ],
+  "scenes": [
+    {
+      "key": "intro",
+      "seconds": 1.4000015653437003e-06
+    },
+    {
+      "key": "home",
+      "seconds": 3.000242400001298
+    },
+    {
+      "key": "editor",
+      "seconds": 23.803524400000242
+    },
+    {
+      "key": "move",
+      "seconds": 30.643210400001408
+    },
+    {
+      "key": "resize",
+      "seconds": 38.79541000000063
+    },
+    {
+      "key": "windows",
+      "seconds": 46.33149880000019
+    },
+    {
+      "key": "focus",
+      "seconds": 51.110865300001024
+    },
+    {
+      "key": "return",
+      "seconds": 62.72947500000009
+    },
+    {
+      "key": "ending",
+      "seconds": 70.39814090000073
+    }
+  ],
+  "sources": [
+    {
+      "path": "D:\\temp\\boayo-demo-video-20261201\\record_demo.py",
+      "bytes": 7304,
+      "sha256": "a71051bccf9c7ee7770d2a844e84d56b1cf805aa1c4ba840787551998482d080"
+    },
+    {
+      "path": "D:\\temp\\boayo-demo-video-20261201\\render_demo.py",
+      "bytes": 9316,
+      "sha256": "b23fdb51a32e37e1996bb7e9a1fce869dcc46f994b226173a8962cd6e362b3da"
+    },
+    {
+      "path": "D:\\temp\\boayo-demo-video-20261201\\take04\\recording.json",
+      "bytes": 361371,
+      "sha256": "eab80b1683dee06f888cd20ec50c470aa9c1b5af64a04377d738c672a98b7762"
+    },
+    {
+      "path": "D:\\temp\\boayo-demo-video-20261201\\take04\\measurements.json",
+      "bytes": 164849,
+      "sha256": "8a6929e38c44f02bf46db438a488284bedf7a52021b93f0a735052d765e584fa"
+    },
+    {
+      "path": "D:\\temp\\boayo-demo-video-20261201\\final-home-state.json",
+      "bytes": 14071,
+      "sha256": "d3dceaecd7c550098d21b8534c63286b40c14bd0aa28559074b7da1f6fcf04f6"
+    }
+  ]
+}

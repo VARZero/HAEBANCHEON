@@ -24,7 +24,7 @@
  void ui_clear_preview(){if(preview.window){preview={};ui_mask_dirty=true;ui_dirty=true;}}
  void set_ui_view(double y,double p){
   if(view_yaw==y&&view_pitch==p)return;
-  view_yaw=y;view_pitch=p;view_axes=axes(y,p);ui_projection.reset();ui_transform.reset();ui_descriptors.clear();ui_inverses.clear();ui_samples.clear();ui_cold_view=true;ui_dirty=true;ui_layout_dirty=true;ui_mask_dirty=true;
+  view_yaw=y;view_pitch=p;view_axes=axes(y,p);ui_projection.reset();ui_transform.reset();ui_descriptors.clear();ui_inverses.clear();ui_samples.clear();ui_button_cache.clear();ui_cold_view=true;ui_dirty=true;ui_layout_dirty=true;ui_mask_dirty=true;
  }
  V ui_ray(int x,int y)const{
   static bool cached=!(getenv("TRIANGLE_MATH_OPT")&&std::string(getenv("TRIANGLE_MATH_OPT"))=="0");
@@ -111,9 +111,23 @@
   }
   return false;
  }
+ void ui_clip_button(UiPaint&p,const UiControl&button,unsigned tile){
+  auto &window=windows.at(button.window);auto content=window.plan.find(tile);
+  if(!window.has_content||content==window.plan.end())return;
+  const auto &d=content->second.descriptor;
+  for(unsigned word=0;word<32;word++){
+   uint32_t bits=p.mask[0][word]|p.mask[1][word]|p.mask[2][word];
+   while(bits){
+    unsigned b=__builtin_ctz(bits),cell=word*32+b,row=UiSamples::row(cell),col=(cell-row*row)/2,inv=(cell-row*row)&1;
+    std::array<int64_t,3> q{};for(unsigned k=0;k<3;k++)q[k]=int32_t(d[6+4*k])+int64_t(row)*int32_t(d[7+4*k])+int64_t(col)*int32_t(d[8+4*k])+int64_t(inv)*int32_t(d[9+4*k]);
+    if(covered(d,q))for(auto&m:p.mask)m[word]&=~(1u<<b);
+    bits&=bits-1;
+   }
+  }
+ }
  void ui_compose(Words& base,unsigned bank){
   double start=now();uint64_t phase=microseconds_now();ui_pick_us=0;
-  if(ui_layout_dirty){ui_button_cache.clear();ui_layout();ui_layout_dirty=false;ui_mask_dirty=true;}
+  if(ui_layout_dirty){ui_layout();ui_layout_dirty=false;ui_mask_dirty=true;}
   ui_layout_us=microseconds_now()-phase;phase=microseconds_now();auto &paint=ui_paints;
   if(ui_mask_dirty){paint.clear();
   for(auto&c:ui_controls){
@@ -135,8 +149,10 @@
     const auto &button=buttons.front();
     bool hover=pointer.visible&&std::abs(pointer.x-button.x)<=wm_controls::hit_radius&&std::abs(pointer.y-button.y)<=wm_controls::hit_radius;
     bool keyboard_focus=button.kind==1&&keyboard_close_window==button.window;
-    button_state=keyboard_focus?2:hover?(pointer.down?2:1):0;cached_button=&ui_button_cache[t];
-    if(cached_button->valid[button_state]){p=cached_button->paints[button_state];continue;}
+    button_state=keyboard_focus?2:hover?(pointer.down?2:1):0;
+    if(!ui_button_cache.count(t)&&ui_button_cache.size()==256)ui_button_cache.erase(ui_button_cache.begin());
+    cached_button=&ui_button_cache[t];cached_button->locate(button);
+    if(cached_button->valid[button_state]){p=cached_button->paints[button_state];ui_clip_button(p,button,t);++ui_button_mask_reused;continue;}
    }
 
    int x0=1280,y0=720,x1=-1,y1=-1;
@@ -170,18 +186,18 @@
      if(z<=0||u<0||v<0||u>z*1279||v>z*719)continue;
      auto near=[&](int px,int py){return u>=int64_t(px-12)*z&&u<=int64_t(px+12)*z&&v>=int64_t(py-12)*z&&v<=int64_t(py+12)*z;};
      bool relevant=pointer_tile&&near(pointer.x,pointer.y);for(auto&button:buttons)relevant|=u>=int64_t(button.x-19)*z&&u<=int64_t(button.x+19)*z&&v>=int64_t(button.y-19)*z&&v<=int64_t(button.y+19)*z;if(!relevant)continue;
-     x=int((u+z/2)/z);y=int((v+z/2)/z);
+     x=int(UiSamples::quotient(u+z/2,z));y=int(UiSamples::quotient(v+z/2,z));
     }
     int color=-1;
     for(auto&button:buttons){int dx=x-button.x,dy=y-button.y;
      // Mixed edge tiles may contain both app pixels and WM padding. Never
      // paint a button into a sample covered by the application's descriptor.
-     auto &window=windows.at(button.window);auto content=window.plan.find(t);
+     if(!cached_button){auto &window=windows.at(button.window);auto content=window.plan.find(t);
      if(window.has_content&&content!=window.plan.end()){
       auto &cd=content->second.descriptor;std::array<int64_t,3> q{};
       for(unsigned k=0;k<3;k++)q[k]=int32_t(cd[6+4*k])+int64_t(row)*int32_t(cd[7+4*k])+int64_t(c)*int32_t(cd[8+4*k])+inv*int64_t(int32_t(cd[9+4*k]));
       if(covered(cd,q))continue;
-     }
+     }}
      bool hover=std::abs(pointer.x-button.x)<=wm_controls::hit_radius&&std::abs(pointer.y-button.y)<=wm_controls::hit_radius&&pointer.visible;
      if(std::abs(dx)<=wm_controls::plate_radius&&std::abs(dy)<=wm_controls::plate_radius)color=0;
      bool keyboard_focus=button.kind==1&&keyboard_close_window==button.window;
@@ -195,7 +211,7 @@
     }
     if(color>=0)p.mask[color][cell/32]|=1u<<(cell%32);
    }}}
-   if(cached_button){cached_button->paints[button_state]=p;cached_button->valid[button_state]=true;}
+   if(cached_button){cached_button->paints[button_state]=p;cached_button->valid[button_state]=true;ui_clip_button(p,buttons.front(),t);++ui_button_mask_built;}
   }
   // A five-screen-pixel dot can fall between coarse triangle-cell centers.
   if(pointer.visible&&pointer.display&&!white&&near_tile<tiles){auto&p=paint[near_tile];uint32_t bit=1u<<(near_cell%32);p.mask[0][near_cell/32]&=~bit;p.mask[pointer.down?2:1][near_cell/32]|=bit;}

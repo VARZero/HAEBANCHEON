@@ -1,0 +1,27 @@
+{
+  "partial_8x8": {
+    "before_ms": 376.69699996709824,
+    "after_ms": 369.8280000090599,
+    "reduction_percent": 1.8234814608659722
+  },
+  "content_move": {
+    "before_ms": 1348.6680000424385,
+    "after_ms": 981.8989999890327,
+    "reduction_percent": 27.19490638480817
+  },
+  "content_resize": {
+    "before_ms": 1376.4500000476837,
+    "after_ms": 1236.6560000181198,
+    "reduction_percent": 10.156126268641874
+  },
+  "overlap_move": {
+    "before_ms": 2238.6139999628067,
+    "after_ms": 1415.6980000138283,
+    "reduction_percent": 36.760066718185925
+  },
+  "view_pose": {
+    "before_ms": 867.2409999966621,
+    "after_ms": 786.1150000095367,
+    "reduction_percent": 9.35449315558624
+  }
+}

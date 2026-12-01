@@ -1,0 +1,4 @@
+PASS_KEYBOARD_NAVIGATION real-TTY arrows Enter CRLF dedup disabled-target close Home-launcher captionless-home dashboard-icon TTY-restoration
+PASS_HOME_ACTIVATION: Home-centered child, direct gaze placement, ready-only Home dismissal, Home reuse, failed launch kept visible, explicit and atomic placement
+PASS_GAZE_FOCUS center-owner padding occlusion hide close empty-background component-retention hidden-pointer text-Enter-routing raise-on-focus stable-overlap bounded-latest-retry
+CONTROL_INTEGRATION_VALIDATION_PASS

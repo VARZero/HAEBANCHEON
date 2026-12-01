@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "host_ms": 93346.31,
+  "output": "/run/triangle-wm-runtime/triangle-app --rgb332 --demo > /tmp/2d5i-p\r\r\r\nreview-scene.log 2>&1 & echo $! > /tmp/2d5i-preview-scene.pid; n=60; while ! gre\r\r\r\np -q initial_content /tmp/2d5i-preview-scene.log; do n=$((n-1)); test \"$n\" -gt 0\r\r\r\n || break; sleep 1; done; kill -STOP $(cat /tmp/2d5i-preview-scene.pid); /run/tr\r\r\r\niangle-wm-runtime/triangle-input --marker-bench 8 > /tmp/2d5i-preview-bench.log \r\r\r\n2>&1; result=$?; echo \"$result\" > /tmp/2d5i-preview-bench.rc; kill -CONT $(cat /\r\r\r\ntmp/2d5i-preview-scene.pid); kill -TERM $(cat /tmp/2d5i-preview-scene.pid); test\r\r\r\n \"$result\" = 0; printf '\\nHB_0c81074c38:%s\\n' $?\r\r\n\r\r\nHB_0c81074c38:0\r\r\n"
+}

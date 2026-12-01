@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "host_ms": 33991.01,
+  "output": "verify=/tmp/verify-files-v25; wm=/usr/bin/triangle-boayo-fixed; inf\r\r\r\no=/etc/triangle-wm-build.json; \"$verify\" /tmp/triangle-boayo-v24 /data/tmp/boayo\r\r\r\n-v24-before-v25/wm && \"$verify\" /tmp/triangle-boayo-v25 \"$wm.next\" && mv \"$wm.ne\r\r\r\nxt\" \"$wm\" && cp /tmp/triangle-build-v25.json \"$info.next\" && chmod 644 \"$info.ne\r\r\r\nxt\" && \"$verify\" /tmp/triangle-build-v25.json \"$info.next\" && mv \"$info.next\" \"$\r\r\r\ninfo\" && sync && \"$verify\" \"$wm\" /run/triangle-wm-runtime/triangle-boayo-fixed &\r\r\r\n& echo V25_INSTALLED_AND_BYTE_VERIFIED; printf '\\nHB_f746625ad0:%s\\n' $?\r\r\nPASS_BLOCK_FILE_COMPARE\r\r\nPASS_BLOCK_FILE_COMPARE\r\r\nPASS_BLOCK_FILE_COMPARE\r\r\nPASS_BLOCK_FILE_COMPARE\r\r\nV25_INSTALLED_AND_BYTE_VERIFIED\r\r\n\r\r\nHB_f746625ad0:0\r\r\n"
+}

@@ -9,7 +9,14 @@ static bool ui_same_mask(const UiPaint&a,const UiPaint&b){
 struct UiStamp {unsigned tile=~0u,source=~0u,color=228;uint64_t version=0;UiPaint paint;};
 struct UiEdgeMask {std::array<uint32_t,3> exposed{};std::array<uint32_t,32> mask{};};
 struct UiPointer {int x=640,y=360;bool visible=true,down=false,display=true;};
-struct UiButtonCache {std::array<UiPaint,3> paints{};std::array<bool,3> valid{};};
+// Glyphs depend on screen placement, not on the moving window's content clip.
+// Keep unclipped variants; apply the latest content coverage before composing.
+struct UiButtonCache {
+ UiControl control{};std::array<UiPaint,3> paints{};std::array<bool,3> valid{};
+ void locate(const UiControl&c){
+  if(control.window!=c.window||control.kind!=c.kind||control.x!=c.x||control.y!=c.y||control.tile!=c.tile){control=c;valid={};}
+ }
+};
 
 struct UiPreview {int window=0;unsigned color=228;double yaw=0,pitch=0,width=0,height=0;std::vector<unsigned> footprint;std::map<unsigned,std::array<uint32_t,32>> masks;};
 struct MoveMarker {
