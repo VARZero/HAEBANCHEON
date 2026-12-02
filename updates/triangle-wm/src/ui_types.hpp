@@ -24,6 +24,7 @@ struct MoveMarker {
  unsigned tile=~0u,color=228;Words base,scratch;
  std::array<unsigned,2> bank_tiles{{~0u,~0u}};
  std::vector<unsigned> rim,last_rim;std::array<std::vector<unsigned>,2> bank_rims;
+ UiControl resize_control{};
  WindowTransform resize_transform;uint64_t rim_updates=0,resize_prepare_us=0;
  double target_yaw=0,target_pitch=0,target_width=0,target_height=0;
  std::array<uint8_t,4220> occluded{};

@@ -1,0 +1,224 @@
+{
+  "result": "PASS_BOARD_MOVING_RESIZE_CONTROL",
+  "original": {
+    "azimuth": -15.5,
+    "background_index": 255,
+    "controls_enabled": true,
+    "decorated": false,
+    "elevation": -6.25,
+    "generation": 9,
+    "height_deg": 20.0,
+    "mapped": true,
+    "padding_deg": 3.0,
+    "phase": "content",
+    "roll": 0.0,
+    "splash_index": 41,
+    "surface_height": 240,
+    "surface_width": 360,
+    "title": "BoAYO settings",
+    "width_deg": 28.0,
+    "window_id": 2
+  },
+  "pointer_done": {
+    "azimuth": -17.25,
+    "background_index": 255,
+    "controls_enabled": true,
+    "decorated": false,
+    "elevation": -5.0,
+    "generation": 13,
+    "height_deg": 17.5,
+    "mapped": true,
+    "padding_deg": 3.0,
+    "phase": "content",
+    "roll": 0.0,
+    "splash_index": 41,
+    "surface_height": 240,
+    "surface_width": 360,
+    "title": "BoAYO settings",
+    "width_deg": 24.25,
+    "window_id": 2
+  },
+  "keyboard_done": {
+    "azimuth": -16.25,
+    "background_index": 255,
+    "controls_enabled": true,
+    "decorated": false,
+    "elevation": -5.5,
+    "generation": 27,
+    "height_deg": 18.75,
+    "mapped": true,
+    "padding_deg": 3.0,
+    "phase": "content",
+    "roll": 0.0,
+    "splash_index": 41,
+    "surface_height": 240,
+    "surface_width": 360,
+    "title": "BoAYO settings",
+    "width_deg": 26.0,
+    "window_id": 2
+  },
+  "preview_work_delta": {
+    "plan_builds_total": 0,
+    "run_submissions_total": 0
+  },
+  "pointer_display_preserved": true,
+  "view_preserved": {
+    "yaw": -15.5,
+    "pitch": -6.25
+  },
+  "previews": {
+    "pointer_initial": {
+      "target": {
+        "azimuth": -15.5,
+        "elevation": -6.25,
+        "height_deg": 20.0,
+        "width_deg": 28.0
+      },
+      "resize_control": {
+        "tile": 69,
+        "visible": true,
+        "x": 989,
+        "y": 653
+      },
+      "resize_overlay_tiles": [
+        69
+      ]
+    },
+    "pointer_grown": {
+      "target": {
+        "azimuth": -14.25,
+        "elevation": -7.25,
+        "height_deg": 21.75,
+        "width_deg": 30.75
+      },
+      "resize_control": {
+        "tile": 70,
+        "visible": true,
+        "x": 1063,
+        "y": 632
+      },
+      "resize_overlay_tiles": [
+        70
+      ]
+    },
+    "pointer_smaller": {
+      "target": {
+        "azimuth": -17.25,
+        "elevation": -5.0,
+        "height_deg": 17.5,
+        "width_deg": 24.25
+      },
+      "resize_control": {
+        "tile": 60,
+        "visible": true,
+        "x": 936,
+        "y": 555
+      },
+      "resize_overlay_tiles": [
+        60
+      ]
+    },
+    "keyboard_initial": {
+      "target": {
+        "azimuth": -17.25,
+        "elevation": -5.0,
+        "height_deg": 17.5,
+        "width_deg": 24.25
+      },
+      "resize_control": {
+        "tile": 60,
+        "visible": true,
+        "x": 936,
+        "y": 555
+      },
+      "resize_overlay_tiles": [
+        60
+      ]
+    },
+    "keyboard_grown": {
+      "target": {
+        "azimuth": -15.5,
+        "elevation": -6.25,
+        "height_deg": 20.0,
+        "width_deg": 28.0
+      },
+      "resize_control": {
+        "tile": 69,
+        "visible": true,
+        "x": 989,
+        "y": 653
+      },
+      "resize_overlay_tiles": [
+        69
+      ]
+    },
+    "keyboard_smaller": {
+      "target": {
+        "azimuth": -16.25,
+        "elevation": -5.5,
+        "height_deg": 18.75,
+        "width_deg": 26.0
+      },
+      "resize_control": {
+        "tile": 60,
+        "visible": true,
+        "x": 936,
+        "y": 555
+      },
+      "resize_overlay_tiles": [
+        60
+      ]
+    }
+  },
+  "date": "2026-12-03",
+  "baseline_git": "4892043323e1dc27bfc34ffb5e537c5874c194ae",
+  "source_state": "uncommitted rectangle experiment + keyboard controls + moving resize handle",
+  "wm_pid": 412,
+  "home_pid": 415,
+  "window_shape": "rect",
+  "sd_image_built": false,
+  "power_cycle_tested": false,
+  "performance_comparison": false,
+  "deployment": {
+    "base_sha256": "f8035568633ce2c19bebd3cbbdb98570e1ea8f5c7331c6f61eedc8999c15de24",
+    "expected_binary_sha256": "888fe98c6ba22095ac4f6cb8db601b460a8e2b989893e9b4a5aebd7dc49df598",
+    "expected_binary_bytes": 2320028,
+    "output_fnv32": 1244196854,
+    "transport": {
+      "target": "/tmp/boayo-resize-handle-v29",
+      "sha256": "d39aa26df36d92ea9c9e38181fa82da7455c64f5cdd9f265c9c9f0e646bef5b5",
+      "bytes": 1126400,
+      "compressed_bytes": 473984,
+      "host_seconds": 271.8
+    },
+    "verification": [
+      "host delta roundtrip exact comparison",
+      "board reconstructed size and FNV32",
+      "board staged file byte comparison",
+      "board runtime file byte comparison"
+    ],
+    "board_final_sha256_calculated": false
+  },
+  "checks": [
+    "RV32 fixed-point WM build",
+    "full-cell resize glyph oracle across 28 changing footprints and alternating banks",
+    "full overlay cache eviction with protected frozen base",
+    "ASan+UBSan resize/move/cancel/occlusion/hidden-window restoration",
+    "75-frame normal control glyph oracle",
+    "keyboard controls and pointer solid resize: tile and rect",
+    "real TTY keyboard navigation",
+    "move-marker socket path and transform rollback",
+    "gaze focus",
+    "board pointer grow/shrink/release and keyboard grow/shrink/Enter; HDMI captures inspected"
+  ],
+  "source_sha256": {
+    "src/move_marker.inc": "6b5c69612105779999840024f4b68351c96eb7aecd59fd1bb3b0671405fc8ab0",
+    "src/ui_render.inc": "4e2c1dbcbd1ef9714bbcbc2feda208de97e838ab81b46cb1ed21defcffb2ddc3",
+    "src/ui_types.hpp": "118f27fc5a85d90f6becf0cdbad40f0997bf4282291a3c2c7089054b68d78778",
+    "src/content_render.inc": "8601638224c4302656396a8e29b22ec99d4cf249bf98887cb8f6b01cef2b80e4",
+    "src/triangle_wm.cpp": "32fe5f32750c18f303e121279d51ed5aeddf2eef10a195fda6a8c7d78ebe0422",
+    "src/keyboard_transform.inc": "519c2e7b649553fe6f44534759b9036c03c698c042c267c56a7ec702c6f8952b",
+    "tools/prepare_fixed.py": "8fcc7f6e3d47a44bbeb7217b89d733ff68ab0e1998938dad5aaf553439cc9bd4"
+  },
+  "evidence_local": "D:\\temp\\boayo-resize-handle-v29\\board"
+}

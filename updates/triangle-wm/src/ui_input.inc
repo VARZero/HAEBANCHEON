@@ -6,7 +6,7 @@
      Window proposed{};proposed.yaw=capture.yaw;proposed.pitch=capture.pitch;proposed.width=capture.width;proposed.height=capture.height;proposed.padding=engine->windows.at(capture.id).padding;
      auto first=engine->ui_ray(capture.x,capture.y),last=engine->ui_ray(x,y);
      if(capture.kind==2){
-      if(engine->tile_preview){auto target=angles(capture.target_ray);proposed.yaw=azimuth(target.first);proposed.pitch=std::clamp(target.second,-80.,80.);}
+      if(engine->tile_preview||keyboard_transform.active){auto target=angles(capture.target_ray);proposed.yaw=azimuth(target.first);proposed.pitch=std::clamp(target.second,-80.,80.);}
       else {auto from=angles(first),to=angles(last);proposed.yaw=azimuth(capture.yaw+azimuth(to.first-from.first));proposed.pitch=std::clamp(capture.pitch+to.second-from.second,-80.,80.);}
      }
      else {
@@ -33,7 +33,7 @@
   return proposed;
  }
  uint64_t last_input_us=0;
- void cancel_input(){engine->ui_clear_preview();engine->marker_cancel();capture={};engine->pointer.down=false;engine->ui_dirty=true;engine->ui_mask_dirty=true;}
+ void cancel_input(){keyboard_transform={};engine->ui_clear_preview();engine->marker_cancel();capture={};engine->pointer.down=false;engine->ui_dirty=true;engine->ui_mask_dirty=true;}
  bool update_marker(int x,int y){
   if(capture.kind==2){capture.target_ray=capture.center_plane+(engine->ui_ray(x,y)-capture.press_ray);return engine->marker_update(engine->ui_pick_ray(capture.target_ray));}
   if(x==capture.preview_x&&y==capture.preview_y)return false;
@@ -45,7 +45,7 @@
  J input_status(){
   J controls=J::array();for(auto&c:engine->ui_controls)controls.push_back(json_object("window_id",c.window,"action",c.kind==1?"close":c.kind==2?"move":"resize","x",c.x,"y",c.y,"tile",c.tile,"hit_size",wm_controls::hit_size,"icon_size",wm_controls::icon_size));
   auto preview=json_object("active",engine->preview.window!=0,"window_id",engine->preview.window,"outline_tiles",engine->preview.masks.size(),"splash_index",engine->preview.color,"mode","outline");
-  if(engine->tile_preview){preview=engine->marker_report();preview["outline_tiles"]=0;}
+  if(engine->tile_preview||keyboard_transform.active){preview=engine->marker_report();preview["outline_tiles"]=0;}
   J colors=J::array();for(int id:engine->order){const auto&w=engine->windows.at(id);colors.push_back(json_object("window_id",id,"background_index",w.color,"splash_index",w.splash_color));}
   return json_object("generation",generation,"x",engine->pointer.x,"y",engine->pointer.y,"visible",engine->pointer.visible&&engine->pointer.display,"display_enabled",engine->pointer.display,"pointer_drawn",engine->pointer.visible&&engine->pointer.display&&(!engine->move_marker.active||engine->move_marker.committing),"pressed",engine->pointer.down,"captured_window",capture.id,"controls",controls,"window_colors",colors,"layout","split","commit_on_release",true,"fast_motion",!wire::json_mode(),"preview",preview,"transform",transform_status());
  }
@@ -53,6 +53,7 @@
   require(p.control,"input requires control socket");require(engine->ui_enabled,"interactive mode disabled");
   if(op=="input_status")return input_status();
   if(op=="input_nav")return navigation_request(a);
+  if(op=="input_button"&&keyboard_transform.active){cancel_input();changed(false,false);}
   require(capture.owner<0||capture.owner==p.fd,"pointer captured by another input connection");
   if(op=="input_text"||op=="input_key")return app_keyboard(op,a);
   if(op=="input_colors"){

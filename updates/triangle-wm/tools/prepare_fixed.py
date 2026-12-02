@@ -7,7 +7,7 @@ import argparse,re,shutil
 from pathlib import Path
 ap=argparse.ArgumentParser();ap.add_argument('output',type=Path);a=ap.parse_args()
 src=Path(__file__).resolve().parents[1]/'src';a.output.mkdir(parents=True,exist_ok=True)
-files=['triangle_wm.cpp','boayo_service.cpp','app_input.inc','launch_policy.inc','ui_input.inc','ui_render.inc','content_render.inc','move_marker.inc','move_commit.inc','ui_types.hpp','window_transform.hpp','boayo_app.cpp','input_client.cpp']
+files=['triangle_wm.cpp','boayo_service.cpp','app_input.inc','launch_policy.inc','keyboard_transform.inc','ui_input.inc','ui_render.inc','content_render.inc','rect_scene.inc','move_marker.inc','move_commit.inc','ui_types.hpp','window_transform.hpp','boayo_app.cpp','input_client.cpp']
 for p in src.iterdir():
  if p.is_file():shutil.copyfile(p,a.output/p.name)
 for name in files:
@@ -37,7 +37,7 @@ for name in files:
   s=s.replace(' bool mock;int fd=', ' bool publish_copy=false;bool mock;int fd=')
   s=s.replace('  if(const char *v=getenv("TRIANGLE_UI_DELTA"))', '  publish_copy=!(getenv("TRIANGLE_PUBLISH_COPY")&&std::string(getenv("TRIANGLE_PUBLISH_COPY"))=="0");\n  if(const char *v=getenv("TRIANGLE_UI_DELTA"))')
   s=s.replace('else if(op==BO_PUBLISH)', 'else if(op==BO_PUBLISH||op==BO_PUBLISH_COPY)')
- if name in ['content_render.inc','move_marker.inc']:s=s.replace('call(BO_PUBLISH,&p);','call(publish_copy?BO_PUBLISH_COPY:BO_PUBLISH,&p);')
+ if name in ['content_render.inc','rect_scene.inc','move_marker.inc']:s=s.replace('call(BO_PUBLISH,&p);','call(publish_copy?BO_PUBLISH_COPY:BO_PUBLISH,&p);')
  if name=='boayo_service.cpp':
   s=s.replace('{"renderer","triangle"}', '{"renderer","triangle"},{"numeric_format","fixed-q24"},{"angle_step_q2",1},{"wire_version","BWM1"}')
   s=s.replace('Engine::validate(w);','Engine::validate(w);Engine::quantize(w);').replace('Engine::validate(bounds);','Engine::validate(bounds);Engine::quantize(bounds);')

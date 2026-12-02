@@ -1,0 +1,481 @@
+{
+  "result": "PASS_V26_BOARD_HOME_CENTER_AND_FIRST_CONTENT_HANDOFF",
+  "created_kst": "2026-12-02T21:52:14.451877+09:00",
+  "source_commit": "4892043323e1dc27bfc34ffb5e537c5874c194ae",
+  "board_contacted": true,
+  "hardware_tested": true,
+  "hdmi_visually_verified": true,
+  "sd_image_created": false,
+  "power_cycle_boot_tested": false,
+  "wm_restarted": true,
+  "persistent_sd_binaries_replaced": true,
+  "binaries": {
+    "triangle-boayo-fixed": "140149d15c339d32a6f8dd6d182bdefda0824d47815a09834b09d495d69f72dc",
+    "triangle-examples": "c976517c2f4f7dd0911568c152e59fa1563e61f5722af8c2771916421032e48e"
+  },
+  "wm_pid_before": 93,
+  "wm_pid_after": 157,
+  "home_pid_after": 160,
+  "backup_suffix": ".pre-v26-4892043",
+  "unchanged": [
+    "kernel",
+    "FPGA bitstream",
+    "SDK library",
+    "app catalog",
+    "saved documents"
+  ],
+  "transfer": {
+    "target": "/tmp/boayo-v26-package",
+    "sha256": "5e488075e2b13682f6e5a29da0bed7159ecbc63bf0a4842b12a3d34a36465934",
+    "bytes": 4495360,
+    "verified_by_monitor_event": {
+      "id": 14131,
+      "time": "21:44:19.366",
+      "kind": "info",
+      "text": "보드 SHA-256 일치: 5e488075e2b13682f6e5a29da0bed7159ecbc63bf0a4842b12a3d34a36465934"
+    },
+    "http_client_timeout_after_transfer": true
+  },
+  "installation": {
+    "stage-extract": {
+      "rc": 0,
+      "host_ms": 9745.67
+    },
+    "stage-triangle-boayo-fixed": {
+      "rc": 0,
+      "host_ms": 16579.71
+    },
+    "stage-triangle-examples": {
+      "rc": 0,
+      "host_ms": 18724.78
+    },
+    "stop-old-wm": {
+      "rc": 0,
+      "host_ms": 17582.82
+    },
+    "install-start": {
+      "rc": 0,
+      "host_ms": 105672.44
+    },
+    "verify-runtime-triangle-boayo-fixed": {
+      "rc": 0,
+      "host_ms": 10553.55
+    },
+    "verify-runtime-triangle-examples": {
+      "rc": 0,
+      "host_ms": 8933.53
+    }
+  },
+  "samples": [
+    {
+      "case": 1,
+      "home_center": [
+        9,
+        3.5
+      ],
+      "launch_view": [
+        15,
+        -0.5
+      ],
+      "app_center": [
+        9.0,
+        3.5
+      ],
+      "home_id": 1,
+      "app_id": 2,
+      "home_hidden": true,
+      "early_home_visible": true,
+      "early_phases": [
+        {
+          "title": "BoAYO launcher",
+          "phase": "content"
+        }
+      ],
+      "host_seconds_to_observed_content": 21.835778600000594,
+      "capture": {
+        "capture_sequence": 82422,
+        "capture_monotonic": 4607.6159771
+      },
+      "early_capture": {
+        "capture_sequence": 81809,
+        "capture_monotonic": 4587.1816268
+      }
+    },
+    {
+      "case": 2,
+      "home_center": [
+        -10.25,
+        4.5
+      ],
+      "launch_view": [
+        -4.25,
+        1.5
+      ],
+      "app_center": [
+        -10.25,
+        4.5
+      ],
+      "home_id": 1,
+      "app_id": 3,
+      "home_hidden": true,
+      "early_home_visible": true,
+      "early_phases": [
+        {
+          "title": "BoAYO launcher",
+          "phase": "content"
+        }
+      ],
+      "host_seconds_to_observed_content": 21.442274500000167,
+      "capture": {
+        "capture_sequence": 83358,
+        "capture_monotonic": 4638.8211048
+      },
+      "early_capture": {
+        "capture_sequence": 82752,
+        "capture_monotonic": 4618.6231969
+      }
+    }
+  ],
+  "loading_home_visible_states": [
+    {
+      "activation": {
+        "epoch": 2,
+        "last_launch_error": "",
+        "launch_contexts": 1,
+        "policy": "wm-managed"
+      },
+      "focused_window": 2,
+      "generation": 5,
+      "windows": [
+        {
+          "azimuth": 9.0,
+          "background_index": 255,
+          "controls_enabled": false,
+          "decorated": false,
+          "elevation": 3.5,
+          "generation": 5,
+          "height_deg": 18.0,
+          "mapped": true,
+          "padding_deg": 2.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO launcher",
+          "width_deg": 26.0,
+          "window_id": 1
+        },
+        {
+          "azimuth": 9.0,
+          "background_index": 255,
+          "controls_enabled": true,
+          "decorated": false,
+          "elevation": 3.5,
+          "generation": 5,
+          "height_deg": 20.0,
+          "mapped": true,
+          "padding_deg": 3.0,
+          "phase": "splash",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO settings",
+          "width_deg": 28.0,
+          "window_id": 2
+        }
+      ]
+    },
+    {
+      "activation": {
+        "epoch": 2,
+        "last_launch_error": "",
+        "launch_contexts": 1,
+        "policy": "wm-managed"
+      },
+      "focused_window": 2,
+      "generation": 7,
+      "windows": [
+        {
+          "azimuth": 9.0,
+          "background_index": 255,
+          "controls_enabled": false,
+          "decorated": false,
+          "elevation": 3.5,
+          "generation": 7,
+          "height_deg": 18.0,
+          "mapped": true,
+          "padding_deg": 2.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO launcher",
+          "width_deg": 26.0,
+          "window_id": 1
+        },
+        {
+          "azimuth": 9.0,
+          "background_index": 255,
+          "controls_enabled": true,
+          "decorated": false,
+          "elevation": 3.5,
+          "generation": 7,
+          "height_deg": 20.0,
+          "mapped": true,
+          "padding_deg": 3.0,
+          "phase": "background",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO settings",
+          "width_deg": 28.0,
+          "window_id": 2
+        }
+      ]
+    },
+    {
+      "activation": {
+        "epoch": 4,
+        "last_launch_error": "",
+        "launch_contexts": 2,
+        "policy": "wm-managed"
+      },
+      "focused_window": 3,
+      "generation": 11,
+      "windows": [
+        {
+          "azimuth": -10.25,
+          "background_index": 255,
+          "controls_enabled": false,
+          "decorated": false,
+          "elevation": 4.5,
+          "generation": 11,
+          "height_deg": 18.0,
+          "mapped": true,
+          "padding_deg": 2.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO launcher",
+          "width_deg": 26.0,
+          "window_id": 1
+        },
+        {
+          "azimuth": -10.25,
+          "background_index": 255,
+          "controls_enabled": true,
+          "decorated": false,
+          "elevation": 4.5,
+          "generation": 11,
+          "height_deg": 20.0,
+          "mapped": true,
+          "padding_deg": 3.0,
+          "phase": "splash",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO settings",
+          "width_deg": 28.0,
+          "window_id": 3
+        }
+      ]
+    },
+    {
+      "activation": {
+        "epoch": 4,
+        "last_launch_error": "",
+        "launch_contexts": 2,
+        "policy": "wm-managed"
+      },
+      "focused_window": 3,
+      "generation": 13,
+      "windows": [
+        {
+          "azimuth": -10.25,
+          "background_index": 255,
+          "controls_enabled": false,
+          "decorated": false,
+          "elevation": 4.5,
+          "generation": 13,
+          "height_deg": 18.0,
+          "mapped": true,
+          "padding_deg": 2.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO launcher",
+          "width_deg": 26.0,
+          "window_id": 1
+        },
+        {
+          "azimuth": -10.25,
+          "background_index": 255,
+          "controls_enabled": true,
+          "decorated": false,
+          "elevation": 4.5,
+          "generation": 13,
+          "height_deg": 20.0,
+          "mapped": true,
+          "padding_deg": 3.0,
+          "phase": "background",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO settings",
+          "width_deg": 28.0,
+          "window_id": 3
+        }
+      ]
+    }
+  ],
+  "first_content_states": [
+    {
+      "activation": {
+        "epoch": 2,
+        "last_launch_error": "",
+        "launch_contexts": 1,
+        "policy": "wm-managed"
+      },
+      "focused_window": 2,
+      "generation": 7,
+      "windows": [
+        {
+          "azimuth": 9.0,
+          "background_index": 255,
+          "controls_enabled": false,
+          "decorated": false,
+          "elevation": 3.5,
+          "generation": 7,
+          "height_deg": 18.0,
+          "mapped": false,
+          "padding_deg": 2.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO launcher",
+          "width_deg": 26.0,
+          "window_id": 1
+        },
+        {
+          "azimuth": 9.0,
+          "background_index": 255,
+          "controls_enabled": true,
+          "decorated": false,
+          "elevation": 3.5,
+          "generation": 7,
+          "height_deg": 20.0,
+          "mapped": true,
+          "padding_deg": 3.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO settings",
+          "width_deg": 28.0,
+          "window_id": 2
+        }
+      ]
+    },
+    {
+      "activation": {
+        "epoch": 4,
+        "last_launch_error": "",
+        "launch_contexts": 2,
+        "policy": "wm-managed"
+      },
+      "focused_window": 3,
+      "generation": 14,
+      "windows": [
+        {
+          "azimuth": -10.25,
+          "background_index": 255,
+          "controls_enabled": false,
+          "decorated": false,
+          "elevation": 4.5,
+          "generation": 14,
+          "height_deg": 18.0,
+          "mapped": false,
+          "padding_deg": 2.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO launcher",
+          "width_deg": 26.0,
+          "window_id": 1
+        },
+        {
+          "azimuth": -10.25,
+          "background_index": 255,
+          "controls_enabled": true,
+          "decorated": false,
+          "elevation": 4.5,
+          "generation": 14,
+          "height_deg": 20.0,
+          "mapped": true,
+          "padding_deg": 3.0,
+          "phase": "content",
+          "roll": 0.0,
+          "splash_index": 41,
+          "surface_height": 240,
+          "surface_width": 360,
+          "title": "BoAYO settings",
+          "width_deg": 28.0,
+          "window_id": 3
+        }
+      ]
+    }
+  ],
+  "final_state": {
+    "activation": {
+      "epoch": 5,
+      "last_launch_error": "",
+      "launch_contexts": 2,
+      "policy": "wm-managed"
+    },
+    "focused_window": 1,
+    "generation": 16,
+    "windows": [
+      {
+        "azimuth": 0.25,
+        "background_index": 255,
+        "controls_enabled": false,
+        "decorated": false,
+        "elevation": -0.75,
+        "generation": 16,
+        "height_deg": 18.0,
+        "mapped": true,
+        "padding_deg": 2.0,
+        "phase": "content",
+        "roll": 0.0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO launcher",
+        "width_deg": 26.0,
+        "window_id": 1
+      }
+    ]
+  },
+  "artifacts_sha256": {
+    "images\\wm-policy-v26-case1-home-offset.jpg": "cb5f192d178fd2efca7b3f2da7b252ae330af758aa0b1991d5f207718f2acdf9",
+    "images\\wm-policy-v26-case1-settings-content.jpg": "5c2b5b612578e55e9b5f389123299e9eceb5e3fbf71b2122e818947b42edda29",
+    "images\\wm-policy-v26-final-home.jpg": "c02e90e9e941be670ce1ce50bd8036f4477db1f76aa7962cfa62aa3671490e9f"
+  },
+  "local_evidence": "D:\\temp\\boayo-wm-policy-v26\\board",
+  "scope_ko": "실제 보드에서 WM과 기본 앱을 교체하고 재시작했다. UART 상태와 USB HDMI로 홈 기준 창 배치·로딩 중 홈 유지·첫 콘텐츠 후 홈 숨김·같은 홈 복귀를 확인했다. 호스트 관측 시간은 UART·간헐적 상태 조회·캡처를 포함하며 입력 지연이나 렌더링 성능 비교 수치가 아니다. 커널 재부팅·전원 재인가·새 SD 이미지 제작·보드 SDK 라이브러리 교체는 하지 않았다."
+}

@@ -62,6 +62,7 @@ struct Server {
 #include "launch_policy.inc"
 #include "app_input.inc"
 #include "ui_input.inc"
+#include "keyboard_transform.inc"
 #include "keyboard_navigation.inc"
 #include "input_mailbox.inc"
 
@@ -117,7 +118,7 @@ struct Server {
       "padding_deg",coordinate(w.padding),"background_index",w.color,"splash_index",w.splash_color,"phase",w.splash_pending?"splash":(w.shell_pending||!w.plan_ready)?"background":"content","mapped",w.visible,"decorated",false,"controls_enabled",w.controls_enabled,"generation",generation);
   }
   void erase(int id) {
-    focus_targets.erase(id);if(nav_window==id){nav_window=0;nav_target.clear();engine->keyboard_close_window=0;engine->ui_mask_dirty=true;}
+    focus_targets.erase(id);if(nav_window==id){nav_window=0;nav_target.clear();engine->keyboard_close_window=engine->keyboard_operation_window=engine->keyboard_operation_kind=0;engine->ui_mask_dirty=true;}
     if(pending_transform){pending_transform.reset();transform_phase="failed";transform_error="scene changed before transform publication";}
     if(transform_rollback)rollback_transform("scene changed before transform publication");
     if(capture.id==id||engine->move_marker.active)cancel_input();
@@ -152,6 +153,7 @@ struct Server {
     if(op.rfind("input_",0)==0)return input(p,op,a);
     if(op=="set_focusables")return register_focusables(p,a);
     if(op=="navigation_status"){require(p.control,"control connection required");return navigation_status();}
+    if(op=="set_window_shape"){require(p.control,"shape requires control socket");engine->window_shape(a.at("shape").get<std::string>());changed();return json_object("shape",engine->rect_windows?"rect":"tile","generation",generation);}
     if(op=="app_catalog")return catalog();
     if(op=="launch_app")return launch_app(p,a);
     if(op=="launch_status"){auto id=a.at("launch_id").get<uint64_t>();require(launches.count(id),"launch not found");return launch_description(launches.at(id));}
@@ -190,7 +192,7 @@ struct Server {
       J list=J::array(); for(int id:engine->order) list.push_back(description(id));
       return {{"windows",list},{"generation",generation},{"focused_window",focused},
         {"activation",{{"policy","wm-managed"},{"epoch",activation_epoch},{"last_launch_error",last_launch_error},{"launch_contexts",launches.size()}}},
-        {"service",{{"phase","ready"},{"renderer","triangle"},{"mock",engine->mock}}},
+        {"service",{{"phase","ready"},{"renderer","triangle"},{"window_shape",engine->rect_windows?"rect":"tile"},{"mock",engine->mock}}},
         {"performance",{{"rendered_generation",presented},{"feedback_generation",feedback},{"shell_publications",shell_publications},{"last_shell_render",last_shell_render},{"publications",engine->commits},{"content_batches",content_batches},{"content_updates",content_updates},{"coalesced_updates",coalesced_updates},{"last_content_batch",last_content_batch},{"last_render",last_render}}}};
     }
     if(op=="app_events" || op=="poll_events"){
@@ -203,7 +205,7 @@ struct Server {
       double y=a.value("yaw",0.), pi=a.value("pitch",0.);
       require(a.value("roll",0.)==0.,"view roll is not supported");
       require(std::isfinite(y)&&std::abs(y)<=180&&std::isfinite(pi)&&std::abs(pi)<=85,"view bounds");
-      if(capture.owner>=0){cancel_input();changed(false,false);}
+      if(capture.owner>=0||keyboard_transform.active){cancel_input();changed(false,false);}
       apply_pending_content();
       if(engine->active<0)present();
       auto result=engine->operate({{"op","pose"},{"yaw",y},{"pitch",pi}});
@@ -213,7 +215,7 @@ struct Server {
       require(p.control && engine->active>=0,"pose_sweep requires internal control and a scene");
       unsigned count=a.value("samples",61u);double amplitude=a.value("amplitude",8.);
       require(count>=3&&count<=361&&std::isfinite(amplitude)&&amplitude>=0&&amplitude<=30,"pose sweep bounds");
-      if(capture.owner>=0){cancel_input();changed(false,false);}
+      if(capture.owner>=0||keyboard_transform.active){cancel_input();changed(false,false);}
       apply_pending_content();auto q=a; q["op"]="pose_sweep"; auto result=engine->operate(q); yaw=pitch=0;focus_at_view_center(); return result;
     }
     if(op=="snapshot") { require(p.control,"internal operation"); return engine->snapshot(); }
@@ -470,7 +472,7 @@ struct Server {
     std::cout<<"TRIANGLE_BOAYO_READY "<<path<<std::endl;
     while(!stopping) {
       reap_home();reap_launches();
-      if(capture.owner>=0&&microseconds_now()-last_input_us>30000000){cancel_input();changed(false,false);}
+      if((capture.owner>=0||keyboard_transform.active)&&microseconds_now()-last_input_us>30000000){cancel_input();changed(false,false);}
       unsigned budget=32;
       for(unsigned pass=0;pass<4&&budget&&!stopping;pass++)if(!pump(dirty||pending_input.owner>=0||pass!=0,budget))break;
       apply_pending_input();

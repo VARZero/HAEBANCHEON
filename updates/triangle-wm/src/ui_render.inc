@@ -67,8 +67,26 @@
   if(z<=0)return {-10000,-10000};
   return {int(u/z),int(v/z)};
  }
+ bool resize_handle_preview()const{return move_marker.active&&move_marker.frozen&&move_marker.kind==3&&!move_marker.committing;}
+ bool resize_handle(const UiControl&c)const{return resize_handle_preview()&&c.window==move_marker.window&&c.kind==3;}
+ bool ui_button_visible(const UiControl&c,unsigned t)const{return resize_handle(c)?!move_marker.occluded[t]:planned_owner[t]==c.window;}
+ UiControl resize_preview_control(){
+  auto&m=move_marker;const auto&tr=m.resize_transform;int32_t a[3][3];
+  for(int j=0;j<3;j++)for(int k=0;k<3;k++)a[j][k]=std::lround(tr.ax[j][k]*8192);
+  int tx=int(tr.tx*2048),ty=int(tr.ty*2048),pad=std::max(80,int(windows.at(m.window).padding*72));
+  unsigned best=tiles;int64_t score=INT64_MAX;
+  for(unsigned t:m.rim){
+   if(m.occluded[t])continue;
+   int64_t b[3]{};for(int j=0;j<3;j++)for(int k=0;k<3;k++)b[j]+=int64_t(a[j][k])*(int64_t(tile_vertex[t][0][k])+tile_vertex[t][1][k]+tile_vertex[t][2][k]);
+   if(b[0]<=0)continue;int x=int(b[1]*4096/b[0]),y=int(b[2]*4096/b[0]);if(y>=-ty||x<tx/2)continue;
+   int64_t dx=x-tx,dy=y+ty+pad,s=dx*dx+dy*dy;
+   if(s<score){auto [px,py]=ui_center(t);if(px<24||px>1255||py<24||py>695)continue;score=s;best=t;}
+  }
+  if(best==tiles)return {};auto [x,y]=ui_center(best);return {m.window,3,x,y,best};
+ }
  void ui_layout(){
   ui_controls.clear();
+  if(resize_handle_preview()){move_marker.resize_control=windows.at(move_marker.window).controls_enabled?resize_preview_control():UiControl{};if(move_marker.resize_control.window)ui_controls.push_back(move_marker.resize_control);return;}
   for(int id:order){auto&w=windows.at(id);if(!w.visible||!w.controls_enabled||(move_marker.active&&move_marker.kind==3&&!move_marker.committing&&id==move_marker.window))continue;
    int32_t a[3][3];for(int j=0;j<3;j++)for(int k=0;k<3;k++)a[j][k]=std::lround(w.transform.ax[j][k]*8192);
    int tx=int(w.transform.tx*2048),ty=int(w.transform.ty*2048),pad=std::max(80,int(w.padding*72));
@@ -112,6 +130,7 @@
   return false;
  }
  void ui_clip_button(UiPaint&p,const UiControl&button,unsigned tile){
+  if(resize_handle(button))return;
   auto &window=windows.at(button.window);auto content=window.plan.find(tile);
   if(!window.has_content||content==window.plan.end())return;
   const auto &d=content->second.descriptor;
@@ -132,7 +151,7 @@
   if(ui_mask_dirty){paint.clear();
   for(auto&c:ui_controls){
    std::set<unsigned> nearby{c.tile};for(auto&edge:tile_neighbors[c.tile]){nearby.insert(edge[0]);if(edge[1]!=65535)nearby.insert(edge[1]);}
-   for(unsigned t:nearby)if(t<tiles&&planned_owner[t]==c.window&&affected(ui_descriptor(t),{c.x-19,c.y-19,39,39}))paint[t];
+   for(unsigned t:nearby)if(t<tiles&&ui_button_visible(c,t)&&affected(ui_descriptor(t),{c.x-19,c.y-19,39,39}))paint[t];
   }
   std::set<unsigned> cursor;
   if(pointer.visible&&pointer.display&&(!move_marker.active||move_marker.committing)){uint64_t pick_start=microseconds_now();unsigned t=ui_pick(pointer.x,pointer.y);ui_pick_us=microseconds_now()-pick_start;if(t<tiles)cursor.insert(t);
@@ -142,13 +161,13 @@
   int nearest=INT_MAX;unsigned near_tile=tiles,near_cell=0;bool white=false;
   for(auto &[t,p]:paint){if(input_checkpoint)input_checkpoint(false);auto&d=ui_descriptor(t);
    bool pointer_tile=pointer.visible&&pointer.display&&cursor.count(t)&&affected(d,{pointer.x-12,pointer.y-12,25,25});
-   std::vector<UiControl> buttons;for(auto&c:ui_controls)if(planned_owner[t]==c.window&&affected(d,{c.x-19,c.y-19,39,39}))buttons.push_back(c);
+   std::vector<UiControl> buttons;for(auto&c:ui_controls)if(ui_button_visible(c,t)&&affected(d,{c.x-19,c.y-19,39,39}))buttons.push_back(c);
    if(!pointer_tile&&buttons.empty())continue;
    UiButtonCache *cached_button=nullptr;unsigned button_state=0;
    if(!pointer_tile&&buttons.size()==1){
     const auto &button=buttons.front();
     bool hover=pointer.visible&&std::abs(pointer.x-button.x)<=wm_controls::hit_radius&&std::abs(pointer.y-button.y)<=wm_controls::hit_radius;
-    bool keyboard_focus=button.kind==1&&keyboard_close_window==button.window;
+    bool keyboard_focus=keyboard_selected(button);
     button_state=keyboard_focus?2:hover?(pointer.down?2:1):0;
     if(!ui_button_cache.count(t)&&ui_button_cache.size()==256)ui_button_cache.erase(ui_button_cache.begin());
     cached_button=&ui_button_cache[t];cached_button->locate(button);
@@ -192,7 +211,7 @@
     for(auto&button:buttons){int dx=x-button.x,dy=y-button.y;
      // Mixed edge tiles may contain both app pixels and WM padding. Never
      // paint a button into a sample covered by the application's descriptor.
-     if(!cached_button){auto &window=windows.at(button.window);auto content=window.plan.find(t);
+     if(!cached_button&&!resize_handle(button)){auto &window=windows.at(button.window);auto content=window.plan.find(t);
      if(window.has_content&&content!=window.plan.end()){
       auto &cd=content->second.descriptor;std::array<int64_t,3> q{};
       for(unsigned k=0;k<3;k++)q[k]=int32_t(cd[6+4*k])+int64_t(row)*int32_t(cd[7+4*k])+int64_t(c)*int32_t(cd[8+4*k])+inv*int64_t(int32_t(cd[9+4*k]));
@@ -200,9 +219,9 @@
      }}
      bool hover=std::abs(pointer.x-button.x)<=wm_controls::hit_radius&&std::abs(pointer.y-button.y)<=wm_controls::hit_radius&&pointer.visible;
      if(std::abs(dx)<=wm_controls::plate_radius&&std::abs(dy)<=wm_controls::plate_radius)color=0;
-     bool keyboard_focus=button.kind==1&&keyboard_close_window==button.window;
+     bool keyboard_focus=keyboard_selected(button);
      bool ink=wm_controls::ink(button.kind,dx,dy)||((hover||keyboard_focus)&&std::max(std::abs(dx),std::abs(dy))==17);
-     if(ink)color=(hover&&pointer.down)||(button.kind==1&&keyboard_close_window==button.window)?2:1;
+     if(ink)color=(hover&&pointer.down)||(keyboard_selected(button))?2:1;
     }
     if(pointer_tile){int dx=x-pointer.x,dy=y-pointer.y,dist=dx*dx+dy*dy;
      if(dist<nearest){nearest=dist;near_tile=t;near_cell=cell;}
@@ -227,13 +246,17 @@
   std::array<bool,256> used{};for(auto&[t,s]:ui_slots)used[s]=true;
   ui_metadata=base;std::vector<bo_batch_entry> ops;
   ui_rebuilt=ui_incremental=ui_reused=ui_written_cells=ui_restored_cells=ui_copy_bytes=0;
+  // Preview overlays have their own slots: frozen base UI must remain immutable.
+  bool handle=resize_handle_preview();std::array<bool,256> protected_slots{};
+  if(handle)for(unsigned t=0;t<tiles;t++){unsigned source=move_marker.base[256+t];if(source!=UINT32_MAX&&source%1024==0&&source/1024>=tiles-256&&source/1024<tiles)protected_slots[source/1024-(tiles-256)]=true;}
   for(auto &[t,p]:paint){
    if(input_checkpoint)input_checkpoint(false);
-   if(!ui_slots.count(t)){
-    if(ui_slots.size()==256){auto evict=ui_slots.begin();while(evict!=ui_slots.end()&&paint.count(evict->first))++evict;require(evict!=ui_slots.end(),"overlay eviction");used[evict->second]=false;ui_slots.erase(evict);}
-    unsigned s=0;while(s<256&&used[s])s++;require(s<256,"overlay slot");ui_slots[t]=s;used[s]=true;
+   unsigned key=t+(handle?tiles:0);
+   if(!ui_slots.count(key)){
+    if(ui_slots.size()==256){auto evict=ui_slots.begin();while(evict!=ui_slots.end()&&(protected_slots[evict->second]||(evict->first>=(handle?tiles:0)&&evict->first<(handle?2*tiles:tiles)&&paint.count(evict->first-(handle?tiles:0)))))++evict;require(evict!=ui_slots.end(),"overlay eviction");used[evict->second]=false;ui_slots.erase(evict);}
+    unsigned s=0;while(s<256&&used[s])s++;require(s<256,"overlay slot");ui_slots[key]=s;used[s]=true;
    }
-   unsigned slot=ui_slots.at(t),payload=tiles-256+slot,source=base[256+t];
+   unsigned slot=ui_slots.at(key),payload=tiles-256+slot,source=base[256+t];
    auto &stamp=ui_stamps[bank][slot];uint64_t version=planned_version[t];
    bool same_base=stamp.tile==t&&stamp.source==source&&stamp.version==version;
    if(same_base&&stamp.color==preview.color&&ui_same_mask(stamp.paint,p)){++ui_reused;ui_metadata[256+t]=payload*1024;continue;}

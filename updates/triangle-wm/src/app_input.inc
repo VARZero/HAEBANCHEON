@@ -20,7 +20,7 @@
  }
  AppPoint app_point(int x,int y){
   unsigned tile=engine->ui_pick(x,y);if(tile>=tiles)return {};
-  int id=engine->planned_owner[tile];if(!id||!records.count(id))return {};
+  int id=engine->visual_owner(tile,engine->ui_ray(x,y));if(!id||!records.count(id))return {};
   auto&w=engine->windows.at(id);if(!w.visible||!w.has_content||w.shell_pending||!w.plan_ready)return {};
   auto ray=engine->ui_ray(x,y);const auto&t=w.transform;auto z=dot(ray,t.ax[0]);if(z<=0)return {};
   double u=(dot(ray,t.ax[1])/z/t.tx+.5)*(records.at(id).width-1);

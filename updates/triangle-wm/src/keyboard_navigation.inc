@@ -16,13 +16,13 @@
   return result;
  }
  void reap_home(){if(home_pid>0&&waitpid(home_pid,nullptr,WNOHANG)==home_pid)home_pid=-1;}
- J navigation_status(){return json_object("window_id",nav_window,"target",nav_target,"home_pending",home_pid>0,"focused_window",focused,"focus_policy","view-center","gaze_raises",true,"gaze_window",gaze_window,"gaze_pending",gaze_retry,"gaze_switches",gaze_switches,"gaze_pick_us",gaze_pick_us);}
+ J navigation_status(){return json_object("window_id",nav_window,"target",nav_target,"home_pending",home_pid>0,"focused_window",focused,"focus_policy","view-center","gaze_raises",true,"gaze_window",gaze_window,"gaze_pending",gaze_retry,"window_operation",keyboard_transform_status(),"gaze_switches",gaze_switches,"gaze_pick_us",gaze_pick_us);}
  void select_target(int id,const std::string&target){
   if(nav_window==id&&nav_target==target)return;
   if(nav_window&&records.count(nav_window)&&nav_window!=id)app_event(nav_window,json_object("type","focus","target",""));
   app_event(id,json_object("type","focus","target",target));nav_window=id;nav_target=target;
-  int close_window=target=="$close"?id:0;
-  if(engine->keyboard_close_window!=close_window){engine->keyboard_close_window=close_window;engine->ui_mask_dirty=true;changed(false,false);}
+  int kind=keyboard_control_kind(target),close_window=kind==1?id:0,operation=kind>=2?id:0;
+  if(engine->keyboard_close_window!=close_window||engine->keyboard_operation_window!=operation||engine->keyboard_operation_kind!=kind){engine->keyboard_close_window=close_window;engine->keyboard_operation_window=operation;engine->keyboard_operation_kind=kind;engine->ui_mask_dirty=true;changed(false,false);}
  }
  void raise_gaze_window(int id){
   auto&order=engine->order;if(order.empty()||order.back()==id)return;
@@ -33,7 +33,8 @@
   // tile owner, including the padded background and foreground occlusion.
   if(capture.owner>=0||engine->pointer.down||engine->move_marker.active){gaze_retry=true;return;}
   auto started=microseconds_now();gaze_tile=engine->ui_pick_ray(engine->view_axes[0]);
-  gaze_window=gaze_tile<tiles?engine->planned_owner[gaze_tile]:0;gaze_pick_us=microseconds_now()-started;
+  gaze_window=engine->visual_owner(gaze_tile,engine->view_axes[0]);
+  if(engine->rect_windows){auto control=engine->ui_hit(640,360);if(control.window)gaze_window=control.window;}gaze_pick_us=microseconds_now()-started;
   gaze_retry=false;
   if(!gaze_window||!records.count(gaze_window)||!engine->windows.at(gaze_window).visible)return;
   int id=gaze_window;
@@ -53,14 +54,14 @@
    require(!t.id.empty()&&t.id.size()<=64&&t.id[0]!='$'&&ids.insert(t.id).second,"invalid focus id");require(t.x+t.w<=int(r.width)&&t.y+t.h<=int(r.height),"focus bounds");if(v.value("enabled",true))targets.push_back(std::move(t));}
   std::sort(targets.begin(),targets.end(),[](const auto&a,const auto&b){return std::tie(a.y,a.x,a.id)<std::tie(b.y,b.x,b.id);});focus_targets[id]=std::move(targets);
   bool retained=std::any_of(focus_targets[id].begin(),focus_targets[id].end(),[&](const auto&t){return t.id==nav_target;});
-  if(focused==id&&!focus_targets[id].empty()&&(nav_window!=id||(nav_target!="$close"&&!retained)))select_target(id,focus_targets[id].front().id);
+  if(focused==id&&!focus_targets[id].empty()&&(nav_window!=id||(!keyboard_control_kind(nav_target)&&!retained)))select_target(id,focus_targets[id].front().id);
   return navigation_status();
  }
  J navigation_key(const J&a){
   auto key=a.at("key").get<std::string>();require(key=="Home"||key=="ArrowLeft"||key=="ArrowRight"||key=="ArrowUp"||key=="ArrowDown"||key=="Enter","unsupported navigation key");
   if(key=="Home"){
    ++activation_epoch;
-   if(capture.owner>=0){cancel_input();changed(false,false);}reap_home();home_yaw=yaw;home_pitch=pitch;home_requested=true;
+   if(capture.owner>=0||keyboard_transform.active){cancel_input();changed(false,false);}reap_home();home_yaw=yaw;home_pitch=pitch;home_requested=true;
    for(auto it=engine->order.rbegin();it!=engine->order.rend();++it)if(records.at(*it).home){
     int id=*it;auto&w=engine->windows.at(id);bool reposition=w.yaw!=home_yaw||w.pitch!=home_pitch,refresh=reposition||!w.visible||engine->order.back()!=id;
     if(reposition){Window bounds{};bounds.yaw=home_yaw;bounds.pitch=home_pitch;bounds.width=w.width;bounds.height=w.height;bounds.padding=w.padding;Engine::validate(bounds);auto footprint=engine->footprint(bounds);w.yaw=bounds.yaw;w.pitch=bounds.pitch;w.footprint=std::move(footprint);w.plan_ready=false;}
@@ -77,24 +78,37 @@
     require(rc==0,std::string("home launch: ")+strerror(rc));
    }return json_object("accepted",true,"home_pending",true);
   }
+  if(keyboard_transform.active)return keyboard_transform_key(key);
   require(capture.owner<0&&!engine->move_marker.active,"finish the pointer gesture before navigation");
+  if(engine->ui_layout_dirty&&dirty)present();
   if(gaze_retry){focus_at_view_center();require(!gaze_retry,"gaze focus waiting for application events");}
   require(focused&&records.count(focused),"no focused window");
   auto&w=engine->windows.at(focused);require(w.visible&&w.has_content&&!w.shell_pending,"focused window is loading");
-  auto&targets=focus_targets[focused];require(!targets.empty(),"application has no focus targets");
+  auto targets=focus_targets[focused];
+  if(w.controls_enabled)for(const auto&c:engine->ui_controls)if(c.window==focused){
+   int cx=c.kind==3?int(records.at(focused).width)+24:int(records.at(focused).width)/2;
+   int cy=c.kind==1?-24:int(records.at(focused).height)+24;
+   targets.push_back({c.kind==1?"$close":c.kind==2?"$move":"$resize",cx-1,cy-1,2,2});
+  }
+  require(!targets.empty(),"application has no focus targets");
   auto current=std::find_if(targets.begin(),targets.end(),[&](const auto&t){return nav_window==focused&&t.id==nav_target;});
-  if(nav_window!=focused||((nav_target!="$close"||!w.controls_enabled)&&current==targets.end())){select_target(focused,targets.front().id);current=targets.begin();}
+  if(current==targets.end()){select_target(focused,targets.front().id);current=targets.begin();if(key=="Enter"){auto r=navigation_status();r["accepted"]=true;return r;}}
   if(key=="Enter"){
-   if(nav_target=="$close"){int id=focused;erase(id);focus_targets.erase(id);nav_window=0;nav_target.clear();engine->keyboard_close_window=0;return json_object("accepted",true,"closed",id);}
+   int kind=keyboard_control_kind(nav_target);
+   if(kind==1){int id=focused;erase(id);return json_object("accepted",true,"closed",id);}
+   if(kind>=2)return begin_keyboard_transform(focused,kind);
    app_event(focused,json_object("type","click","x",current->x+current->w/2,"y",current->y+current->h/2,"target",current->id,"source","keyboard"));
-  }else if(nav_target=="$close"){
-   if(key=="ArrowDown")select_target(focused,targets.front().id);
-  }else{
+  }else if(nav_target=="$close"&&key=="ArrowDown"&&!focus_targets[focused].empty())select_target(focused,focus_targets[focused].front().id);
+  else{
    int dx=key=="ArrowRight"?1:key=="ArrowLeft"?-1:0,dy=key=="ArrowDown"?1:key=="ArrowUp"?-1:0;
    int64_t best=INT64_MAX;const FocusTarget*choice=nullptr;
-   for(auto&t:targets){int x=2*(t.x-current->x)+t.w-current->w,y=2*(t.y-current->y)+t.h-current->h;int along=x*dx+y*dy,side=std::abs(x*dy-y*dx);if(along<=0)continue;
+   // Preserve navigation inside the app; leave for WM chrome at its boundary.
+   bool from_control=keyboard_control_kind(nav_target)!=0;
+   for(int pass=0;pass<(from_control?1:2)&&!choice;pass++)for(auto&t:targets){
+    if(!from_control&&bool(keyboard_control_kind(t.id))!=bool(pass))continue;
+    int x=2*(t.x-current->x)+t.w-current->w,y=2*(t.y-current->y)+t.h-current->h;int along=x*dx+y*dy,side=std::abs(x*dy-y*dx);if(along<=0)continue;
     int64_t score=int64_t(along)*along+int64_t(side)*side*4;if(score<best){best=score;choice=&t;}}
-   if(choice)select_target(focused,choice->id);else if(key=="ArrowUp"&&w.controls_enabled)select_target(focused,"$close");
+   if(choice)select_target(focused,choice->id);
   }
   auto result=navigation_status();result["accepted"]=true;return result;
  }

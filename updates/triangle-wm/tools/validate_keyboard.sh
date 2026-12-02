@@ -31,6 +31,10 @@ g++ -std=c++17 -O1 -DFIXED_TRIG_TABLES -I"$native" -Ivariants/l1-16k-dma3-lru-ra
 g++ -std=c++17 -O1 -DFIXED_TRIG_TABLES -I"$native" -Ivariants/l1-16k-dma3-lru-ram/software/bosio/include -I"$out" -DMARKER_ENGINE_HEADER="\"$out/src/triangle_wm.cpp\"" updates/triangle-wm/tests/check_control_cache.cpp "$out/src/fixed_reference.cpp" -o "$out/check-control-cache"
 "$out/check-control-cache"
 python3 updates/triangle-wm/tests/test_keyboard_navigation.py "$out/triangle-boayo" "$out/triangle-examples-host" "$out/boayo-input-host" | tee "$reports/tty.log"
+for shape in tile rect; do
+ TRIANGLE_WINDOW_SHAPE=$shape python3 updates/triangle-wm/tests/test_keyboard_controls.py "$out/triangle-boayo" | tee "$reports/window-controls-$shape.log"
+done
+
 gcc -shared -fPIC -O1 updates/triangle-wm/tests/spi_keyboard_fixture.c -ldl -o "$out/spi-keyboard-fixture.so"
 python3 updates/triangle-wm/tests/test_spi_keyboard.py "$out/triangle-boayo" "$out/boayo-input-host" "$out/spi-keyboard-fixture.so" | tee "$reports/spi.log"
 for mode in binary json;do TRIANGLE_WIRE=$mode python3 updates/triangle-wm/tests/test_app_events.py "$out/triangle-boayo";done

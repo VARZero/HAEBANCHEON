@@ -43,7 +43,7 @@
   auto q=pending_input;pending_input={};
   auto it=peers.find(q.owner);require(it!=peers.end(),"pending input owner missing");
   uint64_t before=generation;
-  if(q.fast_sequence&&(capture.kind==2||capture.kind==3)&&engine->tile_preview&&engine->move_marker.active&&!engine->move_marker.committing){
+  if(q.fast_sequence&&!keyboard_transform.active&&(capture.kind==2||capture.kind==3)&&engine->tile_preview&&engine->move_marker.active&&!engine->move_marker.committing){
    engine->pointer.x=q.x;engine->pointer.y=q.y;engine->pointer.visible=true;
    last_input_us=microseconds_now();
    if(update_marker(q.x,q.y)){engine->ui_mask_dirty=true;changed(false,false);}

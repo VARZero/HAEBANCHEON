@@ -47,6 +47,7 @@ data.update(revision='v25',ui_control_cache='bounded unclipped glyph variants; g
 data['home_launch_origin']='Home window center for launcher children; current gaze for direct launches or missing Home; explicit coordinates preserved'
 data.update(revision='v26',window_policy='wm-managed-launch-placement-first-publication-Home',home_policy='WM singleton window; duplicate Home exits; Home recenters at current pose',window_activation='WM snapshots origin at launch; first full content publication hides Home; latest activation wins; failure preserves Home',home_launch_origin='WM launch context via peer credentials and process group; legacy default SDK uses Home snapshot; direct default uses gaze; explicit placement preserved')
 data['launch_protocol']=['app_catalog','launch_app','launch_status','activate_window'];data['sdk_policy']='request-only; ABI 1 unchanged; legacy clients do not need rebuilding'
+data['window_shapes']=['tile','rect'];data['window_shape_default']='tile';data['rectangular_ready_window']='experimental preserve-outside projector composition; tile splash and interaction previews retained; content rectangle excludes outer tile padding'
 (p/'features.json').write_text(json.dumps(data,indent=2)+'\n')
 PY
 echo FIXED_BUILD_AND_INTEGER_CORE_AUDIT_PASS

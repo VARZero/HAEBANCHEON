@@ -31,14 +31,16 @@ with tempfile.TemporaryDirectory() as folder:
   # Every target tile, including the old content center, is the same S payload.
   s_hash=2166136261
   for _ in range(1024):s_hash=((s_hash^202)*16777619)&0xffffffff
-  hashes=ctl.call('snapshot')['tile_hashes'];assert all(hashes[t]==s_hash for t in preview['visible_filled_tiles'])
-  assert all(c['window_id']!=wid for c in ctl.call('input_status')['controls'])
+  hashes=ctl.call('snapshot')['tile_hashes'];assert all(hashes[t]==s_hash for t in set(preview['visible_filled_tiles'])-set(preview['resize_overlay_tiles']))
+  assert [(c['window_id'],c['action']) for c in ctl.call('input_status')['controls']]==[(wid,'resize')]
+  assert preview['resize_control']['visible'];initial_handle=preview['resize_control']
   ctl.call('input_colors',dict(window_id=wid,background_index=5),ok=False);assert ctl.call('input_status')['preview']['active']
   ctl.do('input_move',dict(x=x-100,y=y-60));smaller=ctl.call('input_status')['preview'];assert len(smaller['filled_tiles'])<len(preview['filled_tiles'])
+  assert smaller['resize_control']['x']<initial_handle['x'] or smaller['resize_control']['y']<initial_handle['y']
   zero_hash=2166136261
   for _ in range(1024):zero_hash=(zero_hash*16777619)&0xffffffff
   hashes=ctl.call('snapshot')['tile_hashes'];remaining=set(smaller['visible_filled_tiles'])
-  assert all(hashes[t]==zero_hash for t in set(preview['visible_filled_tiles'])-remaining)
+  assert all(hashes[t]==zero_hash for t in set(preview['visible_filled_tiles'])-remaining-set(smaller['resize_overlay_tiles']))
   ctl.do('input_cancel',dict(hide=True));assert ctl.call('snapshot')['tile_hashes']==original
   # Latest application damage remains hidden during resize; one release publishes it.
   h=next(c for c in ctl.call('input_status')['controls'] if c['action']=='resize');x,y=h['x'],h['y'];ctl.do('input_button',dict(x=x,y=y,pressed=True));frozen=ctl.call('snapshot')['tile_hashes']

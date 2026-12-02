@@ -1,0 +1,720 @@
+{
+  "result": "PASS_RECT_WINDOWS_BOARD_AB_3",
+  "created_kst": "2026-12-02T22:57:01.995694+09:00",
+  "parent_commit": "4892043323e1dc27bfc34ffb5e537c5874c194ae",
+  "hardware_tested": true,
+  "wm_restarted": true,
+  "sd_image_created": false,
+  "kernel_changed": false,
+  "fpga_changed": false,
+  "sdk_library_changed": false,
+  "apps_binary_changed": false,
+  "expected_wm_sha256": "2fd8b595c477f5f1945ce8f91c9cc061fa10e066e152391d0f21587c1090d01f",
+  "benchmark_sha256": "967428d7a762484b60961840ac793f1c73da41e384c7354151929e8d4a66c12b",
+  "source_sha256": {
+    "src/triangle_wm.cpp": "4afccbca01e02d861bf278d56a67f92ed18aed4783438f784e49fffe8c4779d0",
+    "src/rect_scene.hpp": "b0afb976c02976fbbcd34df73c4ea4dcc3a5e4b0ce885847c013d5fc67b3f141",
+    "src/rect_scene.inc": "5cd6e4d74bb0918f3b3c6494c0a5f1a38f90c669d54412a82835f12afae80ce0",
+    "src/content_render.inc": "89e7ed7ec7927c6abea5e21efa8938709c69aca5302d62fe16b5ec0288c02985",
+    "src/boayo_service.cpp": "7201802bf9af8608575a86ac43e627e6d243ab4ee8a1a9dcc5e699f690b1a472",
+    "src/app_input.inc": "c6ec05fe522aba1f7f3edcb499d1be858036355cf1ac2226fe219302bcad6ef6",
+    "src/keyboard_navigation.inc": "73895defd8eaedc633ef6acfef60d02c2c568232e83bf1bfed13cefe16febf13",
+    "tests/check_rect_scene.cpp": "8ad7e6655f3ae76e1527aec1198b019dc1a15a6a79be54121ebc7d61f77036cd",
+    "tests/test_rect_controls.py": "07baab230f4206d4fc9ce42abba6cef9373952e21f088bf9542af5dd4e1299a0",
+    "tests/bench_window_shape.cpp": "76e75e4625fd61ba6614e3475808a8332e90379a730cf7401227d89e06eac96b",
+    "tools/prepare_fixed.py": "961db89b1c3b65dd5275b3c211df7737902901995a618cdaba2e2b3dbd1d606a",
+    "tools/validate_window_shapes.sh": "c085a5a1c50dfed344093302beaa4d16d71c066c66b38994ecaf2831a0c933c3"
+  },
+  "comparison_reference": "tile and rect modes of the same final candidate WM; not a separate frozen-v26 executable measurement",
+  "method": {
+    "trials_per_shape": 3,
+    "order": [
+      "tile",
+      "rect",
+      "rect",
+      "tile",
+      "tile",
+      "rect"
+    ],
+    "canvas_pixels": [
+      360,
+      240
+    ],
+    "pixel_format": "RGB332",
+    "wm_nice": -10,
+    "client_nice": 10,
+    "home_clock_process_paused_during_measurement": true,
+    "interval": "native request before source memcpy through wait_present reply",
+    "excluded": [
+      "process startup",
+      "font preparation",
+      "app drawing",
+      "UART reporting",
+      "USB capture",
+      "host full WM-state polling"
+    ],
+    "host_console_progress_checks": "every 30 seconds; retained raw samples include scheduler/IPC variation"
+  },
+  "comparison": [
+    {
+      "action": "tile_splash",
+      "tile": {
+        "median_ms": 996.734,
+        "samples_ms": [
+          1062.238,
+          976.512,
+          996.734
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1056.899,
+        "samples_ms": [
+          1963.913,
+          1030.705,
+          1056.899
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "change_percent": 6.036214275824836
+    },
+    {
+      "action": "first_content_360x240",
+      "tile": {
+        "median_ms": 2013.907,
+        "samples_ms": [
+          2049.336,
+          2013.907,
+          2000.604
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 2095.504,
+        "samples_ms": [
+          2095.504,
+          2036.193,
+          2600.422
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "change_percent": 4.051676666300885
+    },
+    {
+      "action": "button_144x48",
+      "tile": {
+        "median_ms": 840.335,
+        "samples_ms": [
+          840.335,
+          782.327,
+          883.637
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 828.205,
+        "samples_ms": [
+          828.205,
+          779.853,
+          893.922
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "change_percent": -1.443471948687125
+    },
+    {
+      "action": "body_308x138",
+      "tile": {
+        "median_ms": 986.043,
+        "samples_ms": [
+          986.043,
+          953.179,
+          997.95
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1016.132,
+        "samples_ms": [
+          999.236,
+          1882.433,
+          1016.132
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "change_percent": 3.0514896409182812
+    },
+    {
+      "action": "full_360x240",
+      "tile": {
+        "median_ms": 1549.356,
+        "samples_ms": [
+          1541.933,
+          1549.356,
+          1629.673
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1598.364,
+        "samples_ms": [
+          1583.683,
+          1598.364,
+          1608.344
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "change_percent": 3.163120677236231
+    },
+    {
+      "action": "move_final_4deg",
+      "tile": {
+        "median_ms": 1127.588,
+        "samples_ms": [
+          1173.036,
+          1127.588,
+          1051.438
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1173.709,
+        "samples_ms": [
+          1173.709,
+          1100.434,
+          1212.293
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "change_percent": 4.090235085864702
+    },
+    {
+      "action": "resize_final_32x24deg",
+      "tile": {
+        "median_ms": 1234.38,
+        "samples_ms": [
+          1234.38,
+          1554.82,
+          1102.914
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1274.675,
+        "samples_ms": [
+          1274.675,
+          1210.335,
+          1347.013
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "change_percent": 3.2643918404380967
+    }
+  ],
+  "first_prototype_comparison": [
+    {
+      "action": "tile_splash",
+      "tile": {
+        "median_ms": 987.105,
+        "samples_ms": [
+          1122.412,
+          981.362,
+          987.105
+        ],
+        "render_ms": 536.6969704627991,
+        "projected_tiles": [
+          0,
+          0,
+          0
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1058.549,
+        "samples_ms": [
+          1788.088,
+          1026.393,
+          1058.549
+        ],
+        "render_ms": 587.9459977149963,
+        "projected_tiles": [
+          0,
+          0,
+          0
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect_percent_change": 7.237730535252074
+    },
+    {
+      "action": "first_content_360x240",
+      "tile": {
+        "median_ms": 2019.138,
+        "samples_ms": [
+          2072.821,
+          2019.138,
+          1975.099
+        ],
+        "render_ms": 926.6709685325623,
+        "projected_tiles": [
+          84,
+          84,
+          84
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 2221.016,
+        "samples_ms": [
+          2221.016,
+          2149.792,
+          3585.924
+        ],
+        "render_ms": 1114.7249937057495,
+        "projected_tiles": [
+          84,
+          84,
+          84
+        ],
+        "seed_tiles": [
+          48,
+          48,
+          48
+        ]
+      },
+      "rect_percent_change": 9.998226966160818
+    },
+    {
+      "action": "button_144x48",
+      "tile": {
+        "median_ms": 802.2,
+        "samples_ms": [
+          782.48,
+          803.061,
+          802.2
+        ],
+        "render_ms": 509.7399950027466,
+        "projected_tiles": [
+          12,
+          12,
+          12
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 839.343,
+        "samples_ms": [
+          839.343,
+          803.267,
+          1137.036
+        ],
+        "render_ms": 541.9439673423767,
+        "projected_tiles": [
+          12,
+          12,
+          12
+        ],
+        "seed_tiles": [
+          3,
+          3,
+          3
+        ]
+      },
+      "rect_percent_change": 4.6301421091996975
+    },
+    {
+      "action": "body_308x138",
+      "tile": {
+        "median_ms": 969.212,
+        "samples_ms": [
+          923.034,
+          969.212,
+          969.331
+        ],
+        "render_ms": 485.81695556640625,
+        "projected_tiles": [
+          48,
+          48,
+          48
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1032.422,
+        "samples_ms": [
+          1022.473,
+          1032.422,
+          1049.686
+        ],
+        "render_ms": 535.7049703598022,
+        "projected_tiles": [
+          48,
+          48,
+          48
+        ],
+        "seed_tiles": [
+          12,
+          12,
+          12
+        ]
+      },
+      "rect_percent_change": 6.521792961704986
+    },
+    {
+      "action": "full_360x240",
+      "tile": {
+        "median_ms": 1557.275,
+        "samples_ms": [
+          1539.452,
+          1557.275,
+          1560.68
+        ],
+        "render_ms": 715.1010036468506,
+        "projected_tiles": [
+          84,
+          84,
+          84
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1715.681,
+        "samples_ms": [
+          1706.76,
+          1715.681,
+          1726.966
+        ],
+        "render_ms": 873.7980127334595,
+        "projected_tiles": [
+          84,
+          84,
+          84
+        ],
+        "seed_tiles": [
+          48,
+          48,
+          48
+        ]
+      },
+      "rect_percent_change": 10.171999165208456
+    },
+    {
+      "action": "move_final_4deg",
+      "tile": {
+        "median_ms": 1137.383,
+        "samples_ms": [
+          1182.684,
+          1137.383,
+          1070.357
+        ],
+        "render_ms": 865.8959865570068,
+        "projected_tiles": [
+          79,
+          79,
+          79
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1302.233,
+        "samples_ms": [
+          1296.1,
+          1302.233,
+          1323.111
+        ],
+        "render_ms": 1029.2050242424011,
+        "projected_tiles": [
+          79,
+          79,
+          79
+        ],
+        "seed_tiles": [
+          41,
+          41,
+          41
+        ]
+      },
+      "rect_percent_change": 14.493798483008803
+    },
+    {
+      "action": "resize_final_32x24deg",
+      "tile": {
+        "median_ms": 1269.524,
+        "samples_ms": [
+          1269.524,
+          1286.824,
+          1117.814
+        ],
+        "render_ms": 985.9899878501892,
+        "projected_tiles": [
+          98,
+          98,
+          98
+        ],
+        "seed_tiles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "rect": {
+        "median_ms": 1453.621,
+        "samples_ms": [
+          1453.621,
+          1291.449,
+          1488.948
+        ],
+        "render_ms": 1150.4409909248352,
+        "projected_tiles": [
+          98,
+          98,
+          98
+        ],
+        "seed_tiles": [
+          53,
+          53,
+          53
+        ]
+      },
+      "rect_percent_change": 14.501261890283313
+    }
+  ],
+  "optimization": "First projector job clears each rebuilt tile to its constant base; subsequent layers preserve outside their rectangles. Removed separate boundary DMA fills.",
+  "native_checks": [
+    "PASS_RECT_SCENE",
+    "PASS_RECT_CONTROL_GAZE",
+    "PASS_HOME_ACTIVATION",
+    "BOAYO_SDK_VALIDATION_PASS"
+  ],
+  "initial_prototype_native_checks": [
+    "PASS_SHAPE_INTEGRATION_TILE_AND_RECT",
+    "PASS_NATIVE_BENCH_PROTOCOL_SMOKE",
+    "PASS_DELTA_EXACT_BYTES"
+  ],
+  "deployment": {
+    "transport": {
+      "target": "/tmp/boayo-v27-fast-delta",
+      "sha256": "51884399e0794449ab978e0aa20f2561282004c4a7fe523b4c0d5c3ab221ce1d",
+      "bytes": 1013760,
+      "compressed_bytes": 417560,
+      "host_seconds": 242.68
+    },
+    "delta_manifest": {
+      "base_sha256": "f05a0fe7d6ee03eab492734ba902ef4ae1222c46a2b8d394cd48e1dd9fce307d",
+      "targets": {
+        "triangle-boayo-fixed": {
+          "sha256": "2fd8b595c477f5f1945ce8f91c9cc061fa10e066e152391d0f21587c1090d01f",
+          "fnv32": 822064859,
+          "bytes": 2311836,
+          "ops": 7602
+        }
+      },
+      "delta_bytes": 933524,
+      "compressed_bytes": 378414
+    },
+    "persistent_byte_comparison": 0,
+    "runtime_byte_comparison": 0,
+    "integrity": "Known previously installed base, verified SHA-256 of transported delta package, base/output FNV32 validation, host exact-byte roundtrip, then stage/SD/runtime byte comparisons. Final WM SHA is the expected host artifact digest, not a newly computed board SHA.",
+    "backup": "/usr/bin/triangle-boayo-fixed.rect-trial-1",
+    "v26_backup": "/usr/bin/triangle-boayo-fixed.v26-base-4892043"
+  },
+  "application_checks": [
+    {
+      "case": 1,
+      "home_center": [
+        9,
+        3.5
+      ],
+      "launch_view": [
+        15,
+        -0.5
+      ],
+      "app_center": [
+        9.0,
+        3.5
+      ],
+      "home_id": 1,
+      "app_id": 8,
+      "home_hidden": true,
+      "early_home_visible": true,
+      "early_phases": [
+        {
+          "title": "BoAYO launcher",
+          "phase": "content"
+        }
+      ],
+      "host_seconds_to_observed_content": 19.318558400000256,
+      "capture": {
+        "capture_sequence": 197133,
+        "capture_monotonic": 8431.3249294
+      },
+      "early_capture": {
+        "capture_sequence": 196595,
+        "capture_monotonic": 8413.4023475
+      }
+    },
+    {
+      "case": 2,
+      "home_center": [
+        -10.25,
+        4.5
+      ],
+      "launch_view": [
+        -4.25,
+        1.5
+      ],
+      "app_center": [
+        -10.25,
+        4.5
+      ],
+      "home_id": 1,
+      "app_id": 9,
+      "home_hidden": true,
+      "early_home_visible": true,
+      "early_phases": [
+        {
+          "title": "BoAYO launcher",
+          "phase": "content"
+        }
+      ],
+      "host_seconds_to_observed_content": 21.453991000000315,
+      "capture": {
+        "capture_sequence": 198088,
+        "capture_monotonic": 8463.1561328
+      },
+      "early_capture": {
+        "capture_sequence": 197485,
+        "capture_monotonic": 8443.0541934
+      }
+    }
+  ],
+  "final_state": {
+    "service": {
+      "angle_step_q2": 1,
+      "mock": false,
+      "numeric_format": "fixed-q24",
+      "phase": "ready",
+      "renderer": "triangle",
+      "window_shape": "rect",
+      "wire_version": "BWM1"
+    },
+    "activation": {
+      "epoch": 18,
+      "last_launch_error": "",
+      "launch_contexts": 2,
+      "policy": "wm-managed"
+    },
+    "focused_window": 1,
+    "windows": [
+      {
+        "azimuth": 0.25,
+        "background_index": 255,
+        "controls_enabled": false,
+        "decorated": false,
+        "elevation": -0.75,
+        "generation": 82,
+        "height_deg": 18.0,
+        "mapped": true,
+        "padding_deg": 2.0,
+        "phase": "content",
+        "roll": 0.0,
+        "splash_index": 41,
+        "surface_height": 240,
+        "surface_width": 360,
+        "title": "BoAYO launcher",
+        "width_deg": 26.0,
+        "window_id": 1
+      }
+    ]
+  },
+  "artifacts_sha256": {
+    "images\\rect-windows-final-home.jpg": "dbd2e0dfde9dedbd174034c82495edc2863168cf2253491b2b71e1547f527b60",
+    "images\\rect-windows-case2-settings-centered.jpg": "664b76f4cf32cd257debad5f41a3471f5c822f4ff884dbf065f0430fc843f1b0"
+  },
+  "local_evidence": "D:\\temp\\boayo-wm-rect-v27\\board-fast",
+  "scope_ko": "단일 콘텐츠 창의 같은 비교용 WM 두 모드를 실보드에서 번갈아 측정했다. 3회 중앙값이며 앱 실행 전체 시간·물리 입력 지연·촬영 지연을 뜻하지 않는다. 직사각형은 콘텐츠 영역 기준으로 바깥 타일 여백은 스플래시에만 남긴다. 실제 설정 앱의 두 위치 실행과 홈 숨김·복귀도 UART와 HDMI로 확인했다. 현재 보드는 rect 시험 모드이며 재부팅 기본값은 tile이다."
+}

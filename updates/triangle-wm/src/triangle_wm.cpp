@@ -29,7 +29,8 @@ using namespace boayo;
 static uint64_t microseconds_now(){return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();}
 static double now(){return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();}
 static J summary(std::vector<double> a){require(!a.empty(),"empty samples");auto raw=a;std::sort(a.begin(),a.end());return {{"n",a.size()},{"median_ms",a[a.size()/2]},{"p95_ms",a[(a.size()*95+99)/100-1]},{"max_ms",a.back()},{"samples_ms",raw}};}
-struct TilePlan {Descriptor descriptor;uint64_t version=0;};
+#include "rect_scene.hpp"
+struct TilePlan {Descriptor descriptor;uint64_t version=0;bool whole=false;};
 struct TilePlans : std::vector<std::pair<unsigned,TilePlan>> {
  auto find(unsigned id){auto i=std::lower_bound(begin(),end(),id,[](const auto &v,unsigned t){return v.first<t;});return i!=end()&&i->first==id?i:end();}
  TilePlan &at(unsigned id){auto i=find(id);require(i!=end(),"missing tile plan");return i->second;}
@@ -44,7 +45,8 @@ struct Engine {
  // Checkpoints only accept input; the final checkpoint may update the overlay.
  std::function<void(bool)> input_checkpoint;
  RenderStats stats;
- int keyboard_close_window=0;
+ int keyboard_close_window=0,keyboard_operation_window=0,keyboard_operation_kind=0;
+ bool keyboard_selected(const UiControl&c)const{return resize_handle(c)||(c.kind==1&&keyboard_close_window==c.window)||(c.kind==keyboard_operation_kind&&keyboard_operation_window==c.window);}
  bool ui_enabled=false,ui_dirty=true,ui_layout_dirty=true,ui_mask_dirty=true,ui_cold_view=true;UiPointer pointer;
  std::map<unsigned,UiPaint> ui_paints;
  UiPreview preview;
@@ -66,7 +68,7 @@ struct Engine {
  double view_yaw=0,view_pitch=0;std::array<V,3> view_axes=axes(0,0);
  std::unique_ptr<Geometry::Projection> ui_projection;std::unique_ptr<FastProjection> ui_transform;
  std::map<unsigned,Descriptor> ui_descriptors;
- bool trim_background=true;
+ bool trim_background=true;bool rect_windows=false;std::map<unsigned,RectTile> rect_tiles;unsigned rect_seed_tiles=0;
  double plan_ms=0;unsigned plan_tiles=0,plan_fallbacks=0,plan_rejected=0;
  std::array<Descriptor,128> descriptor_batch{};
  Words scratch_metadata;std::vector<unsigned> scratch_touched,scratch_visible;std::vector<bo_batch_entry> copy_batch;
@@ -75,6 +77,7 @@ struct Engine {
  uint64_t serial=0;std::array<int,tiles> slots;std::vector<unsigned> free_slots;std::array<uint64_t,tiles> presented{};std::array<std::array<uint64_t,tiles>,2> versions{};TextureCache texture_cache;Words texture_stage;std::vector<bo_batch_entry> texture_scatter;bool sparse_upload=false;bool failed=false;std::array<Words,BO_REGIONS> mock_memory;
  std::array<int,tiles> planned_owner{};std::array<uint64_t,tiles> planned_version{};std::array<uint8_t,tiles> touched_flag{};std::vector<unsigned> visible_tiles;
  Engine(bool m):mock(m),camera(geometry.camera()),metadata(header,UINT32_MAX){
+  if(const char *v=getenv("TRIANGLE_WINDOW_SHAPE")){require(std::string(v)=="tile"||std::string(v)=="rect","window shape must be tile or rect");rect_windows=std::string(v)=="rect";}
   if(const char *v=getenv("TRIANGLE_UI_DELTA"))ui_delta=std::string(v)!="0";
   if(const char *v=getenv("TRIANGLE_PREVIEW")){require(std::string(v)=="tile"||std::string(v)=="outline","preview mode must be tile or outline");tile_preview=std::string(v)=="tile";}
   if(const char *v=getenv("TRIANGLE_OUTLINE")){require(std::string(v)=="raw"||std::string(v)=="trim","outline mode must be raw or trim");trim_background=std::string(v)=="trim";}
@@ -148,6 +151,7 @@ struct Engine {
  }
 #include "ui_render.inc"
 #include "move_marker.inc"
+#include "rect_scene.inc"
 #include "content_render.inc"
  J operate(const J&q){double begin=now();std::string op=q.at("op");J result;
   if(op=="create") {int id=q.at("id");require(id>0&&!windows.count(id),"unique positive window id");Window w{};w.id=id;w.yaw=q.value("yaw",0.);w.pitch=q.value("pitch",0.);w.width=q.value("width",20.);w.height=q.value("height",14.);w.padding=q.value("padding",2.);w.color=q.value("color",84u);validate(w);require(colors.count(w.color),"color not reserved");w.footprint=footprint(w);windows.emplace(id,w);order.push_back(id);result=render();}
