@@ -32,5 +32,7 @@ public:
  void resize(int width_q2,int height_q2,bool wait=false){check(boayo_window_resize(handle_,width_q2,height_q2,wait));}
  void mapped(bool visible,bool wait=false){check(boayo_window_mapped(handle_,visible,wait));}
  void raise(bool wait=false){check(boayo_window_raise(handle_,wait));}
+ void activate(bool wait=false){check(boayo_window_activate(handle_,wait));}
+ uint64_t launch(const char*app_id){uint64_t id=0;check(boayo_window_launch(handle_,app_id,&id));return id;}
 };
 }

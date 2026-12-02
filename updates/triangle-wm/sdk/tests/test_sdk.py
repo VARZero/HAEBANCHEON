@@ -56,7 +56,8 @@ def main():
         tool('new','demo-c','--language','c','--directory',folder,ok=False)
         tool('info')
         # Run the actual daemon, not a stub of the SDK protocol.
-        path=folder+'/wm';env['BOAYO_SOCKET']=path
+        tool('register','--catalog',str(catalog),'--id','sdk-child','--name','외부 앱','--command',str(Path(c_app).resolve()))
+        path=folder+'/wm';env['BOAYO_SOCKET']=path;env['BOAYO_APPS']=str(catalog)
         log=(root/'wm.log').open('w+')
         server=subprocess.Popen([wm,'--mock'],env=env,stdout=log,stderr=log)
         ctl=None;app=None
@@ -116,14 +117,28 @@ def main():
                 os.environ['BOAYO_LAUNCH_HOME']=str(hid)
                 with boayo.Window('SDK 초기 준비',socket_path=path) as loading:
                     placed=next(w for w in ctl.call('get_state')['windows'] if w['window_id']==loading.id)
-                    assert (placed['azimuth'],placed['elevation'])==(origin['azimuth'],origin['elevation'])
+                    assert (placed['azimuth'],placed['elevation'])==(8.25,-3.5), 'SDK must not infer launch policy from BOAYO_LAUNCH_HOME'
                     loading.move(0,0,wait=True)
+                    loading.activate(wait=True)
                     assert home.call('configure_window',dict(window_id=hid))['mapped']
                     loading.present(wait=True)
                     assert not home.call('configure_window',dict(window_id=hid))['mapped']
             finally:
                 os.environ.pop('BOAYO_LAUNCH_HOME',None)
                 home.close()
+            until(lambda:not ctl.call('get_state')['windows'])
+            # SDK forwards launch requests; only WM chooses origin and activation.
+            ctl.do('view_set',dict(yaw=12.25,pitch=-2.5))
+            with boayo.Window('SDK 실행 요청',socket_path=path) as origin:
+                origin.present(wait=True)
+                ctl.do('view_set',dict(yaw=17.25,pitch=0))
+                ticket=origin.launch('sdk-child')
+                def child_ready():
+                    return [w for w in ctl.call('get_state')['windows'] if w['window_id']!=origin.id and w['phase']=='content']
+                child=until(child_ready)[0]
+                assert (child['azimuth'],child['elevation'])==(12.25,-2.5),child
+                assert ctl.call('launch_status',dict(launch_id=ticket))['state']=='active'
+                ctl.do('destroy_window',dict(window_id=child['window_id']))
             until(lambda:not ctl.call('get_state')['windows'])
             # All three shipped languages operate with real focus and close events.
             for command in [[c_app],[cpp_app],[sys.executable,str(SDK/'examples/counter.py')]]:

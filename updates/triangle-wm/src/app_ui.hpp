@@ -116,49 +116,22 @@ inline bool inside(int x,int y,int rx,int ry,int w,int h){return x>=rx&&y>=ry&&x
 inline bool ascii(const std::string&s){for(unsigned char c:s)if(!((c>=32&&c<=126)||c=='\n'||c=='\t'))return false;return true;}
 struct Window {
  J published_targets=J::array();std::string focused_target;DamageRect displayed_focus{};
- std::string service_path;Client client;int id=0,fd=-1,launch_home=0;size_t slot_bytes=0;uint8_t*mapped=nullptr;uint64_t sequence=0;
+ std::string service_path;Client client;int id=0,fd=-1;bool reused=false;size_t slot_bytes=0;uint8_t*mapped=nullptr;uint64_t sequence=0;
  std::vector<uint8_t> displayed;unsigned width,height;uint64_t submitted_bytes=0;
  bool style_pending=false;unsigned pending_background=36,pending_splash=228;
  uint64_t last_generation=0,last_copied_bytes=0;
  Window(const std::string&title,unsigned w,unsigned h,unsigned background,unsigned splash,const J&options=J::object(),const std::string&path=""):service_path(path.empty()?socket_path():path),client(title,service_path),width(w),height(h){
   bool home=title=="BoAYO launcher";
-  if(const char*value=getenv("BOAYO_LAUNCH_HOME")){char*end=nullptr;errno=0;long n=strtol(value,&end,10);if(!home&&!errno&&end&&!*end&&n>0&&n<=INT_MAX)launch_home=int(n);unsetenv("BOAYO_LAUNCH_HOME");}
   J config={{"title",title},{"surface_width",w},{"surface_height",h},{"width_deg",home?26:28},{"height_deg",home?18:20},{"padding_deg",home?2:3},{"background_index",background},{"splash_index",splash}};
-  bool from_home=false;
-  if(!home&&options.value("at_view_center",true)){
-   if(launch_home){
-    auto context=client.call("get_state");
-    for(const auto&origin:context.at("windows"))if(origin.at("window_id")==launch_home&&origin.at("title")=="BoAYO launcher"){
-     config["azimuth"]=origin.at("azimuth");config["elevation"]=origin.at("elevation");config["at_view_center"]=false;from_home=true;break;
-    }
-   }
-   if(!from_home){
-    // Direct launches, or a missing Home, retain the current-view default.
-    // Explicit coordinates also support an already-running older WM.
-    auto context=client.call("app_events");auto &view=context.at("view");
-    config["azimuth"]=view.at(0);config["elevation"]=view.at(1);config["at_view_center"]=true;
-   }
-  }
   config.update(options);
-  if(from_home)config["at_view_center"]=false;
   auto created=client.call("create_window",std::move(config));
-  id=created.at("window_id");client.call("wait_feedback",{{"generation",created.at("generation")}});
+  id=created.at("window_id");reused=created.value("reused",false);if(reused)return;client.call("wait_feedback",{{"generation",created.at("generation")}});
   auto info=client.call("create_surface",{{"window_id",id},{"format","RGB332"}});slot_bytes=info.at("slot_bytes");
   fd=open(info.at("path").get<std::string>().c_str(),O_RDWR|O_CLOEXEC);require(fd>=0,"open application surface");
   void*address=mmap(nullptr,slot_bytes*2,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);
   if(address==MAP_FAILED){close(fd);fd=-1;throw std::runtime_error("map application surface");}mapped=static_cast<uint8_t*>(address);
  }
  ~Window(){if(mapped)munmap(mapped,slot_bytes*2);if(fd>=0)close(fd);}
- void complete_launch(){
-  if(!launch_home)return;int home=launch_home;launch_home=0;
-  try{
-   Client control("launcher-handoff",service_path+".control");
-   // A Home press during loading takes precedence over automatic dismissal.
-   if(control.call("navigation_status").at("window_id")!=id)return;
-   auto hidden=control.call("configure_window",{{"window_id",home},{"mapped",false}});
-   control.call("wait_present",{{"generation",hidden.at("generation")}});
-  }catch(const std::exception&e){fprintf(stderr,"Home handoff: %s\n",e.what());}
- }
  std::vector<DamageRect> damage(const Canvas&c,DamageRect scan={})const{
   require(c.width==width&&c.height==height,"application frame size changed");
   if(displayed.empty())return {{0,0,int(width),int(height)}};
@@ -180,7 +153,7 @@ struct Window {
   }
   if(regions.size()>128)return {all};return regions;
  }
- void wait_visible(uint64_t generation){if(!generation)return;client.call("wait_present",{{"generation",generation}});if(sequence)complete_launch();}
+ void wait_visible(uint64_t generation){if(!generation)return;client.call("wait_present",{{"generation",generation}});}
  bool present(Canvas&c,DamageRect scan={},bool wait=true){
   last_copied_bytes=0;
   uint64_t started=profile_enabled()?profile_us():0;

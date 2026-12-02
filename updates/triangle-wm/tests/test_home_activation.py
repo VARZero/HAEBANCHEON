@@ -2,7 +2,7 @@
 import json,mmap,os,shlex,subprocess,sys,tempfile,time
 from pathlib import Path
 from example_test_support import Control,until
-wm,apps=map(os.path.abspath,sys.argv[1:3]);legacy='--legacy' in sys.argv
+wm,apps=map(os.path.abspath,sys.argv[1:3])
 with tempfile.TemporaryDirectory() as folder:
  path=folder+'/wm';catalog=Path(folder)/'apps.json';log=Path(folder)/'home.log'
  invalid=Path(folder)/'bad.txt';invalid.write_bytes(b'\xff');marker=Path(folder)/'attempted'
@@ -23,9 +23,9 @@ with tempfile.TemporaryDirectory() as folder:
   hid=launcher()['window_id'];assert launcher()['mapped']
   # Exec failure and failure before constructing a window must leave Home up.
   ctl.call('input_nav',dict(key='ArrowRight'));ctl.call('input_nav',dict(key='Enter'))
-  until(lambda:'launch failed' in log.read_text());assert launcher()['mapped'] and len(windows())==1
+  until(lambda:'launch failed' in ctl.call('get_state')['activation']['last_launch_error']);assert launcher()['mapped'] and len(windows())==1
   ctl.call('input_nav',dict(key='ArrowRight'));ctl.call('input_nav',dict(key='Enter'));until(marker.exists)
-  until(lambda:not Path(f'/proc/{home.pid}/task/{home.pid}/children').read_text().strip())
+  until(lambda:'exited before creating' in ctl.call('get_state')['activation']['last_launch_error'])
   assert launcher()['mapped'] and len(windows())==1
   # Change the gaze without moving Home first, then activate an icon by keyboard.
   for yaw,pitch in [(31.5,6.25),(-22.5,11.25)]:
@@ -44,20 +44,19 @@ with tempfile.TemporaryDirectory() as folder:
    assert home.poll() is None and launcher()['window_id']==hid
    ctl.call('input_nav',dict(key='Home'));assert launcher()['mapped']
    assert (launcher()['azimuth'],launcher()['elevation'])==(yaw,pitch)
-  if not legacy:
-   ctl.call('view_set',dict(yaw=8.25,pitch=2.5))
-   created=raw.do('create_window',dict(title='direct app',surface_width=32,surface_height=32))
-   assert (created['azimuth'],created['elevation'])==(8.25,2.5)
-   assert launcher()['mapped'],'creation alone must not dismiss Home'
-   info=raw.call('create_surface',dict(window_id=created['window_id'],format='RGB332'))
-   fd=os.open(info['path'],os.O_RDWR);mapping=mmap.mmap(fd,info['slot_bytes']*2);os.close(fd);mapping[:1024]=b'\xff'*1024
-   # A Home press during loading takes precedence over this background commit.
-   ctl.call('input_nav',dict(key='Home'))
-   raw.do('commit_surface',dict(window_id=created['window_id'],slot=0,sequence=1,damage=[[0,0,32,32]]))
-   assert launcher()['mapped'] and ctl.call('get_state')['focused_window']==hid
-   override=raw.do('create_window',dict(title='atomic view placement',azimuth=0,elevation=0,at_view_center=True))
-   assert (override['azimuth'],override['elevation'])==(8.25,2.5)
-  print('PASS_HOME_ACTIVATION'+('_LEGACY_WM' if legacy else '')+': Home-centered child, direct gaze placement, ready-only Home dismissal, Home reuse, failed launch kept visible, explicit and atomic placement')
+  ctl.call('view_set',dict(yaw=8.25,pitch=2.5))
+  created=raw.do('create_window',dict(title='direct app',surface_width=32,surface_height=32))
+  assert (created['azimuth'],created['elevation'])==(8.25,2.5)
+  assert launcher()['mapped'],'creation alone must not dismiss Home'
+  info=raw.call('create_surface',dict(window_id=created['window_id'],format='RGB332'))
+  fd=os.open(info['path'],os.O_RDWR);mapping=mmap.mmap(fd,info['slot_bytes']*2);os.close(fd);mapping[:1024]=b'\xff'*1024
+  # A Home press during loading takes precedence over this background commit.
+  ctl.call('input_nav',dict(key='Home'))
+  raw.do('commit_surface',dict(window_id=created['window_id'],slot=0,sequence=1,damage=[[0,0,32,32]]))
+  assert launcher()['mapped'] and ctl.call('get_state')['focused_window']==hid
+  override=raw.do('create_window',dict(title='atomic view placement',azimuth=0,elevation=0,at_view_center=True))
+  assert (override['azimuth'],override['elevation'])==(8.25,2.5)
+  print('PASS_HOME_ACTIVATION'+': Home-centered child, direct gaze placement, ready-only Home dismissal, Home reuse, failed launch kept visible, explicit and atomic placement')
  finally:
   if mapping is not None:mapping.close()
   for w in list(windows()):

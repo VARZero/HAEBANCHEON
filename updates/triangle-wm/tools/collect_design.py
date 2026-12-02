@@ -18,6 +18,7 @@ if features.get('window_activation'):version='fixed-wm-view-launch-v22';label='V
 if features.get('gaze_focus'):version='fixed-wm-gaze-focus-v23';label='GAZE_FOCUS_V23'
 if features.get('gaze_raise'):version='fixed-wm-gaze-raise-v24';label='GAZE_RAISE_V24'
 if features.get('ui_control_cache'):version='fixed-wm-control-cache-v25';label='CONTROL_CACHE_V25'
+if features.get('window_policy'):version='fixed-wm-central-policy-v26';label='WM_POLICY_V26'
 log=(a.build/'validation/native.log').read_text()
 checks=['PASS_UI_DESIGN','PASS_KEY_TRANSPORT','PASS_LARGE_CONTROLS','PASS_KEYBOARD_NAVIGATION','PASS_SPI_KEYBOARD','PASS_APP_EVENTS','PASS_NATIVE_EXAMPLES','PASS_DESKTOP_APPS','KEYBOARD_NATIVE_VALIDATION_PASS']
 if features.get('editor_usability'):checks+=['PASS_EDITOR_USABILITY','PASS_EXAMPLE_MODELS']
@@ -25,6 +26,7 @@ if features.get('editor_publication'):checks+=['PASS_RETAINED_EDITOR','PASS_FRAM
 if features.get('window_activation'):checks+=['PASS_HOME_ACTIVATION']
 if features.get('gaze_focus'):checks+=['PASS_GAZE_FOCUS']
 if features.get('ui_control_cache'):checks+=['PASS_CONTROL_CACHE']
+if features.get('window_policy'):checks+=['PASS_WM_LAUNCH_POLICY','PASS_FROZEN_SDK_C_CPP_PYTHON','BOAYO_SDK_VALIDATION_PASS']
 for marker in checks:assert marker in log,marker
 assert not re.search(r'(__.*[ds]f[23]|sin|cos|atan|sqrt|pow)',(a.build/'userland/fixed-core-symbols.txt').read_text())
 font=json.loads((src/'src/ui_font_generated.json').read_text())
@@ -40,6 +42,7 @@ if features.get('editor_publication'):paths += [src/'tests'/n for n in ['check_r
 if features.get('window_activation'):paths += [src/'tests/test_home_activation.py']
 if features.get('gaze_focus'):paths += [src/'tests/test_gaze_focus.py']
 if features.get('ui_control_cache'):paths += [src/'tests/check_control_cache.cpp',src/'tools/validate_control_cache.sh',src/'tools/validate_control_integration.sh']
+if features.get('window_policy'):paths += [f for f in (src/'sdk').rglob('*') if f.is_file() and f.suffix in ('.cpp','.h','.hpp','.py','.sh') and '__pycache__' not in f.parts]+[src/'tools/validate_wm_policy.sh',src/'tools/freeze_policy_clients.py',src/'tests/test_wm_launch_policy.py',src/'tests/legacy_launch_fixture.py']
 result=dict(result='PASS_'+label+'_NATIVE_AND_RV32_BUILD',created_kst=datetime.now(timezone(timedelta(hours=9))).isoformat(),
     version=version,checks=checks,binaries=features['binaries'],font=font,
     sources_sha256={str(f.relative_to(src)):sha(f) for f in paths if f.is_file()},
@@ -53,6 +56,15 @@ if features.get('gaze_focus'):result.update(gaze_focus=features['gaze_focus'])
 if features.get('gaze_raise'):result.update(gaze_raise=features['gaze_raise'])
 if features.get('ui_control_cache'):result.update(ui_control_cache=features['ui_control_cache'])
 if features.get('home_launch_origin'):result['home_launch_origin']=features['home_launch_origin']
+if features.get('window_policy'):result.update(window_policy=features['window_policy'],launch_protocol=features['launch_protocol'],sdk_policy=features['sdk_policy'])
+if features.get('window_policy'):
+ frozen=json.loads((a.build/'frozen/frozen.json').read_text())
+ result['legacy_clients']={'ref':frozen['ref'],'artifacts_sha256':frozen['artifacts_sha256'],'replaced_during_test':False}
+ result['native_binaries_sha256']={n:sha(a.build/'host'/n) for n in ['triangle-boayo','triangle-examples-host','boayo-input-host']}
+ result['sdk_library_sha256']=sha(a.build/'userland/sdk/lib/libboayo.so.1.0.0')
+ result['native_log_sha256']=sha(a.build/'validation/native.log')
+ shutil.copyfile(a.build/'userland/sdk.tar.gz',a.output/'boayo-sdk-v26.tar.gz')
+ shutil.copyfile(a.build/'build.log',a.output/'build.log')
 if features.get('library_design'):
  document_font=json.loads((src/'src/document_font_generated.json').read_text())
  assert sha(src/'src/document_font_generated.hpp')==document_font['generated_sha256']
@@ -87,5 +99,6 @@ if features.get('window_activation'):report='results/view-launch-v22.json'
 if features.get('gaze_focus'):report='results/gaze-focus-v23.json'
 if features.get('gaze_raise'):report='results/gaze-raise-v24.json'
 if features.get('ui_control_cache'):report='results/control-cache-v25.json'
+if features.get('window_policy'):report='results/wm-policy-v26.json'
 (src/report).write_text(text,encoding='utf-8')
 print(result['result']);print(a.output)

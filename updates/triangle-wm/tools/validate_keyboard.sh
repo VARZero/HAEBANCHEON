@@ -3,10 +3,11 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$repo"
 out=${1:-/var/tmp/triangle-keyboard-v16/host}
-reports=$(dirname "$out")/validation
+reports=${TRIANGLE_REPORTS_DIR:-$(dirname "$out")/validation}
 mkdir -p "$out" "$reports"
 exec > >(tee "$reports/native.log") 2>&1
-for name in tile_geometry.hpp tile_neighbors.hpp fixed_trig_table.hpp primitive_init.h;do cp "/var/tmp/triangle-keyboard-v16/userland/$name" "$out/$name";done
+constants=${TRIANGLE_CONSTANTS_DIR:-/var/tmp/triangle-keyboard-v16/userland}
+for name in tile_geometry.hpp tile_neighbors.hpp fixed_trig_table.hpp primitive_init.h;do cp "$constants/$name" "$out/$name";done
 native=updates/boayo-tilebatch-v14/software/boayo/native/src
 python3 updates/triangle-wm/tools/prepare_fixed.py "$out/src"
 g++ -std=c++17 -O1 -pthread -DFIXED_TRIG_TABLES -I"$native" -Ivariants/l1-16k-dma3-lru-ram/software/bosio/include -I"$out" -I"$out/src" "$out/src/boayo_service.cpp" "$out/src/fixed_reference.cpp" -o "$out/triangle-boayo"

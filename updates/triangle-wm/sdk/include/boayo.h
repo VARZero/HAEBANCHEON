@@ -53,6 +53,9 @@ BOAYO_API int boayo_window_move(boayo_window *window,int32_t yaw_q2,int32_t pitc
 BOAYO_API int boayo_window_resize(boayo_window *window,int32_t width_q2,int32_t height_q2,int wait);
 BOAYO_API int boayo_window_mapped(boayo_window *window,int mapped,int wait);
 BOAYO_API int boayo_window_raise(boayo_window *window,int wait);
+/* WM decides placement/activation. app_id names an entry in the WM catalog. */
+BOAYO_API int boayo_window_activate(boayo_window *window,int wait);
+BOAYO_API int boayo_window_launch(boayo_window *origin,const char *app_id,uint64_t *launch_id);
 /* Independent canvases need no running WM. */
 BOAYO_API boayo_canvas *boayo_canvas_create(uint32_t width,uint32_t height);
 BOAYO_API void boayo_canvas_destroy(boayo_canvas *canvas);

@@ -5,6 +5,8 @@
 #include <string.h>
 int main(void){
  assert(boayo_abi_version()==1);
+ assert(boayo_window_activate(NULL,0)==-1);
+ uint64_t launch_id=0;assert(boayo_window_launch(NULL,"app",&launch_id)==-1);
  boayo_options o;boayo_options_init(&o);assert(o.struct_size==sizeof(o)&&o.width==360&&o.width_q2==112);
  o.struct_size=0;assert(!boayo_window_open(&o)&&strstr(boayo_last_error(),"ABI"));
  assert(!boayo_canvas_create(0,240));assert(!boayo_canvas_create(1025,240));

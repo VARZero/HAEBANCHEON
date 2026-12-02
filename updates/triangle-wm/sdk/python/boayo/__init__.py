@@ -57,6 +57,10 @@ def _library():
     for name, (result, args) in declarations.items():
         fn = getattr(lib, "boayo_" + name)
         fn.restype, fn.argtypes = result, args
+    for name, args in (("window_activate", [ptr, i]), ("window_launch", [ptr, s, _c.POINTER(_c.c_uint64)])):
+        fn = getattr(lib, "boayo_" + name, None)
+        if fn is not None:
+            fn.restype, fn.argtypes = i, args
     if lib.boayo_abi_version() != 1:
         raise Error("지원하지 않는 보아요 SDK ABI입니다")
     return lib
@@ -253,6 +257,20 @@ class Window:
 
     def raise_window(self, wait=False):
         _check(_api().boayo_window_raise(self._get(), bool(wait)))
+
+    def activate(self, wait=False):
+        fn = getattr(_api(), "boayo_window_activate", None)
+        if fn is None:
+            raise Error("창 활성화 API를 지원하는 libboayo가 필요합니다")
+        _check(fn(self._get(), bool(wait)))
+
+    def launch(self, app_id):
+        fn = getattr(_api(), "boayo_window_launch", None)
+        if fn is None:
+            raise Error("앱 실행 API를 지원하는 libboayo가 필요합니다")
+        result = _c.c_uint64()
+        _check(fn(self._get(), _utf8(app_id), _c.byref(result)))
+        return result.value
 
     def run(self, on_event=None):
         """Run one event loop; the handler may return False to stop."""

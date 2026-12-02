@@ -57,9 +57,7 @@ with tempfile.TemporaryDirectory() as folder:
   assert app.call('app_events')['view'][:2]==[-22.5,11.25],'Home changed the output pose'
   duplicate=subprocess.run([apps,'launcher'],env=env,capture_output=True,text=True,timeout=15)
   assert duplicate.returncode==0 and 'EXAMPLE_REUSED' in duplicate.stdout,duplicate.stderr
-  try:app.call('create_window',dict(title='BoAYO launcher'))
-  except AssertionError as ex:assert 'home window already exists' in str(ex)
-  else:raise AssertionError('WM allowed a second Home window')
+  reused=app.call('create_window',dict(title='BoAYO launcher'));assert reused['reused'] and reused['window_id']==opened
   before=ctl.call('get_state')['generation']
   for _ in range(3):ctl.call('input_nav',dict(key='Home'))
   assert ctl.call('get_state')['generation']==before,'Home republished an unchanged foreground window'

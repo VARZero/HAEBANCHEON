@@ -11,6 +11,8 @@
 #include <climits>
 #include <spawn.h>
 #include <sys/wait.h>
+#include <sys/resource.h>
+#include <fstream>
 
 namespace triangle_service {
 static volatile sig_atomic_t stopping = 0;
@@ -26,7 +28,7 @@ struct Record {
   int owner; std::string title; unsigned width, height;
   std::unique_ptr<ApplicationBuffer> shared;
   PendingContent pending;
-  bool home=false;
+  bool home=false;uint64_t launch_id=0,activation_epoch=0;bool activation_pending=false,activated=false;
 };
 struct Peer {
   int fd; bool control; std::string in, out;
@@ -34,7 +36,7 @@ struct Peer {
   J wait_id; uint64_t wait_generation=0;bool feedback_wait=false,input_wait=false;
   bool checkpoint_blocked=false;J deferred_request;
   uint32_t fast_last_sequence=0;bool fast_invalid=false;
-  bool event_wait=false;uint64_t event_deadline_us=0;
+  bool event_wait=false;uint64_t event_deadline_us=0;pid_t pid=-1;
 };
 struct RequestProfile {
  std::string op;uint64_t parse_us=0,dispatch_us=0,reply_us=0,snapshot_us=0,pixels_us=0,damage_us=0,footprint_us=0;
@@ -57,6 +59,7 @@ struct Server {
   double yaw=0, pitch=0;
   double home_yaw=0,home_pitch=0;bool home_requested=false;
 #include "move_commit.inc"
+#include "launch_policy.inc"
 #include "app_input.inc"
 #include "ui_input.inc"
 #include "keyboard_navigation.inc"
@@ -92,6 +95,8 @@ struct Server {
   }
   ~Server() {
     for(auto &[fd,p]:peers) close(fd);
+    for(auto&[id,l]:launches)if(l.pid>0)kill(-l.pid,SIGTERM);
+    reap_launches();
     if(listener.fd>=0) unlink(path.c_str());
     if(control.fd>=0) unlink((path+".control").c_str());
   }
@@ -119,6 +124,7 @@ struct Server {
     const auto &r=records.at(id); reserved_bytes-=size_t(r.width)*r.height*(r.shared?4+3*r.shared->pixel_bytes:13);
     auto&events=app_input[r.owner];events.erase(std::remove_if(events.begin(),events.end(),[&](const J&e){return e.at("window_id")==id;}),events.end());
     if(events.size()<app_event_limit)events.push_back(json_object("type","closed","window_id",id));
+    if(records.at(id).launch_id){auto&l=launches.at(records.at(id).launch_id);if(l.window==id){l.window=0;l.state=engine->windows.at(id).has_content?"closed":"failed";if(l.state=="failed")l.error="window closed before first content";}}
     records.erase(id); engine->windows.erase(id);
     auto &order=engine->order; order.erase(std::remove(order.begin(),order.end(),id),order.end());
     engine->texture_cache.erase(id);
@@ -146,17 +152,21 @@ struct Server {
     if(op.rfind("input_",0)==0)return input(p,op,a);
     if(op=="set_focusables")return register_focusables(p,a);
     if(op=="navigation_status"){require(p.control,"control connection required");return navigation_status();}
+    if(op=="app_catalog")return catalog();
+    if(op=="launch_app")return launch_app(p,a);
+    if(op=="launch_status"){auto id=a.at("launch_id").get<uint64_t>();require(launches.count(id),"launch not found");return launch_description(launches.at(id));}
+    if(op=="activate_window")return activate(p,a);
     if(op=="create_window") {
       require(!p.control,"create windows using an application connection");
       std::string title=a.value("title",std::string("Application"));require(title.size()<=256,"title too long");
       bool is_home=title=="BoAYO launcher";
-      if(is_home)for(auto&entry:records)require(!entry.second.home,"home window already exists");
+      if(is_home)for(auto&entry:records)if(entry.second.home){navigation_key(json_object("key","Home"));auto result=description(entry.first);result["reused"]=true;return result;}
       require(records.size()<64,"window limit");
       unsigned sw=integer(a,"surface_width",320,1,1024), sh=integer(a,"surface_height",200,1,1024);
       size_t bytes=size_t(sw)*sh*13;
       require(reserved_bytes+bytes<=64*1024*1024,"surface memory budget");
-      Window w{}; w.id=next_id; w.yaw=a.value("azimuth",yaw); w.pitch=a.value("elevation",pitch);
-      if(a.value("at_view_center",false)){w.yaw=yaw;w.pitch=pitch;}
+      Window w{};w.id=next_id;Record record{p.fd,title,sw,sh,{},{}};record.home=is_home;
+      if(!is_home)place_application(p,a,w,record);
       if(is_home){w.yaw=home_requested?home_yaw:yaw;w.pitch=home_requested?home_pitch:pitch;}
       w.width=a.value("width_deg",34.); w.height=a.value("height_deg",24.);
       w.padding=a.value("padding_deg",2.); w.visible=a.value("mapped",true);
@@ -166,15 +176,20 @@ struct Server {
       Engine::validate(w);auto phase=microseconds_now();w.footprint=engine->footprint(w);request_profile.footprint_us=microseconds_now()-phase;
       w.controls_enabled=title!="BoAYO launcher";
       if(engine->move_marker.active)cancel_input();
-      records.emplace(next_id,Record{p.fd,title,sw,sh,{},{}});
+      if(record.launch_id){auto&l=launches.at(record.launch_id);if(!l.window){l.window=next_id;l.state="created";}}
+      if(!is_home&&!record.launch_id)activation_epoch=record.activation_epoch;
+      records.emplace(next_id,std::move(record));
       records.at(next_id).home=is_home;if(is_home)home_requested=false;
-      engine->windows.emplace(next_id,std::move(w)); engine->order.push_back(next_id);
-      reserved_bytes+=bytes; focused=next_id; changed(); return description(next_id++);
+      engine->windows.emplace(next_id,std::move(w));
+      bool foreground=is_home||records.at(next_id).activation_epoch==activation_epoch;
+      if(foreground)engine->order.push_back(next_id);else engine->order.insert(engine->order.begin(),next_id);
+      reserved_bytes+=bytes;if(is_home||records.at(next_id).activation_epoch==activation_epoch)focused=next_id;changed();return description(next_id++);
     }
     if(op=="get_state") {
       auto last_render=engine->render_report();last_render["service_render_ms"]=service_render_ms;last_render["request_profile"]=last_mutation.report();
       J list=J::array(); for(int id:engine->order) list.push_back(description(id));
       return {{"windows",list},{"generation",generation},{"focused_window",focused},
+        {"activation",{{"policy","wm-managed"},{"epoch",activation_epoch},{"last_launch_error",last_launch_error},{"launch_contexts",launches.size()}}},
         {"service",{{"phase","ready"},{"renderer","triangle"},{"mock",engine->mock}}},
         {"performance",{{"rendered_generation",presented},{"feedback_generation",feedback},{"shell_publications",shell_publications},{"last_shell_render",last_shell_render},{"publications",engine->commits},{"content_batches",content_batches},{"content_updates",content_updates},{"coalesced_updates",coalesced_updates},{"last_content_batch",last_content_batch},{"last_render",last_render}}}};
     }
@@ -251,9 +266,8 @@ struct Server {
         w.has_content=true; s.pending=unite(s.pending,total);
         r.pending.merge(areas);
         ++r.pending.commits;
-        // Dismiss Home only for the first ready foreground app, never for a
-        // background update or a window that failed before its first commit.
-        if(first_content&&!r.home&&w.visible&&focused==id)for(auto &[home_id,home]:records)if(home.home)engine->windows.at(home_id).visible=false;
+        // Record readiness here; Home handoff waits for full publication.
+        if(first_content&&!r.home)r.activation_pending=true;
         changed(first_content||style_changed);
       }
       request_profile.damage_us=microseconds_now()-phase;
@@ -283,10 +297,7 @@ struct Server {
       }
       return description(id);
     }
-    if(op=="focus_window" || op=="raise_window") {
-      if(engine->order.back()!=id) { if(engine->move_marker.active)cancel_input();auto &order=engine->order; order.erase(std::find(order.begin(),order.end(),id)); order.push_back(id); changed(); }
-      focused=id; return description(id);
-    }
+    if(op=="focus_window" || op=="raise_window")return activate(p,a);
     if(op=="destroy_window") { erase(id); return {{"window_id",id},{"generation",generation}}; }
     throw std::runtime_error("unsupported operation: "+op);
   }
@@ -386,7 +397,7 @@ struct Server {
       if(fd>=0) {
         ucred credential{};socklen_t size=sizeof(credential);
         if(peers.size()>=64||getsockopt(fd,SOL_SOCKET,SO_PEERCRED,&credential,&size)||credential.uid!=geteuid())close(fd);
-        else peers.emplace(fd,Peer{fd,i==1,{},{},nullptr,0});
+        else {peers.emplace(fd,Peer{fd,i==1,{},{},nullptr,0});peers.at(fd).pid=credential.pid;}
         progress=true;
       }
     }
@@ -433,11 +444,11 @@ struct Server {
         }
         if(!shells)apply_pending_content();
         prepare_transform();
-        bool focus_scene=scene_dirty;
+        bool focus_scene=scene_dirty;auto hidden_home=prepare_home_handoff(shells);
         try{
           if(transform_rollback&&engine->mock&&getenv("TRIANGLE_MOCK_FAIL_TRANSFORM"))throw std::runtime_error("injected transform preparation failure");
           engine->render(false,!scene_dirty);finish_transform();
-        }catch(const std::exception&e){if(!transform_rollback)throw;rollback_transform(e.what());if(engine->failed)throw;return;}
+        }catch(const std::exception&e){rollback_home_handoff(hidden_home);if(!transform_rollback)throw;rollback_transform(e.what());if(engine->failed)throw;return;}
         service_render_ms=(now()-start)*1000;scene_dirty=false;
         input_priority_used=false;complete_input();
         if(shells){if(engine->stats.published)++shell_publications;last_shell_render=engine->render_report();}
@@ -449,7 +460,7 @@ struct Server {
         }
         // Keep pending conversions alive when another window's shell was shown first.
         if(shells)for(auto &[id,r]:records)if(r.pending.commits){dirty=true;scene_dirty=true;}
-        if(!dirty)presented=generation;
+        if(!dirty){presented=generation;finish_activations();}
         for(auto &[fd,p]:peers)if(!p.wait_id.is_null()&&!p.event_wait&&!p.input_wait&&p.wait_generation<=(p.feedback_wait?feedback:presented)) {
           reply(p,p.wait_id,presentation_result(p.feedback_wait?feedback:presented,p.feedback_wait));p.wait_id=nullptr;
         }
@@ -458,7 +469,7 @@ struct Server {
   void run() {
     std::cout<<"TRIANGLE_BOAYO_READY "<<path<<std::endl;
     while(!stopping) {
-      reap_home();
+      reap_home();reap_launches();
       if(capture.owner>=0&&microseconds_now()-last_input_us>30000000){cancel_input();changed(false,false);}
       unsigned budget=32;
       for(unsigned pass=0;pass<4&&budget&&!stopping;pass++)if(!pump(dirty||pending_input.owner>=0||pass!=0,budget))break;

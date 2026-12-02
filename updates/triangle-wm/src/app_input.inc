@@ -14,6 +14,7 @@
   }
  }
  void app_event(int id,J event){
+  if(home_click(id,event))return;
   auto&r=records.at(id);auto&queue=app_input[r.owner];require(queue.size()<app_event_limit,"application input queue full");
   event["window_id"]=id;queue.push_back(std::move(event));complete_app_waits();
  }

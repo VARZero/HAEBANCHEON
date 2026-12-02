@@ -59,6 +59,7 @@
  J navigation_key(const J&a){
   auto key=a.at("key").get<std::string>();require(key=="Home"||key=="ArrowLeft"||key=="ArrowRight"||key=="ArrowUp"||key=="ArrowDown"||key=="Enter","unsupported navigation key");
   if(key=="Home"){
+   ++activation_epoch;
    if(capture.owner>=0){cancel_input();changed(false,false);}reap_home();home_yaw=yaw;home_pitch=pitch;home_requested=true;
    for(auto it=engine->order.rbegin();it!=engine->order.rend();++it)if(records.at(*it).home){
     int id=*it;auto&w=engine->windows.at(id);bool reposition=w.yaw!=home_yaw||w.pitch!=home_pitch,refresh=reposition||!w.visible||engine->order.back()!=id;

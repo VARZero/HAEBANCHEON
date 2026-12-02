@@ -1,0 +1,41 @@
+PREPARED_FIXED /var/tmp/triangle-wm-policy-v26/host/src
+Home catalog: [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - invalid literal; last read: 'b'
+PASS_UI_DESIGN: library palette, resident document glyph bounds, Hangul, Home layout bounds, timed catalog refresh, invalid catalog recovery, two control actions
+PASS_EXAMPLE_MODELS: real save/reload, cursor edits, wrap/click, document bound, lowercase and punctuation, settings, real proc samples
+PASS_EDITOR_USABILITY: larger wrap/click/cursor, inverse word selection, replacement/deletion, shift/control range, saved/dirty/failure colors, logical row/column, RGB palette
+PASS_RETAINED_EDITOR: incremental pixels equal full render across save, failure, selection, edits, scrolling and colors; aligned/unaligned damage comparisons
+PASS_FRAME_DAMAGE: hinted save and focus transitions equal full frame, clean retained canvas, odd strides and alternating slots
+PASS_KEY_TRANSPORT split-ANSI CRLF CRC corruption SPI-session-sequence
+CONTROL 1 ink_extent=23x23 white_cells=43 plate_cells=208
+CONTROL 2 ink_extent=26x28 white_cells=69 plate_cells=179
+CONTROL 3 ink_extent=26x26 white_cells=35 plate_cells=215
+PASS_LARGE_CONTROLS: real projected glyph extents, persistent black plates, white ink, hit regions and hidden-mask restoration
+PASS_CONTROL_CACHE: 75 frames match full-cell oracle across geometry, content clipping, hover, pressed, keyboard focus, overlap, view and hidden controls
+PASS_KEYBOARD_NAVIGATION real-TTY arrows Enter CRLF dedup disabled-target close Home-launcher captionless-home dashboard-icon TTY-restoration
+PASS_SPI_KEYBOARD CRC ACK retransmit Enter-repeat reboot-session evdev-release SYN_DROPPED
+PASS_APP_EVENTS: owner-only queues, empty long wait, FIFO capacity/error, source click mapping, WM priority, close and timeout
+PASS_APP_EVENTS: owner-only queues, empty long wait, FIFO capacity/error, source click mapping, WM priority, close and timeout
+PASS_NATIVE_EXAMPLES: S-first/full-ready frames, real editor typing/save, partial damage, independent settings, pointer toggle, proc dashboard and close
+PASS_DESKTOP_APPS: real launcher child window, control actions blocked from poweroff in mock, real terminal shell command and close
+PASS_HOME_ACTIVATION: Home-centered child, direct gaze placement, ready-only Home dismissal, Home reuse, failed launch kept visible, explicit and atomic placement
+PASS_GAZE_FOCUS center-owner padding occlusion hide close empty-background component-retention hidden-pointer text-Enter-routing raise-on-focus stable-overlap bounded-latest-retry
+KEYBOARD_NATIVE_VALIDATION_PASS
+BOAYO_SDK_BUILD_PASS /var/tmp/triangle-wm-policy-v26/frozen/sdk.tar.gz
+make: Entering directory '/var/tmp/triangle-wm-policy-v26/frozen/sdk/examples'
+gcc -I/var/tmp/triangle-wm-policy-v26/frozen/sdk/include -O2 -Wall -Wextra counter.c -L/var/tmp/triangle-wm-policy-v26/frozen/sdk/lib -lboayo -o counter-c
+g++ -I/var/tmp/triangle-wm-policy-v26/frozen/sdk/include -O2 -Wall -Wextra -std=c++17 counter.cpp -L/var/tmp/triangle-wm-policy-v26/frozen/sdk/lib -lboayo -o counter-cpp
+make: Leaving directory '/var/tmp/triangle-wm-policy-v26/frozen/sdk/examples'
+PASS_FROZEN_CLIENT_BUILD 139c7d2bbf54a1f3cf7fdbc096f304dc44920088
+PASS_FROZEN_SDK_C_CPP_PYTHON no-library-or-app-rebuild WM-placement-first-content-Home-policy
+PASS_WM_LAUNCH_POLICY legacy-binary-no-rebuild WM-parent-pid raw-client snapshot-context Home-cancel late-create-background latest-launch first-content failure singleton explicit-position direct-gaze activation
+BOAYO_SDK_BUILD_PASS /var/tmp/triangle-wm-policy-v26/sdk-host.tar.gz
+make: Entering directory '/var/tmp/triangle-wm-policy-v26/sdk-host/examples'
+gcc -I/var/tmp/triangle-wm-policy-v26/sdk-host/include -O2 -Wall -Wextra counter.c -L/var/tmp/triangle-wm-policy-v26/sdk-host/lib -lboayo -o counter-c
+g++ -I/var/tmp/triangle-wm-policy-v26/sdk-host/include -O2 -Wall -Wextra -std=c++17 counter.cpp -L/var/tmp/triangle-wm-policy-v26/sdk-host/lib -lboayo -o counter-cpp
+make: Leaving directory '/var/tmp/triangle-wm-policy-v26/sdk-host/examples'
+PASS_SDK_C_ABI integer-bounds UTF8 palette blit validation lifetime
+PASS_BOAYO_SDK C-C++-Python Korean RGB332 partial-64B focus-small latest-accept-display pointer-keyboard close Q2 catalog
+BOAYO_SDK_VALIDATION_PASS
+WM_POLICY_NATIVE_VALIDATION_PASS
+PASS_FROZEN_SDK_C_CPP_PYTHON no-library-or-app-rebuild WM-placement-first-content-Home-policy
+PASS_WM_LAUNCH_POLICY legacy-binary-no-rebuild WM-parent-pid raw-client snapshot-context Home-cancel late-create-background latest-launch first-content failure singleton explicit-position direct-gaze activation

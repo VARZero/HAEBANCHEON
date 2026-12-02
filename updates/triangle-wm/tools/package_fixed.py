@@ -71,6 +71,7 @@ if features.get('gaze_focus'):identity.update(version='fixed-wm-gaze-focus-v23',
 if features.get('gaze_raise'):identity.update(version='fixed-wm-gaze-raise-v24',gaze_raise=features['gaze_raise'])
 if features.get('ui_control_cache'):identity.update(version='fixed-wm-control-cache-v25',ui_control_cache=features['ui_control_cache'])
 if features.get('home_launch_origin'):identity['home_launch_origin']=features['home_launch_origin']
+if features.get('window_policy'):identity.update(version='fixed-wm-central-policy-v26',window_policy=features['window_policy'],launch_protocol=features['launch_protocol'],sdk_policy=features['sdk_policy'])
 sdk=args.sdk or (build/'sdk' if (build/'sdk/manifest.json').exists() else None)
 if sdk:
  import re

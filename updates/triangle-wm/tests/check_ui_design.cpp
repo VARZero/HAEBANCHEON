@@ -5,7 +5,7 @@ int main(int argc,char**argv){
  assert(argc==2);assert(ui_text::valid("보아요 메모 설정"));assert(!ui_text::valid(std::string("\xed\xa0\x80")));assert(!ui_text::valid(std::string("\xc0\xaf")));
  assert(ui_text::width("보아요")==48);assert(ui_text::width("정면으로")==64);
  auto glyph=boayo_font::glyph(0xd7a3);assert(glyph!=boayo_font::glyph('?'));unsigned ink=0;for(int i=0;i<16;i++)ink+=glyph[i]!=0;assert(ink>5);
- std::string path=argv[1];desktop_apps::Desktop home("launcher",path,"/no-executable");auto first=home.render();assert(first.targets.size()==5&&first.targets[0].at("id")=="app:editor");
+ std::string path=argv[1];desktop_apps::Desktop home("launcher",path,"/no-executable");home.reload();auto first=home.render();assert(first.targets.size()==5&&first.targets[0].at("id")=="app:editor");
  for(auto&t:first.targets){assert(int(t.at("x"))+int(t.at("w"))<=360);assert(int(t.at("y"))+int(t.at("h"))<=240);}
  assert(home.splash==app_ui::library_style::splash&&home.background==255);
  assert(home.catalog.entries[0].color==app_ui::library_style::warm);

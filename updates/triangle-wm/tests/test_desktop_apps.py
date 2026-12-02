@@ -3,7 +3,7 @@ import json,os,socket,subprocess,sys,tempfile,time
 from example_test_support import Control,until,screen
 
 with tempfile.TemporaryDirectory() as folder:
- path=folder+'/wm';env={**os.environ,'BOAYO_SOCKET':path,'TRIANGLE_WIRE':'binary','BOAYO_APPS':sys.argv[3]}
+ path=folder+'/wm';env={**os.environ,'BOAYO_SOCKET':path,'TRIANGLE_WIRE':'binary','BOAYO_APPS':sys.argv[3],'TRIANGLE_EXAMPLES_BIN':os.path.abspath(sys.argv[2])}
  wm=subprocess.Popen([sys.argv[1],'--mock'],env=env,stdout=subprocess.PIPE,text=True);assert wm.stdout.readline().startswith('TRIANGLE_BOAYO_READY')
  ctl=Control(path+'.control');observer=Control(path);app=None
  try:
