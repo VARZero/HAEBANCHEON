@@ -1,0 +1,41 @@
+{
+  "result": "PASS_RV32_L1_BUTTON_MMIO",
+  "created_utc": "2026-11-26T14:07:04.178752+00:00",
+  "real_rv32_core": true,
+  "actual_board_l1_bridge": true,
+  "instruction_and_data_cache_bytes_each": 16384,
+  "cache_line_bytes": 32,
+  "mmio_base": "0x1000c000",
+  "irq_claim_id": 7,
+  "button_mmio_uncached_single_beat_asserted": true,
+  "same_program_both_modes": true,
+  "program_sha256": "46b37260b67c0d0df3bafda5a8e75a4c39a779b1087c76a98b50bfc55376f83b",
+  "direct_test": "PASS_BUTTON_RV32_CPU cycles=4841 physical_mmio=1000c000 claim_id=7 held_key=1",
+  "l1_test": "PASS_BUTTON_RV32_L1_CPU cycles=4800 physical_mmio=1000c000 claim_id=7 held_key=1 mmio_reads=6 mmio_writes=2 line_fills=5",
+  "l1_simulation_counts": {
+    "cycles": 4800,
+    "mmio_reads": 6,
+    "mmio_writes": 2,
+    "line_fills": 5
+  },
+  "matching_hardware_source_files": 42,
+  "matching_source_set_sha256": "041e4ac2c5c0038dcae5f9afdc636b00ff54ef6e8c3dd447ecbe378339064475",
+  "critical_rtl_sha256": {
+    "soc/rtl/gen3_soc.sv": "a5bd372479b478de10f7568d4fe6216a080ae196f277474c5df76e6645c14674",
+    "soc/bosio/or_bo_axi_pkg.sv": "255634f5016d3bf7c4d514cd257076984ecd564825c43a2b6686d3a1c3e6813f",
+    "soc/bosio/or_bo_axi_fabric.sv": "09a1cbf1b6c7b87e6c283741276ee1927bedc1499cb287bd707a9204e49c8aba",
+    "soc/bosio/gen3_axi_buttons.sv": "9e6b27e6e818e3bf3294872c70e2a7c6d56f9b4c6b2fc1ed81e00d7200dc8c72",
+    "soc/bosio/or_storage_plic.sv": "32439eca7f099277c470ca78c01751809f1d1af66c0519288be6e5cac0c6bb6e",
+    "soc/bosio/or_l1_cache.sv": "751dfcf220186d0270793363e57e5438cd4cdffc585a1df3b2386e87b7e12258",
+    "soc/bosio/or_l1_cpu.sv": "e88137b7a5f2f4e96c7c6be364a4958fff443c1439832fdde16bd6ed7158532a"
+  },
+  "reports_dir": "/var/tmp/haebancheon-board-buttons-l1/reports",
+  "single_clock_simulation": true,
+  "axi_memory_model": true,
+  "real_ddr_phy_tested": false,
+  "cpu_fabric_clock_crossing_tested": false,
+  "physical_board_tested": false,
+  "linux_input_driver": false,
+  "no_latch_multidriver_unoptflat_warnings": true,
+  "notes_ko": "단일 클럭과 모의 AXI 메모리로 확인한 기능 검사다. 사이클 수는 실보드 입력 지연이 아니다."
+}

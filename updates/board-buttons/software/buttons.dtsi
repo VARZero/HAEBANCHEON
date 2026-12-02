@@ -1,0 +1,16 @@
+/* Future Linux integration: include only with the matching new bitstream.
+ * Disabled until the oryukdo,buttons-v1 input driver is implemented.
+ * A new bitstream has seven PLIC sources; existing sources 1..6 are unchanged.
+ */
+&plic { riscv,ndev = <7>; };
+/ {
+    soc {
+        buttons@1000c000 {
+            compatible = "oryukdo,buttons-v1";
+            reg = <0x1000c000 0x28>;
+            interrupt-parent = <&plic>;
+            interrupts = <7>;
+            status = "disabled";
+        };
+    };
+};

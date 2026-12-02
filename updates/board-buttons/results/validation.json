@@ -1,0 +1,100 @@
+{
+  "version": "board-buttons-v1",
+  "date": "2026-11-25",
+  "hardware_tested": false,
+  "board_contacted": false,
+  "physical_wiring_changed": false,
+  "baseline_modified": false,
+  "full_board_routed": false,
+  "bitstream_generated": false,
+  "sd_image_changed": false,
+  "linux_input_driver": false,
+  "wm_binding": false,
+  "button_count": 5,
+  "mmio_base": "0x1000c000",
+  "mmio_bytes": 40,
+  "plic_source": 7,
+  "fabric_hz": 100000000,
+  "debounce_cycles": 2000000,
+  "debounce_ms": 20,
+  "checks": {
+    "button_axi_plic_simulation": "PASS",
+    "real_rv32_mmio_and_plic_program": "PASS",
+    "full_soc_lint_no_latch_multidriver_loop": "PASS",
+    "legacy_fabric_three_seeds": "PASS",
+    "vivado_2022_2_unit_synthesis_and_package_pins": "PASS"
+  },
+  "button_test": "PASS_BUTTON_SOC checks=299 edge_ack_collisions=6 press_edges=77",
+  "cpu_test": "PASS_BUTTON_RV32_CPU cycles=4841 physical_mmio=1000c000 claim_id=7 held_key=1",
+  "unit_synthesis": {
+    "part": "xc7a200tfbg484-2",
+    "slice_luts": 138,
+    "slice_registers": 234,
+    "synchronizer_registers": 15,
+    "bank": 14,
+    "iostandard": "LVCMOS33",
+    "full_board_timing_verified": false,
+    "notes": "Out-of-context synthesis only. Async pad paths are cut only to the first synchronizer. report_cdc skips unclocked primary input ports; structural synchronizer properties are checked separately."
+  },
+  "pinout_sha256": "88561b426373cdfcc94aea6810a3d3490ee3385f3820a3098569b7630e3fb4e8",
+  "source_manifest": {
+    "hardware_tested": false,
+    "baseline": "variants/l1-16k-dma3-lru-ram",
+    "changes": {
+      "soc/bosio/gen3_axi_buttons.sv": {
+        "baseline_sha256": null,
+        "sha256": "9e6b27e6e818e3bf3294872c70e2a7c6d56f9b4c6b2fc1ed81e00d7200dc8c72"
+      },
+      "soc/board/buttons.xdc": {
+        "baseline_sha256": null,
+        "sha256": "0efb3cd1decc1bbbc9c7233e9807ee8c0852dcc1dd600ccb6a6ee5ba8c67d440"
+      },
+      "soc/tests/tb_buttons.sv": {
+        "baseline_sha256": null,
+        "sha256": "91d4b1bcfc1c556081d1255f58407fae25c4d6f0b03f04b0615b579e364a8050"
+      },
+      "soc/tests/tb_buttons_cpu.sv": {
+        "baseline_sha256": null,
+        "sha256": "33bbc54335c5a556ccc9fc6cfbe460890db5bc9dc8e665c994155c682c933f02"
+      },
+      "soc/tests/buttons_cpu.S": {
+        "baseline_sha256": null,
+        "sha256": "de0b65a8ff9a7104ff8a6295a68f610d05e29077f0f7b718ed42659ce2341192"
+      },
+      "soc/bosio_sources.f": {
+        "baseline_sha256": "4b25d2e3f9208c0e5b150acbc764078dcf29b813cffa0557d1e0584718cadd59",
+        "sha256": "4f3d1d35de5fcdf594c09f1f01eae25ce607c8c8473085854f2e4f1ff25df7e7"
+      },
+      "soc/bosio/or_bo_axi_pkg.sv": {
+        "baseline_sha256": "401972ea81b888f20b52f45f579f50f1f564c8acbcd7b40307430c45fa7653e6",
+        "sha256": "255634f5016d3bf7c4d514cd257076984ecd564825c43a2b6686d3a1c3e6813f"
+      },
+      "soc/rtl/gen3_soc.sv": {
+        "baseline_sha256": "427acdb4bdd093d50d0fcc20fcfac0b3de86ad412b3ea8fe439d5bb5b409f930",
+        "sha256": "a5bd372479b478de10f7568d4fe6216a080ae196f277474c5df76e6645c14674"
+      },
+      "soc/bosio/gen3_bosio_soc.sv": {
+        "baseline_sha256": "09d0f7f098879377ce93338380ecc32f34e83385522790cfe43ca0017618ab4a",
+        "sha256": "3134954a210f451a8aa179a150b62063dfbb35d8e472ec19b6b94e1c1904d3c5"
+      },
+      "soc/board/gen3_kfb_bosio.sv": {
+        "baseline_sha256": "c49f65a57eca3c9ae460bb9dda0cb7e38ebc706004bafd835304c7e3d5e3a34a",
+        "sha256": "a876d1bb5e3b77c601c91c4af0faa8b864ff707a7dd91efc3458c323c4cbd382"
+      },
+      "soc/board/build_board.tcl": {
+        "baseline_sha256": "144c897ee3225593e3b51ad6c87559009a8dfb3ed11dede1eac69c4365f05a54",
+        "sha256": "471edd7b7a0ae4f1b69190bfc2eb0d84f7762447089c97721d15c71df754f56d"
+      },
+      "soc/tests/tb_axi_fabric.sv": {
+        "baseline_sha256": "99649040b6e22c3003efc2d6e6014df77c11b09ead69a4f8fb84622a6e4ac54f",
+        "sha256": "23ab0b324b8af1e57cd2931e6a9cc71d85f19813269242175be9c444b48d2bab"
+      }
+    },
+    "mmio": "0x1000c000..0x1000c027",
+    "plic_source": 7,
+    "buttons": 5,
+    "fabric_clock_hz": 100000000,
+    "debounce_cycles": 2000000,
+    "debounce_ms": 20
+  }
+}

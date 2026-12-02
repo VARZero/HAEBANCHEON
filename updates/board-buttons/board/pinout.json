@@ -1,0 +1,24 @@
+{
+  "board": "PZ-A7200T-KFB / PZ-ARTIX7-PLATFORM V1.0",
+  "device": "xc7a200tfbg484-2",
+  "schematic": {
+    "filename": "Artix7 Family FPGA Board.pdf",
+    "sha256": "717308c8f4071c28efab4b81b599429f2f1e1bcd7df72a5d98bb2f4eafa0f7f0",
+    "pages": [2, 11]
+  },
+  "active_low": true,
+  "bank": 14,
+  "voltage": "3.3V",
+  "iostandard": "LVCMOS33",
+  "external_pullup_ohms": 4700,
+  "external_capacitor_nf": 100,
+  "buttons": [
+    {"key": "KEY1", "switch": "K2", "connector": "J1.77", "port": "buttons_n[0]", "package_pin": "AB18", "bit": 0},
+    {"key": "KEY2", "switch": "K3", "connector": "J1.79", "port": "buttons_n[1]", "package_pin": "Y18", "bit": 1},
+    {"key": "KEY3", "switch": "K4", "connector": "J1.81", "port": "buttons_n[2]", "package_pin": "Y19", "bit": 2},
+    {"key": "KEY4", "switch": "K5", "connector": "J1.83", "port": "buttons_n[3]", "package_pin": "U17", "bit": 3},
+    {"key": "KEY5", "switch": "K6", "connector": "J1.85", "port": "buttons_n[4]", "package_pin": "U18", "bit": 4}
+  ],
+  "reset": {"port": "rst_n", "package_pin": "V20", "repurposed": false},
+  "hardware_tested": false
+}
