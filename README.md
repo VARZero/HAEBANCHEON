@@ -8,6 +8,8 @@ ORYUKDO CPU, BOSIO 투영·출력 코어, BoAYO 윈도우 매니저를 통합한
 
 CPU 개발 후보는 [2d5i · Sv32 명령 가져오기 개선](variants/2d5i-page-fetch/README.md)에 있습니다. 실행 경로 5개를 유지하면서 디코드 폭을 2개로 줄이고 페이지 번역을 재사용합니다. 전체 SoC 합성·배치·배선과 비트스트림 생성은 CPU 50MHz·fabric 100MHz, Setup +0.074ns·Hold +0.015ns로 통과했습니다. [전체 구현 결과](variants/2d5i-page-fetch/validation/전체_SoC_구현.md). 2026-12-01 기존 OpenSBI·Linux로 UART 부팅·페이지 재매핑·CPU 실측도 확인했습니다. 후속 작업으로 부팅 플래시도 새 2d5i로 교체했고 전체 재읽기 비교와 플래시 직접 부팅을 확인했습니다. [플래시 기록·검증](variants/2d5i-page-fetch/validation/플래시_부팅.md). [실보드 검증 범위와 측정](variants/2d5i-page-fetch/validation/실보드.md). 후속 연결에서는 HDMI 홈·테스트 창도 확인했고, [CPU·UI 추가 속도 측정](variants/2d5i-page-fetch/validation/속도_재측정.md)을 기록했습니다. 후속 [실보드 시연](updates/triangle-wm/DEMO_VIDEO.ko.md)에는 요청→USB HDMI 변화 시간도 기록했습니다. 광학 지연은 측정하지 않았습니다.
 
+버튼 입력 1개와 PLIC 7번을 추가한 [최소 GPI 후보](variants/2d5i-button-irq/README.md)는 전체 SoC 합성·논리 최적화까지 통과했습니다. 같은 단계의 기존 2d5i 대비 LUT 12개·FF 11개 증가이며 BRAM·DSP 증가는 없습니다. 사용자 요청으로 배치·배선·보드 적용은 진행하지 않았습니다.
+
 | 구성 | 내용 |
 |---|---|
 | 보드 | PZ-A7200T-KFB · Artix-7 XC7A200T |

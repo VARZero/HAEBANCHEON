@@ -1,0 +1,2 @@
+PASS_BUTTON_IRQ_STATUS_PLIC checks=72 sync W1C-collision held-key byte-mask AXI-backpressure M-S-claim legacy-IDs reset
+- soc/tests/tb_button_irq.sv:67: Verilog $finish

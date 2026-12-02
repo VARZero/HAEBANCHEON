@@ -1,0 +1,4 @@
+pin	bank	synchronizer	clock
+AB18	14	system/status/button_meta_reg	clk_pll_i
+AB18	14	system/status/button_middle_reg	clk_pll_i
+AB18	14	system/status/button_level_reg	clk_pll_i

@@ -1,0 +1,59 @@
+{
+  "configuration": "2d5i-button-irq",
+  "date_kst": "2026-12-02",
+  "hardware_tested": false,
+  "linux_driver_added": false,
+  "board_programmed": false,
+  "sd_image_modified": false,
+  "new_axi_ports": 0,
+  "checks": {
+    "status_plic_unit": "PASS_BUTTON_IRQ_STATUS_PLIC checks=72",
+    "rv32_l1_cpu": "PASS_BUTTON_IRQ_RV32_L1_CPU cycles=5528 machine_interrupt=1 claim_id=7 mmio_reads=6 mmio_writes=2 line_fills=12",
+    "soc_lint": "PASS no errors/latches/multiple drivers/combinational loops"
+  },
+  "source_sha256": {
+    "overlay/soc/bosio/gen3_bosio_status.sv": "3473a581fa0b71c94ddd376022f12ecde956a2f6bb7ed2e8149255233a30c8fe",
+    "tests/tb_button_irq.sv": "e6487bf540d320ec50df29f6601e316a7f06f595d4f6111f1068071b7d6b25b6",
+    "tests/tb_button_cpu.sv": "34bf1f40f10dfceb630febed44fdf6fc47b34b0ae7caeec807629711a65f66da",
+    "tests/button_cpu.S": "ec8ea8c2c737e43ab88f1f78be96de03435484e823cf80632437ff72b326664f",
+    "tests/status_plic_top.sv": "e4bc53ab4d7364b2160b4e350f635a0d8415bba0c6d4a83a7b2a2d4f8f1cfc79"
+  },
+  "unit_synthesis": {
+    "baseline": {
+      "luts": 299,
+      "flip_flops": 168,
+      "bram_tiles": 0,
+      "dsps": 0
+    },
+    "candidate": {
+      "luts": 384,
+      "flip_flops": 183,
+      "bram_tiles": 0,
+      "dsps": 0
+    },
+    "delta": {
+      "luts": 85,
+      "flip_flops": 15,
+      "bram_tiles": 0,
+      "dsps": 0
+    }
+  },
+  "full_board_status": "PASS_SYNTHESIS_ONLY",
+  "w1c_collision_exercised_with_assertion": true,
+  "evidence_sha256": {
+    "board_optimized_cdc.rpt": "c8743d780057cda0f009885e4573666e6f6a7a7e3051e8e9a5ea6fb22dd87a52",
+    "board_optimized_drc.rpt": "0014eee7d5364ff51b8cd0059c68a1d1920af2b7fc50a3b6a43ac8410fb3bd81",
+    "board_optimized_utilization.rpt": "50ebfc444a8459fc4fc7dc570c0e188e6978d6c7fda967e010aa8993e6ed72c6",
+    "board_result.json": "9603d8d30d1d1b041cce629ab83c6fb5c982fcf36c6f4d9b173b1135ea777def",
+    "board_synth_button_irq_audit.tsv": "f51a85b9cc3cbebcd85ce83e72f8c637bbae141f0903619ab351a454d5a8e6c9",
+    "board_synth_timing.rpt": "aceb2364dd71388d9a32b8eb797bba466a806421cb4d9702c82d1c47d5b404de",
+    "board_synth_utilization.rpt": "02e1c1037f9a25be5f0b756b47570406cee691f88b62dcf0d683c133d01e59ac",
+    "cpu_l1_test.log": "c109018c7bd491d7a334867e975a6a54458d63c27e100d2e940be930adc272a6",
+    "soc_lint.log": "8296985ab531536c42472456228a44c7cdf6eb36add0e26e9e824a801f00c8d2",
+    "unit_baseline_utilization.rpt": "695e31d85c13335e844c523baa066c3a6a4a1ffb07abe425b03914764a48b9f5",
+    "unit_candidate_utilization.rpt": "393fb4385170f82010b7aeab8f47c10b9a336ab44118881368e8d5cb66f45e76",
+    "unit_test.log": "84c5bc1594646af5ccd9e0c0ebcc095d53238a021c951bf1bad96dddb86eaf2f"
+  },
+  "place_or_route_executed": false,
+  "bitstream_generated": false
+}

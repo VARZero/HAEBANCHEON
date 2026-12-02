@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 
 
@@ -12,25 +13,26 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def main():
+def main(configuration='2d5i-page-fetch', stage_manifest='cpu-candidate-stage.json', reject_critical_warnings=False):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--project', required=True, type=Path)
     ap.add_argument('--mig', required=True, type=Path)
     ap.add_argument('--output', required=True, type=Path)
     ap.add_argument('--vivado', default='D:/Xilinx2202/Vivado/2022.2/bin/vivado.bat')
     ap.add_argument('--resume', action='store_true')
+    ap.add_argument('--synth-only', action='store_true', help='합성·논리 최적화까지만 실행하고 배치·배선을 시작하지 않음')
     args = ap.parse_args()
     project, output, mig = args.project.resolve(), args.output.resolve(), args.mig.resolve()
     here = project / 'soc/board'
-    config = json.loads((project / 'cpu-candidate-stage.json').read_text())
-    if config['configuration'] != '2d5i-page-fetch':
-        raise ValueError('not a staged 2d5i candidate')
-    expected = dict(config['base_files'], **config['overrides'])
+    config = json.loads((project / stage_manifest).read_text())
+    if config['configuration'] != configuration:
+        raise ValueError('staged configuration mismatch')
+    expected = {name.replace('\\', '/'): value for name, value in dict(config['base_files'], **config['overrides']).items()}
     sources = [project / p.strip() for p in (project / 'soc/bosio_sources.f').read_text().splitlines() if p.strip()]
     sources += list(here.glob('*.sv')) + list(here.glob('*.xdc')) + list(here.glob('*.tcl'))
     sources += [here / 'mig_a.prj', here / 'vendor/digilent_rgb2dvi/upstream_sources.json']
     for source in sources:
-        relative = str(source.relative_to(project))
+        relative = source.relative_to(project).as_posix()
         if relative in expected and digest(source) != expected[relative]:
             raise ValueError('staged source changed: ' + relative)
     vendor = here / 'vendor/digilent_rgb2dvi'
@@ -55,7 +57,7 @@ def main():
     else:
         if any(output.iterdir()):
             raise ValueError('use an empty output directory or --resume')
-        status = dict(configuration='2d5i-page-fetch', part='xc7a200tfbg484-2',
+        status = dict(configuration=configuration, part='xc7a200tfbg484-2',
                       input_sha256=before, stages={}, board_tested=False, completed=False)
 
     def save():
@@ -79,6 +81,9 @@ def main():
         ('route', route_script, route_args,
          'PASS KFB_BOSIO_BOARD_ROUTE', [f'{route_folder}/routed.dcp', f'{route_folder}/ORYUKDO-Gen3-BOSIO-KFB.bit']),
     ]
+    if args.synth_only:
+        stages = stages[:1]
+    status['requested_scope'] = 'synthesis-only' if args.synth_only else 'full-board'
     save()
     for name, script, arguments, marker, products in stages:
         previous = status['stages'].get(name, {})
@@ -102,21 +107,25 @@ def main():
         console = output / (name + '-console.log')
         with console.open('w', encoding='utf-8') as log:
             result = subprocess.run(command, cwd=project, stdout=log, stderr=subprocess.STDOUT)
-        passed = result.returncode == 0 and marker in console.read_text(encoding='utf-8', errors='replace')
+        console_text = console.read_text(encoding='utf-8', errors='replace')
+        critical_warnings = re.findall(r'^CRITICAL WARNING:.*', console_text, re.M)
+        passed = result.returncode == 0 and marker in console_text and not (reject_critical_warnings and critical_warnings)
         changed = [str(p) for p in sources if digest(p) != before[str(p)]]
         if changed:
             passed = False
         state = status['stages'][name]
-        state.update(running=False, passed=passed, returncode=result.returncode, changed_inputs=changed)
+        state.update(running=False, passed=passed, returncode=result.returncode, changed_inputs=changed,
+                     critical_warnings=critical_warnings)
         if passed:
             state['output_sha256'] = {p: digest(output / p) for p in products}
         save()
         if not passed:
             raise RuntimeError('stage failed; inspect ' + str(console))
         print('PASS', name, flush=True)
-    status['completed'] = True
+    status['completed'] = not args.synth_only
+    status['requested_stages_completed'] = True
     save()
-    print('PASS FULL_BOARD_IMPLEMENTATION', output, flush=True)
+    print('PASS SYNTHESIS_ONLY' if args.synth_only else 'PASS FULL_BOARD_IMPLEMENTATION', output, flush=True)
 
 
 if __name__ == '__main__':

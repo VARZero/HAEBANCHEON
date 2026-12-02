@@ -1,0 +1,2 @@
+PASS_BUTTON_IRQ_RV32_L1_CPU cycles=5528 physical_mmio=10004000 claim_id=7 machine_interrupt=1 held_key=1 mmio_reads=6 mmio_writes=2 line_fills=12
+- soc/tests/tb_button_cpu.sv:57: Verilog $finish
